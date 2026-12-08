@@ -104,5 +104,12 @@ export function nextSyncBackoff(previous: SyncBackoffState | null | undefined, n
 export function syncBackoffActive(state: SyncBackoffState | null | undefined, now: Date): boolean {
   if (!state) return false;
   const until = Date.parse(state.nextAttemptAt);
-  return Number.isFinite(until) && until > now.getTime();
+  if (!Number.isFinite(until)) return false;
+  const remaining = until - now.getTime();
+  // Nothing this policy writes can sit further out than the cap, so a stamp
+  // that does means the device clock moved backwards after the failure was
+  // recorded (an RTC corrected by NTP, or a manual change). Honouring it
+  // would defer every drain for as long as the clock stays behind, so retry
+  // instead: the stamp is evidence about the clock, not about the server.
+  return remaining > 0 && remaining <= SYNC_BACKOFF_MAX_MS;
 }
