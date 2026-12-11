@@ -26,6 +26,7 @@ import { CardStatsPanel } from "@/components/CardStatsPanel";
 import { cardRevealNote, cardSpeechText } from "@/domain/card-display";
 import { examinerNoteForCard } from "@/domain/examiner-note";
 import { CardAnswerBody, CardPromptMedia, cardAnswerHeading } from "@/components/CardFaces";
+import { StarButton } from "@/components/StarButton";
 
 // The review session. One card, one decision, no chrome competing for
 // attention. Confidence is captured *before* the answer is revealed, because
@@ -444,7 +445,8 @@ function ReviewSession() {
         <div className="flex items-center gap-2 mb-3">
           <Pill>{cardKindLabel(current)}</Pill>
           {current.lapses > 2 ? <Pill tone="danger">Leech · {current.lapses} lapses</Pill> : null}
-          <span className="ml-auto">
+          <span className="ml-auto flex items-center gap-1">
+            <StarButton card={current} save={(updated) => store.updateCards([updated])} onError={setSaveError} />
             <SpeakButton text={cardSpeechText(current, revealed)} audioUrl={current.audioUrl} />
           </span>
         </div>

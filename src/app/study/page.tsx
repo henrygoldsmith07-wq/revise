@@ -6,7 +6,9 @@ import { browse } from "@/domain/browser";
 import { isDiagramCard } from "@/domain/diagrams";
 import { isTextCard } from "@/domain/card-display";
 import { allTopics, getSubject, topicsFor } from "@/domain/curriculum";
-import type { StudyMode } from "@/domain/study-modes";
+import { burySiblingCards, type StudyMode } from "@/domain/study-modes";
+import { SAVED_SEARCHES } from "@/domain/browser";
+import { starredCount } from "@/domain/starred-cards";
 import { useStoreFields, useSubjects } from "@/state/store";
 import type { Card } from "@/domain/types";
 import { DiagramMode } from "@/components/modes/DiagramMode";
@@ -20,6 +22,7 @@ import { Button, ButtonLink, EmptyState, Panel, Pill, SectionHeading, cx } from 
 import { ICON_SIZE, ModesIcon } from "@/components/icons";
 import { DailySessionCard } from "@/components/DailySessionCard";
 import { FlashcardStatistics } from "@/components/FlashcardStatistics";
+import { FocusTimer } from "@/components/FocusTimer";
 import { desiredRetention } from "@/domain/desired-retention";
 import type { LucideIcon } from "@/components/icons";
 import { AudioIcon, PracticeIcon, ReviewIcon, TodayIcon, TutorIcon } from "@/components/icons";
@@ -116,9 +119,14 @@ function Study() {
   const [topicId, setTopicId] = useState(params.get("topic") ?? "");
   const [query, setQuery] = useState(params.get("q") ?? "");
   // The daily session is the default; the six mode cards sit behind "More".
-  const [moreOpen, setMoreOpen] = useState(false);
+  // A link that already carries a filter opens the picker, so a shared or
+  // bookmarked `?q=is:starred` lands on the cards it names rather than a
+  // blank panel.
+  const [moreOpen, setMoreOpen] = useState(() => Boolean(params.get("q") || params.get("subject") || params.get("topic")));
   // Anki-style statistics for the enrolled decks, opened on demand (?stats=1 links straight to it).
   const [statsOpen, setStatsOpen] = useState(params.get("stats") === "1");
+  // A focus timer is optional company for a study session, never part of it.
+  const [timerOpen, setTimerOpen] = useState(false);
   const enrolledCards = useMemo(
     () => store.cards.filter((card) => store.settings.subjectIds.includes(card.subjectId)),
     [store.cards, store.settings.subjectIds],
@@ -127,6 +135,7 @@ function Study() {
     const ids = new Set(enrolledCards.map((card) => card.id));
     return store.reviewLogs.filter((log) => ids.has(log.cardId));
   }, [enrolledCards, store.reviewLogs]);
+  const starredTotal = useMemo(() => starredCount(enrolledCards), [enrolledCards]);
 
   const pool = useMemo(() => {
     const scoped = store.cards.filter(
@@ -157,7 +166,9 @@ function Study() {
   // Learn, test, match and audio are text modes: a diagram card's back is an
   // image + hotspot payload, which would surface as raw JSON in a multiple-
   // choice option or a match tile. Diagram cards belong to "Label a diagram".
-  const textPool = useMemo(() => activePool.filter(isTextCard), [activePool]);
+  // A key-point card and its cloze twin share a spec point; serving both in
+  // one round hands the learner the answer to one as the question of the other.
+  const textPool = useMemo(() => burySiblingCards(activePool.filter(isTextCard)), [activePool]);
 
   const checkpointHref = useMemo(() => {
     const next = new URLSearchParams();
@@ -231,12 +242,33 @@ function Study() {
         <Button variant="ghost" onClick={() => setStatsOpen((v) => !v)} aria-expanded={statsOpen}>
           {statsOpen ? "Hide flashcard statistics" : "Flashcard statistics"}
         </Button>
+        <Button variant="ghost" onClick={() => setTimerOpen((v) => !v)} aria-expanded={timerOpen}>
+          {timerOpen ? "Hide focus timer" : "Focus timer"}
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setSubjectId("");
+            setTopicId("");
+            setQuery("is:starred");
+            setMoreOpen(true);
+          }}
+        >
+          Study starred cards{starredTotal ? ` (${starredTotal})` : ""}
+        </Button>
       </div>
 
       {statsOpen ? (
         <section aria-label="Flashcard statistics" className="space-y-2">
           <SectionHeading title="Flashcard statistics" hint="Every enrolled deck. Counts of what is scheduled and what you did, not predictions." />
           <FlashcardStatistics cards={enrolledCards} logs={enrolledLogs} target={desiredRetention(store.settings.desiredRetention)} />
+        </section>
+      ) : null}
+
+      {timerOpen ? (
+        <section aria-label="Pomodoro timer" className="space-y-2">
+          <SectionHeading title="Focus timer" hint="25 minutes of work, a short break, a long break after four. Time only — no effect on your progress." />
+          <FocusTimer />
         </section>
       ) : null}
 
@@ -271,6 +303,25 @@ function Study() {
               ))}
             </select>
           ) : null}
+        </div>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick filters">
+          {SAVED_SEARCHES.map((saved) => (
+            <button
+              key={saved.query}
+              type="button"
+              title={saved.hint}
+              aria-pressed={query === saved.query}
+              onClick={() => setQuery((current) => (current === saved.query ? "" : saved.query))}
+              className={cx(
+                "rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors min-h-[2rem]",
+                query === saved.query
+                  ? "border-accent bg-accent text-onaccent"
+                  : "border-line text-ink3 hover:text-ink hover:border-ink3",
+              )}
+            >
+              {saved.label}
+            </button>
+          ))}
         </div>
         <input
           value={query}

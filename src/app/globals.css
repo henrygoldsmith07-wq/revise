@@ -69,6 +69,10 @@
 }
 .today-focus {
   border-color: var(--line);
+  /* The examiner's margin rule: the one card that asks for action carries the
+     speak accent down its left edge, the same tick colour the landing ledger
+     uses. Nothing else on Today is allowed that edge. */
+  border-left: 4px solid var(--speak);
   box-shadow: var(--shadow-sm);
 }
 .today-focus-eyebrow {

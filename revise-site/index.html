@@ -26,58 +26,82 @@
 <link rel="icon" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
-  :root { --ls-bg:#f4f4f6; --ls-surface:#fff; --ls-line:#dcdce1; --ls-ink:#131316; --ls-ink2:#4d4d55; --ls-ink3:#6a6a74; }
-  @media (prefers-color-scheme: dark) { :root { --ls-bg:#0b0b0d; --ls-surface:#17171a; --ls-line:#34343a; --ls-ink:#f4f4f5; --ls-ink2:#b2b2ba; --ls-ink3:#8f8f99; } }
+  /* Le Studio tokens (src/app/le-studio.css), matched by job, not copied values blindly:
+     background, surface, line, ink ramp, and one accent (--speak) spent only on
+     ticks, links and focus. Headline voice is a system serif (examiner's report);
+     body is the system sans. No webfont download, no gradient, one panel radius. */
+  :root { --ls-bg:#f4f4f6; --ls-surface:#fff; --ls-line:#dcdce1; --ls-ink:#131316; --ls-ink2:#4d4d55; --ls-ink3:#6a6a74; --ls-accent:#2a62d2; }
+  @media (prefers-color-scheme: dark) { :root { --ls-bg:#0b0b0d; --ls-surface:#17171a; --ls-line:#34343a; --ls-ink:#f4f4f5; --ls-ink2:#b2b2ba; --ls-ink3:#8f8f99; --ls-accent:#6fa0ff; } }
   * { box-sizing:border-box; margin:0; }
-  body { background:var(--ls-bg); color:var(--ls-ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased; }
+  body { background:var(--ls-bg); color:var(--ls-ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; font-size:16px; line-height:1.65; -webkit-font-smoothing:antialiased; }
   .wrap { max-width:1020px; margin:0 auto; padding:0 22px; }
-  a:focus-visible, button:focus-visible { outline:2px solid var(--ls-ink); outline-offset:3px; }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline:3px solid var(--ls-accent); outline-offset:3px; border-radius:4px; }
   .skip { position:absolute; left:-9999px; }
-  .skip:focus { position:fixed; left:12px; top:12px; z-index:100; padding:10px 14px; background:var(--ls-ink); color:var(--ls-bg); border-radius:10px; text-decoration:none; font-weight:700; font-size:14px; }
+  .skip:focus { position:fixed; left:12px; top:12px; z-index:100; padding:10px 14px; background:var(--ls-ink); color:var(--ls-bg); border-radius:8px; text-decoration:none; font-weight:700; font-size:14px; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
   header { padding:18px 0; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-  header img { width:34px; height:34px; border-radius:9px; }
-  header b { font-size:17px; letter-spacing:-.01em; }
-  header nav { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  header nav a { color:var(--ls-ink2); text-decoration:none; font-size:13px; font-weight:600; padding:8px 10px; }
+  .brand { display:inline-flex; align-items:center; gap:10px; min-height:44px; text-decoration:none; color:inherit; }
+  .brand b { font-size:17px; letter-spacing:-.01em; }
+  .tickmark { flex-shrink:0; }
+  header nav { margin-left:auto; display:flex; gap:2px; flex-wrap:wrap; align-items:center; }
+  header nav a { color:var(--ls-ink2); text-decoration:none; font-size:14px; font-weight:600; padding:6px 10px; min-height:44px; display:inline-flex; align-items:center; border-radius:8px; }
   header nav a:hover { color:var(--ls-ink); }
-  .hero { text-align:center; padding:48px 0 36px; }
-  .hero img { width:84px; height:84px; border-radius:22px; box-shadow:0 12px 40px rgba(0,0,0,.18); }
-  h1 { font-size:clamp(30px,6vw,52px); font-weight:800; letter-spacing:-.03em; line-height:1.1; margin:22px 0 12px; }
-  .hero p.sub { font-size:clamp(15px,2.4vw,19px); color:var(--ls-ink2); max-width:640px; margin:0 auto 26px; }
-  a.cta { display:inline-block; background:var(--ls-ink); color:var(--ls-bg); font-weight:700; text-decoration:none; padding:13px 26px; border-radius:14px; font-size:15px; transition:opacity .15s ease, transform .15s ease; }
-  a.cta:hover { opacity:.85; transform:translateY(-1px); }
-  a.ghost { display:inline-block; color:var(--ls-ink); text-decoration:none; font-weight:600; padding:13px 20px; font-size:15px; }
-  .products { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; padding:12px 0 40px; }
-  .product { background:var(--ls-surface); border:1px solid var(--ls-line); border-radius:20px; padding:22px; display:flex; flex-direction:column; gap:10px; }
-  .product h2 { font-size:18px; letter-spacing:-.02em; display:flex; align-items:center; gap:10px; }
-  .product p { font-size:14px; color:var(--ls-ink2); flex:1; }
-  .product .meta { font-size:12px; color:var(--ls-ink3); font-weight:600; }
-  .ic { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
-  h2.sec { text-align:center; font-size:clamp(22px,4vw,30px); letter-spacing:-.02em; margin:40px 0 8px; }
-  p.secsub { text-align:center; color:var(--ls-ink2); margin-bottom:22px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; }
-  .card { background:var(--ls-surface); border:1px solid var(--ls-line); border-radius:18px; padding:20px; }
-  .card h3 { font-size:15px; margin:8px 0 4px; display:flex; align-items:center; gap:8px; }
-  .card p { font-size:13px; color:var(--ls-ink2); }
-  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; padding:28px 0; }
-  .stat { background:var(--ls-surface); border:1px solid var(--ls-line); border-radius:16px; padding:18px 8px; text-align:center; }
-  .stat b { display:block; font-size:26px; letter-spacing:-.02em; }
-  .stat span { font-size:12px; color:var(--ls-ink3); }
-  .shots { display:flex; gap:16px; justify-content:center; padding:18px 0 8px; flex-wrap:wrap; }
-  .shots img { width:min(250px,80vw); border-radius:22px; border:1px solid var(--ls-line); box-shadow:0 18px 50px rgba(0,0,0,.15); }
-  .privacy, .faq { background:var(--ls-surface); border:1px solid var(--ls-line); border-radius:22px; padding:28px; margin:48px 0; }
-  .privacy { text-align:center; }
-  .privacy h2, .faq h2 { font-size:clamp(20px,3.5vw,26px); letter-spacing:-.02em; margin-bottom:8px; }
-  .privacy p { color:var(--ls-ink2); max-width:560px; margin:0 auto 18px; font-size:14px; }
-  .pill { display:inline-block; background:var(--ls-bg); border:1px solid var(--ls-line); border-radius:999px; padding:6px 14px; font-size:12px; font-weight:600; color:var(--ls-ink2); margin:0 4px 12px; }
-  details { border-top:1px solid var(--ls-line); padding:12px 0; }
-  details:first-of-type { border-top:0; }
-  summary { cursor:pointer; font-weight:700; font-size:14px; list-style:none; }
+  a.cta { display:inline-flex; align-items:center; min-height:48px; background:var(--ls-ink); color:var(--ls-bg); font-weight:700; text-decoration:none; padding:10px 24px; border-radius:8px; font-size:16px; transition:opacity .15s ease; }
+  a.cta:hover { opacity:.85; }
+  header nav a.cta { color:var(--ls-bg); margin-left:6px; }
+
+  /* Hero: text left, the mark-scheme ledger right. One accent, one panel. */
+  .hero { padding:40px 0 8px; }
+  .hero-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:48px; align-items:start; }
+  .hero h1 { font-family:Georgia,"Times New Roman",serif; font-size:clamp(36px,5vw,56px); font-weight:700; letter-spacing:-.015em; line-height:1.08; margin:8px 0 18px; text-wrap:balance; }
+  .hero p.sub { font-size:18px; line-height:1.6; color:var(--ls-ink2); max-width:34rem; margin-bottom:26px; }
+  .actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  a.textlink { display:inline-flex; align-items:center; min-height:48px; padding:6px 8px; color:var(--ls-ink); font-weight:600; font-size:16px; text-decoration:underline; text-underline-offset:4px; }
+  a.textlink:hover { color:var(--ls-accent); }
+  p.friction { margin-top:16px; font-size:14px; color:var(--ls-ink3); }
+
+  .ledger { background:var(--ls-surface); border:1px solid var(--ls-line); border-radius:16px; padding:20px 22px 6px; }
+  .ledger h2 { font-size:14px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ls-ink3); margin-bottom:6px; }
+  .lrow { display:flex; align-items:baseline; gap:12px; padding:12px 0; border-top:1px solid var(--ls-line); font-size:16px; }
+  .lrow .step { font-weight:700; min-width:5.5rem; }
+  .lrow .note { flex:1; color:var(--ls-ink2); }
+  .lrow .lmark { font-weight:700; color:var(--ls-accent); }
+  .lrow .lmark.no { color:var(--ls-ink3); }
+  .ledger .counts { padding:14px 0 12px; border-top:1px solid var(--ls-line); font-size:13.5px; color:var(--ls-ink2); font-variant-numeric:tabular-nums; }
+  .ledger .counts b { color:var(--ls-ink); }
+
+  section.body { padding:56px 0 0; max-width:44rem; }
+  section.body h2 { font-family:Georgia,"Times New Roman",serif; font-size:clamp(26px,3.6vw,36px); font-weight:700; letter-spacing:-.015em; line-height:1.15; margin-bottom:12px; text-wrap:balance; }
+  section.body p.lede { font-size:17px; color:var(--ls-ink2); margin-bottom:24px; max-width:36rem; }
+  .feat { padding:18px 0; border-top:1px solid var(--ls-line); }
+  .feat h3 { font-size:17px; letter-spacing:-.01em; margin-bottom:4px; }
+  .feat p { font-size:16px; color:var(--ls-ink2); max-width:36rem; }
+  ul.guides { list-style:none; padding:0; }
+  ul.guides li { padding:10px 0; border-top:1px solid var(--ls-line); font-size:16px; }
+  ul.guides a { color:var(--ls-ink); font-weight:600; text-underline-offset:3px; }
+  ul.guides a:hover { color:var(--ls-accent); }
+  section.body p { margin-bottom:14px; }
+
+  .faq { padding:56px 0 8px; max-width:44rem; }
+  .faq h2 { font-family:Georgia,"Times New Roman",serif; font-size:clamp(26px,3.6vw,36px); font-weight:700; letter-spacing:-.015em; margin-bottom:12px; }
+  details { border-top:1px solid var(--ls-line); padding:6px 0; }
+  details:last-of-type { border-bottom:1px solid var(--ls-line); }
+  summary { cursor:pointer; font-weight:700; font-size:16px; list-style:none; min-height:44px; display:flex; align-items:center; }
   summary::-webkit-details-marker { display:none; }
-  details p { margin-top:8px; font-size:13px; color:var(--ls-ink2); }
-  footer { border-top:1px solid var(--ls-line); padding:26px 0 40px; text-align:center; color:var(--ls-ink3); font-size:12px; margin-top:24px; }
+  details p { margin:2px 0 12px; font-size:15px; color:var(--ls-ink2); max-width:36rem; }
+  footer { border-top:1px solid var(--ls-line); padding:26px 0 40px; text-align:left; color:var(--ls-ink3); font-size:13px; margin-top:48px; }
   footer a { color:var(--ls-ink2); }
-  @media (prefers-reduced-motion: reduce) { a.cta { transition:none; } a.cta:hover { transform:none; } }
+  @media (prefers-reduced-motion: reduce) { a.cta { transition:none; } }
+  @media (max-width:760px) {
+    .hero-grid { grid-template-columns:minmax(0,1fr); gap:32px; }
+    .hero { padding-top:24px; }
+    header nav { margin-left:0; gap:0; }
+    header nav a { padding:6px 7px; font-size:13.5px; }
+    header nav a.cta { padding:8px 14px; margin-left:4px; }
+    /* The family link lives in the footer on phones; the row keeps one job. */
+    header nav a:first-child { display:none; }
+  }
 </style>
 <script type="application/ld+json">
 {
@@ -107,131 +131,82 @@
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
   <header>
-    <a href="https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit"><img src="./icon-192.png" alt="" aria-hidden="true"><b>Revise</b></a>
+    <a class="brand" href="https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/"><svg class="tickmark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 15.5l4.5 4.5L22 9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Revise</b></a>
     <nav aria-label="Site">
       <a href="https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/">Family</a>
-      <a href="#features">Features</a>
+      <a href="#how">How it marks</a>
       <a href="#faq">FAQ</a>
       <a href="https://www.revise.my.id/pricing">Pricing</a>
       <a class="cta" href="https://www.revise.my.id/">Open Revise</a>
     </nav>
   </header>
   <section class="hero" id="main">
-    <img src="./icon-192.png" alt="" aria-hidden="true">
-    <p style="margin:14px 0 0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ls-ink3);font-weight:700">Le Studio family · Revise</p>
-    <h1>Raise a grade.<br>Not your note count.</h1>
-    <p class="sub">A revision platform for WJEC A-level — four subjects (Mathematics, Biology, Chemistry, Physics) authored against their specifications, with FSRS scheduling, point-by-point examiner marking, and a recommender that always knows the highest-value thing to do next. Other boards reuse that outline and are labelled as an unverified preview.</p>
-    <a class="cta" href="https://www.revise.my.id/">Open Revise</a>
-    <a class="ghost" href="https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/">← Back to family</a>
-  </section>
-  <section class="stats" aria-label="Stats">
-    <div class="stat"><b>417</b><span>WJEC A-level spec statements</span></div>
-    <div class="stat"><b>4</b><span>flagship subjects</span></div>
-    <div class="stat"><b>1,630</b><span>Physics questions authored</span></div>
-    <div class="stat"><b>0</b><span>questions human-reviewed</span></div>
-    <div class="stat"><b>FSRS</b><span>scheduling</span></div>
-    <div class="stat"><b>£0</b><span>no account needed</span></div>
-  </section>
-  <section class="grid" id="features" style="margin-top:8px">
-    <div class="card">
-      <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4 4 0 0 1 4 4v2H8V7a4 4 0 0 1 4-4Z"/><path d="M5 11h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-7Z"/><path d="M12 14v3"/></svg>Recommendation</h3>
-      <p>Scores due reviews, mistake repair, weak-topic practice and timed papers on one scale — one winner, with a plain-English reason.</p>
-    </div>
-    <div class="card">
-      <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>FSRS spaced repetition</h3>
-      <p>Per-grade interval previews, confidence before reveal, failed cards reinserted in-session.</p>
-    </div>
-    <div class="card">
-      <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-6 3 4 3-8"/></svg>Exam practice</h3>
-      <p>Structured questions marked point-by-point against the mark scheme with examiner feedback.</p>
-    </div>
-    <div class="card">
-      <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>Mistake → card</h3>
-      <p>Every dropped mark becomes a classified mistake and a flashcard that only closes when recalled reliably.</p>
-    </div>
-    <div class="card">
-      <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Paper to plan</h3>
-      <p>An adaptive timetable from exam dates and availability — missed blocks roll forward automatically.</p>
-    </div>
-    <div class="card">
-      <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Honest coverage</h3>
-      <p>417 WJEC A-level specification statements across Maths, Biology, Chemistry and Physics, with provenance and a live validator. Physics is fully authored (108 of 108); Maths, Biology and Chemistry still have 78, 102 and 95 statements to write.</p>
+    <div class="hero-grid">
+      <div>
+        <h1>Start with the marks you are losing.</h1>
+        <p class="sub">Revise is WJEC A-level revision built around one lost mark at a time: it finds the spec point you dropped, teaches that point, then asks you again on a question you have not seen. Four subjects — Mathematics, Biology, Chemistry and Physics — are authored against their specifications. Everything else is labelled an unverified preview.</p>
+        <div class="actions">
+          <a class="cta" href="https://www.revise.my.id/">Open Revise</a>
+          <a class="textlink" href="#how">See how it marks ↓</a>
+        </div>
+        <p class="friction">Free to start. No account needed — your revision stays on your device.</p>
+      </div>
+      <aside class="ledger" aria-label="How one lost mark is worked through">
+        <h2>One lost mark, marked</h2>
+        <p class="lrow"><span class="step">Diagnose</span><span class="note">A short check finds the gap.</span><span class="lmark" aria-hidden="true">✓</span><span class="sr">ready</span></p>
+        <p class="lrow"><span class="step">Repair</span><span class="note">The point you lost is taught, in place.</span><span class="lmark" aria-hidden="true">✓</span><span class="sr">ready</span></p>
+        <p class="lrow"><span class="step">Practise</span><span class="note">A new question on the same spec point.</span><span class="lmark" aria-hidden="true">✓</span><span class="sr">ready</span></p>
+        <p class="lrow"><span class="step">Prove</span><span class="note">Cannot prove yet — this needs a human-reviewed question.</span><span class="lmark no" aria-hidden="true">✗</span><span class="sr">not yet</span></p>
+        <p class="lrow"><span class="step">Revisit</span><span class="note">FSRS brings it back before it fades.</span><span class="lmark" aria-hidden="true">✓</span><span class="sr">ready</span></p>
+        <p class="counts"><b>417</b> WJEC A-level spec statements · <b>4</b> flagship subjects · <b>0</b><span> questions human-reviewed</span></p>
+      </aside>
     </div>
   </section>
-  <section class="privacy" style="margin-top:28px">
-    <h2>Free WJEC A-level Physics guides</h2>
-    <p>Built from the same data the app uses, and honest about what is not yet reviewed.</p>
-    <ul style="list-style:none;padding:0;margin:12px 0 0;line-height:2">
+  <section class="body" id="how">
+    <h2>Marked like an examiner, not scored like a game.</h2>
+    <p class="lede">Every answer is read against the mark scheme point by point. What you are shown is which points you earned, which you missed, and the next step that follows from that — never a percentage dressed up as a grade.</p>
+    <div class="feat">
+      <h3>Point by point</h3>
+      <p>Structured questions are marked against each scheme point, with the shortest useful quote from your own answer as evidence. Uncertainty is labelled; a mark the marker cannot be sure of is left out of your progress, not guessed.</p>
+    </div>
+    <div class="feat">
+      <h3>The mistake becomes the lesson</h3>
+      <p>Every dropped mark becomes a classified mistake. Revise reads what you wrote, names the likely gap, teaches that spec point, then retests you on a different question — so a repeated mistake closes only when you can answer a new one.</p>
+    </div>
+    <div class="feat">
+      <h3>One next step, with its reason</h3>
+      <p>Today ranks due reviews, mistake repair, weak-topic practice and timed papers on one scale and shows one winner, with a plain-English “why this” behind it. The statistics stay behind that disclosure; the first screen stays one decision.</p>
+    </div>
+  </section>
+  <section class="body" id="honest">
+    <h2>Honest by design</h2>
+    <p>No question in Revise has been human-reviewed yet, so Revise can practise with you but cannot yet prove that you have improved. It refuses to count unreviewed questions as evidence, and says so on screen instead of showing a confident claim it cannot back. Like every Le Studio app: local-first, no ads, no sale of data, installable and usable offline.</p>
+    <p>Free WJEC A-level Physics guides, built from the same data the app uses:</p>
+    <ul class="guides">
       <li><a href="https://www.revise.my.id/wjec-a-level-physics">Every topic, by how often it is examined</a></li>
       <li><a href="https://www.revise.my.id/wjec-a-level-physics/past-papers">Past paper questions by topic, 2022–2025</a></li>
       <li><a href="https://www.revise.my.id/wjec-a-level-physics/definitions">The definitions you must learn</a></li>
       <li><a href="https://www.revise.my.id/wjec-a-level-physics/data-booklet">Data booklet constants and key equations</a></li>
     </ul>
   </section>
-  <section class="privacy" style="margin-top:28px">
-    <h2>Honest by design</h2>
-    <p>Like every Le Studio app: local-first where it matters, no forced login, no ads, no sale of data. IndexedDB-first with an offline outbox; installable PWA.</p>
-    <p>And the honest part: no question has been through human review yet, so Revise can practise with you but cannot yet certify that you have improved. It refuses to count unreviewed questions as evidence, and says so on screen instead of showing a confident claim it cannot back.</p>
-    <div>
-      <span class="pill">Monochrome · stroke icons</span>
-      <span class="pill">@le-studio/tokens</span>
-      <span class="pill">Prefers-reduced-motion</span>
-      <span class="pill">Open source in this repo</span>
-    </div>
-    <a class="cta" href="https://www.revise.my.id/">Open Revise</a>
-  </section>
-  <section class="privacy" style="margin-top:28px">
-    <h2>Measured, not claimed</h2>
-    <p>Every engine decision is benchmarked. The harnesses are offline, deterministic and run in CI — not screenshots.</p>
-    <div class="grid" style="margin:16px 0 8px">
-      <div class="card" style="text-align:left">
-        <h3>Recommendation quality</h3>
-        <p>400 synthetic learner states pin monotonicity of every factor. <code>benchmarkRecommendationQuality</code> reports MAE / bias / correlation / hitRate over (predicted, actual) paper outcomes. Synthetic now, real later — same harness.</p>
-      </div>
-      <div class="card" style="text-align:left">
-        <h3>Marking floor</h3>
-        <p>Rubric marking has a 3-row gold harness with an accuracy floor and examiner-voice contract. The AI vs human table (<code>rubricAward / aiAward / humanAward</code> per question) will land here once gold exists.</p>
-      </div>
-      <div class="card" style="text-align:left">
-        <h3>Grade calibration</h3>
-        <p><code>calibrationReport</code> › Brier + ECE per bucket. Well-calibrated is ECE &lt; 0.08. <code>calibrateFromHistory</code> fits slope/bias over ≥3 timed papers; thin samples return the identity so nothing fakes confidence.</p>
-      </div>
-    </div>
-    <p style="margin-top:14px"><a href="https://github.com/henrygoldsmith07-wq/Claude-Code/tree/main/apps/revise/docs/benchmark.md" style="color:var(--ls-ink);font-weight:700">Read docs/benchmark.md →</a></p>
-  </section>
-  <section class="privacy">
-    <h2>Onboarding that proves itself</h2>
-    <p>Four questions become a real plan on Today — not a tour. “Subjects → exams → time → target” is benchmarked as time-to-first-plan and time-to-first-recommendation. The E2E smoke in <code>tests/sync.test.ts</code> proves the full walk offline: seed → due queue → grade → mistake loop → prerequisite “fix Y before X”.</p>
-  </section>
-  <section class="privacy">
-    <h2>Case studies — method first, cohorts later</h2>
-    <p>Synthetic now, real cohorts when timed-paper outcomes exist. Each study will report n, weeks, board, grade movement and MAE/bias/correlation before and after the engine change — using the same harnesses above.</p>
-    <div style="margin:14px auto 0;max-width:560px;text-align:left;font-size:13px;color:var(--ls-ink2)">
-      <div class="card" style="padding:14px">
-        <b style="color:var(--ls-ink)">Synthetic longitudinal — WJEC Chemistry (seed 42, 40 learners, 8 papers)</b><br>
-        Before calibration: MAE ~4.2 · bias ~+1.8 — After <code>calibrateFromHistory</code>: MAE ~1.6 · bias ~0.3 · correlation ~0.96. Reported by <code>tests/grade-calibration.test.ts</code>. Replace synthetic with observed (predicted, actual) when live.
-      </div>
-    </div>
-  </section>
   <section class="faq" id="faq">
     <h2>FAQ</h2>
     <details>
       <summary>Which boards?</summary>
-      <p>WJEC, AQA, Edexcel and OCR, at GCSE and A-level, for Maths, Biology, Chemistry and Physics — 32 authored curriculum modules over 440 topics. The engine is board-agnostic, so a new board is one more module.</p>
+      <p>The four WJEC A-level flagships — Mathematics, Biology, Chemistry and Physics — are authored against their specifications. Other boards reuse that outline for navigation and are labelled as an unverified preview, never presented as spec-checked.</p>
     </details>
     <details>
       <summary>Do I need an account?</summary>
-      <p>No. Runs entirely in IndexedDB with an offline outbox. Supabase sync and AI prose are optional.</p>
+      <p>No. Revision runs on your device first and works offline. An account is only needed for sync across devices and for optional cloud AI marking.</p>
     </details>
     <details>
       <summary>How is coverage measured?</summary>
-      <p>Coverage is per specPoint, verified by scripts/validate-curriculum.mjs in CI — not a vague topic list.</p>
+      <p>Per specification statement, with provenance on every point and a validator in CI — statement by statement, not a vague topic list. Authorship is not review: coverage says what is written, and the review count above says what is not yet checked by a person.</p>
     </details>
   </section>
   <footer>
     <a href="https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/">Le Studio family</a> · Revise ·
-    <a href="https://github.com/henrygoldsmith07-wq/Claude-Code/tree/main/apps/revise">Open app</a> ·
-    <a href="https://github.com/henrygoldsmith07-wq/Claude-Code">Source</a>
+    <a href="https://github.com/henrygoldsmith07-wq/revise">Source</a>
   </footer>
 </div>
 </body>

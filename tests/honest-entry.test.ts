@@ -130,7 +130,17 @@ describe("the marketing site no longer overclaims", () => {
   });
 
   it("publishes the unreviewed position in the headline stats", () => {
-    expect(site).toMatch(/0<\/b><span>questions human-reviewed/);
+    expect(site).toMatch(/0<\/b><span> questions human-reviewed/);
     expect(site).toMatch(/cannot yet certify|cannot yet prove/i);
+  });
+
+  it("leads with the mark-scheme ledger, not the generic card grids", () => {
+    // The specific-not-generic pass (docs/design-2026-12-11-specific-not-generic.md):
+    // the signature proof row stays, the stat-card and feature-card grids do not return.
+    expect(site).toContain("One lost mark, marked");
+    expect(site).toContain("Cannot prove yet");
+    expect(site).not.toContain('class="stat"');
+    expect(site).not.toContain('class="card"');
+    expect(site).not.toContain('class="product"');
   });
 });

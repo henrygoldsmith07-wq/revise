@@ -557,3 +557,13 @@ are set (it hard-fails on missing ones when `REVISE_STAGING_REQUIRED=1`);
 `tests/review-throughput.test.ts` skips without `TEST_DATABASE_URL`. The main
 push/PR workflow sets neither, so both are covered only by the staging workflow.
 A green run with those suites skipped is not evidence about them.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

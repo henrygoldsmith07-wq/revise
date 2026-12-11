@@ -210,6 +210,12 @@ export function buildPaperAutopsy(input: PaperAutopsyInput): PaperAutopsy {
   }
 
   const lostQuestions = analysis.questions.filter((question) => question.marksLost > 0);
+  // A lost question with no identified topic cannot enter a repair step or an
+  // equivalent retest. Keep its marks visible as an explicit unclassified row
+  // instead of dropping them from the breakdown entirely.
+  const untopiced = lostQuestions.filter((question) => question.topicIds.length === 0);
+  const untopicedMarks = untopiced.reduce((sum, question) => sum + question.marksLost, 0);
+  if (untopicedMarks > 0) add(errorTypes, "unclassified", "Unclassified topic (needs filing)", untopicedMarks, 0);
   const history = input.history ?? input.attempts;
   const repairPlan = buildRepairPlan({ analysis, lostQuestions, byId, bank: input.bank, history, paperQuestionIds: new Set(input.paper.questionIds) });
   const equivalentRetest = buildEquivalentRetest({ lostQuestions, byId, bank: input.bank, history, paperQuestionIds: new Set(input.paper.questionIds) });

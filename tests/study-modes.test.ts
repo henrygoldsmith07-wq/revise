@@ -13,16 +13,24 @@ import { createCard } from "@/domain/scheduling";
 import { shuffleWithSeed } from "@/domain/shuffle";
 import {
   answerLearn,
+  answerLearnOutcome,
+  answerMissedRetry,
   buildChoices,
   buildMatchBoard,
+  buildMissedRetryQuestions,
   buildTest,
+  burySiblingCards,
+  canOverrideWrittenAnswer,
   DEFAULT_TEST_SPEC,
+  DONT_KNOW_ANSWER,
   gradeTest,
+  isDontKnowAnswer,
   isMatch,
   learnProgress,
   matchScore,
   matchesWritten,
   startLearnSession,
+  startMissedRetry,
   strugglingCards,
 } from "@/domain/study-modes";
 import type { Card } from "@/domain/types";
@@ -347,5 +355,185 @@ describe("diagrams", () => {
     expect(score.placed).toBe(2);
     expect(score.total).toBe(2);
     expect(score.accuracy).toBeCloseTo(2 / 3, 5);
+  });
+});
+
+describe("sibling card de-duplication", () => {
+  const sibling = (id: string, kind: Card["kind"], specPointIds: string[], overrides: Partial<Card> = {}) =>
+    createCard({ id, userId: "u", subjectId: TOPIC.subjectId, topicId: TOPIC.id, front: id, back: `Answer ${id}`, kind, specPointIds, ...overrides }, NOW);
+
+  it("keeps the key-point card and drops its cloze twin on the same spec point", () => {
+    const key = sibling("key", "basic", ["sp-01"]);
+    const cloze = sibling("cloze", "cloze", ["sp-01"], { clozeSource: "Answer {{c1::key}}" });
+    expect(burySiblingCards([key, cloze]).map((card) => card.id)).toEqual(["key"]);
+    expect(burySiblingCards([cloze, key]).map((card) => card.id)).toEqual(["key"]);
+  });
+
+  it("keeps cards on different spec points and cards with no spec point", () => {
+    const a = sibling("a", "basic", ["sp-01"]);
+    const b = sibling("b", "basic", ["sp-02"]);
+    const plain = sibling("plain", "basic", []);
+    expect(burySiblingCards([a, b, plain]).map((card) => card.id)).toEqual(["a", "b", "plain"]);
+  });
+
+  it("keeps one card per source mistake", () => {
+    const a = sibling("a", "mistake", [], { sourceMistakeId: "m1" });
+    const b = sibling("b", "basic", [], { sourceMistakeId: "m1" });
+    expect(burySiblingCards([a, b])).toHaveLength(1);
+  });
+
+  it("does not mutate its input and is deterministic", () => {
+    const cards = [
+      sibling("kp", "basic", ["sp-01", "sp-02"]),
+      sibling("cloze", "cloze", ["sp-02"]),
+      sibling("other", "basic", ["sp-03"]),
+    ];
+    const ids = cards.map((card) => card.id);
+    const first = burySiblingCards(cards);
+    expect(first.map((card) => card.id)).toEqual(["kp", "other"]);
+    expect(cards.map((card) => card.id)).toEqual(ids);
+    expect(burySiblingCards(cards)).toEqual(first);
+  });
+});
+
+describe("missed-only retry round", () => {
+  const questions = buildTest(deck, { ...DEFAULT_TEST_SPEC, limit: 3 }, 1);
+  // Answer the first question wrong and the others right. Written questions
+  // need their answer text, not a choice index.
+  const wrong = questions[0]!;
+  const answerCorrectly = (question: (typeof questions)[number]) =>
+    question.kind === "written" ? question.answer : String(question.correctIndex);
+  const firstRound = gradeTest(questions, Object.fromEntries(
+    questions.map((question) => [question.id, question.id === wrong.id ? "-1" : answerCorrectly(question)]),
+  ));
+
+  it("re-serves only the missed card, never the ones already answered correctly", () => {
+    expect(firstRound.wrongCardIds).toEqual([wrong.cardId]);
+    const retry = buildMissedRetryQuestions(firstRound, deck, 1);
+    expect(retry).toHaveLength(1);
+    expect(retry[0]!.cardId).toBe(wrong.cardId);
+    expect(retry[0]!.kind).toBe(wrong.kind);
+  });
+
+  it("has no retry round when nothing was missed", () => {
+    const perfect = gradeTest(questions, Object.fromEntries(
+      questions.map((question) => [question.id, answerCorrectly(question)]),
+    ));
+    expect(buildMissedRetryQuestions(perfect, deck, 1)).toEqual([]);
+  });
+
+  it("clears a card only after two consecutive correct retries", () => {
+    let session = startMissedRetry(firstRound, deck, 1);
+    const id = wrong.cardId;
+    expect(session.queue).toContain(id);
+    session = answerMissedRetry(session, id, true);
+    expect(session.cleared).toEqual([]);
+    expect(session.queue).toContain(id);
+    session = answerMissedRetry(session, id, true);
+    expect(session.cleared).toEqual([id]);
+    expect(session.queue).not.toContain(id);
+  });
+
+  it("resets the streak on a miss and cannot clear an absent card", () => {
+    let session = startMissedRetry(firstRound, deck, 1);
+    const id = wrong.cardId;
+    session = answerMissedRetry(session, id, true);
+    session = answerMissedRetry(session, id, false);
+    expect(session.streak[id]).toBe(0);
+    expect(session.queue).toContain(id);
+    const unchanged = answerMissedRetry(session, "not-in-round", true);
+    expect(unchanged).toBe(session);
+  });
+});
+
+describe("honest don't know", () => {
+  it("demotes and re-queues like a wrong answer, but counts separately in Learn", () => {
+    let session = startLearnSession(deck, 1);
+    const id = session.queue[0];
+    session = answerLearnOutcome(session, id, "correct");
+    expect(session.states[id].stage).toBe("typed");
+    session = answerLearnOutcome(session, id, "dont-know");
+    const state = session.states[id];
+    expect(state.stage).toBe("multiple-choice");
+    expect(state.wrongTotal).toBe(1);
+    expect(state.dontKnowTotal).toBe(1);
+    expect(session.queue).toContain(id);
+    expect(session.queue.indexOf(id)).toBeLessThanOrEqual(3);
+    const progress = learnProgress(session);
+    expect(progress.dontKnow).toBe(1);
+    expect(progress.accuracy).toBeCloseTo(0.5);
+    expect(progress.done).toBe(0);
+  });
+
+  it("never promotes a card, at either stage, and repeated don't-knows flag it as struggling", () => {
+    let session = startLearnSession(deck, 1);
+    const id = session.queue[0];
+    for (let i = 0; i < 3; i++) session = answerLearnOutcome(session, id, "dont-know");
+    expect(session.states[id].stage).toBe("multiple-choice");
+    expect(session.states[id].dontKnowTotal).toBe(3);
+    expect(strugglingCards(session)).toContain(id);
+    expect(learnProgress(session).done).toBe(0);
+  });
+
+  it("is always wrong in Test, distinct from blank, and enters the missed retry", () => {
+    const questions = buildTest(deck, { ...DEFAULT_TEST_SPEC, limit: 3 }, 1);
+    const answers = Object.fromEntries(questions.map((q) => [q.id, DONT_KNOW_ANSWER]));
+    const result = gradeTest(questions, answers);
+    expect(result.correct).toBe(0);
+    expect(result.dontKnowCount).toBe(3);
+    expect(result.rows.every((r) => r.dontKnow && !r.correct && !r.overridden)).toBe(true);
+    expect(result.wrongCardIds).toHaveLength(3);
+    expect(buildMissedRetryQuestions(result, deck, 1)).toHaveLength(3);
+    expect(isDontKnowAnswer(` ${DONT_KNOW_ANSWER} `)).toBe(true);
+    expect(isDontKnowAnswer("the newton")).toBe(false);
+  });
+
+  it("rebuilds each retry question in the kind it was missed, with matching shape", () => {
+    const questions = buildTest(deck, { multipleChoice: false, written: false, trueFalse: true, limit: 5 }, 7);
+    const result = gradeTest(questions, {});
+    const retry = buildMissedRetryQuestions(result, deck, 1);
+    expect(retry).toHaveLength(5);
+    expect(retry.every((q) => q.kind === "true-false" && q.options?.length === 2)).toBe(true);
+    // Grading a retry answer the same way round one does: correct index passes.
+    const graded = gradeTest(retry, Object.fromEntries(retry.map((q) => [q.id, String(q.correctIndex)])));
+    expect(graded.correct).toBe(retry.length);
+  });
+
+  it("lets a written answer with content be marked correct by the learner, labelled overridden", () => {
+    const questions = buildTest(deck, { multipleChoice: false, written: true, trueFalse: false, limit: 5 }, 3);
+    const answers = Object.fromEntries(questions.map((q) => [q.id, "a wrong guess"]));
+    const before = gradeTest(questions, answers);
+    expect(before.correct).toBe(0);
+    const after = gradeTest(questions, answers, [questions[0].id]);
+    expect(after.correct).toBe(1);
+    expect(after.rows[0]).toMatchObject({ overridden: true, correct: true });
+    expect(after.wrongCardIds).toHaveLength(4);
+    expect(canOverrideWrittenAnswer(questions[0], "a wrong guess", false)).toBe(true);
+  });
+
+  it("never lets an override credit a choice answer, a blank, a don't-know or an already-right answer", () => {
+    const mcq = buildTest(deck, { multipleChoice: true, written: false, trueFalse: false, limit: 5 }, 3);
+    const mcqAnswers = Object.fromEntries(mcq.map((q) => [q.id, "-1"]));
+    const mcqResult = gradeTest(mcq, mcqAnswers, mcq.map((q) => q.id));
+    expect(mcqResult.correct).toBe(0);
+    expect(mcqResult.rows.every((r) => !r.overridden)).toBe(true);
+
+    const written = buildTest(deck, { multipleChoice: false, written: true, trueFalse: false, limit: 5 }, 3);
+    const blank = gradeTest(written, {}, written.map((q) => q.id));
+    expect(blank.correct).toBe(0);
+    const dontKnow = gradeTest(
+      written,
+      Object.fromEntries(written.map((q) => [q.id, DONT_KNOW_ANSWER])),
+      written.map((q) => q.id),
+    );
+    expect(dontKnow.correct).toBe(0);
+    expect(dontKnow.rows.every((r) => r.dontKnow && !r.overridden)).toBe(true);
+
+    const right = gradeTest(
+      written,
+      Object.fromEntries(written.map((q) => [q.id, q.answer])),
+      written.map((q) => q.id),
+    );
+    expect(right.rows.every((r) => r.correct && !r.overridden)).toBe(true);
   });
 });

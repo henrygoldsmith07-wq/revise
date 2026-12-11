@@ -33,8 +33,8 @@
       {
         "specPointId": "wjec-alevel-maths.algebra.sp-02",
         "topicId": "wjec-alevel-maths.algebra",
-        "currentQuestionCount": 2,
-        "independentQuestionDeficit": 2,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
           "transfer"
         ]
@@ -42,44 +42,37 @@
       {
         "specPointId": "wjec-alevel-maths.algebra.sp-03",
         "topicId": "wjec-alevel-maths.algebra",
-        "currentQuestionCount": 0,
-        "independentQuestionDeficit": 4,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
-          "recall",
-          "application",
           "transfer"
         ]
       },
       {
         "specPointId": "wjec-alevel-maths.algebra.sp-04",
         "topicId": "wjec-alevel-maths.algebra",
-        "currentQuestionCount": 0,
-        "independentQuestionDeficit": 4,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
           "recall",
-          "application",
           "transfer"
         ]
       },
       {
         "specPointId": "wjec-alevel-maths.algebra.sp-05",
         "topicId": "wjec-alevel-maths.algebra",
-        "currentQuestionCount": 0,
-        "independentQuestionDeficit": 4,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
-          "recall",
-          "application",
           "transfer"
         ]
       },
       {
         "specPointId": "wjec-alevel-maths.algebra.sp-06",
         "topicId": "wjec-alevel-maths.algebra",
-        "currentQuestionCount": 0,
-        "independentQuestionDeficit": 4,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
-          "recall",
-          "application",
           "transfer"
         ]
       },
@@ -95,21 +88,10 @@
       {
         "specPointId": "wjec-alevel-maths.conditional-probability.sp-02",
         "topicId": "wjec-alevel-maths.conditional-probability",
-        "currentQuestionCount": 1,
-        "independentQuestionDeficit": 3,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
-          "recall",
           "transfer"
-        ]
-      },
-      {
-        "specPointId": "wjec-alevel-maths.conditional-probability.sp-03",
-        "topicId": "wjec-alevel-maths.conditional-probability",
-        "currentQuestionCount": 1,
-        "independentQuestionDeficit": 3,
-        "missingCategories": [
-          "recall",
-          "application"
         ]
       },
       {
@@ -164,21 +146,18 @@
       {
         "specPointId": "wjec-alevel-maths.coordinate-geometry.sp-02",
         "topicId": "wjec-alevel-maths.coordinate-geometry",
-        "currentQuestionCount": 1,
-        "independentQuestionDeficit": 3,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
-          "recall",
           "transfer"
         ]
       },
       {
         "specPointId": "wjec-alevel-maths.coordinate-geometry.sp-03",
         "topicId": "wjec-alevel-maths.coordinate-geometry",
-        "currentQuestionCount": 0,
-        "independentQuestionDeficit": 4,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
-          "recall",
-          "application",
           "transfer"
         ]
       },
@@ -272,20 +251,18 @@
       {
         "specPointId": "wjec-alevel-maths.differentiation.sp-02",
         "topicId": "wjec-alevel-maths.differentiation",
-        "currentQuestionCount": 1,
-        "independentQuestionDeficit": 3,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
-          "recall",
           "transfer"
         ]
       },
       {
         "specPointId": "wjec-alevel-maths.differentiation.sp-03",
         "topicId": "wjec-alevel-maths.differentiation",
-        "currentQuestionCount": 1,
-        "independentQuestionDeficit": 3,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
-          "recall",
           "transfer"
         ]
       },
@@ -322,20 +299,18 @@
       {
         "specPointId": "wjec-alevel-maths.exponentials.sp-02",
         "topicId": "wjec-alevel-maths.exponentials",
-        "currentQuestionCount": 2,
-        "independentQuestionDeficit": 2,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
-          "application",
           "transfer"
         ]
       },
       {
         "specPointId": "wjec-alevel-maths.exponentials.sp-03",
         "topicId": "wjec-alevel-maths.exponentials",
-        "currentQuestionCount": 2,
-        "independentQuestionDeficit": 2,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
-          "recall",
           "transfer"
         ]
       },
@@ -431,21 +406,18 @@
       {
         "specPointId": "wjec-alevel-maths.integration.sp-02",
         "topicId": "wjec-alevel-maths.integration",
-        "currentQuestionCount": 1,
-        "independentQuestionDeficit": 3,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
-          "recall",
           "transfer"
         ]
       },
       {
         "specPointId": "wjec-alevel-maths.integration.sp-03",
         "topicId": "wjec-alevel-maths.integration",
-        "currentQuestionCount": 0,
-        "independentQuestionDeficit": 4,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
-          "recall",
-          "application",
           "transfer"
         ]
       },
@@ -639,21 +611,18 @@
       {
         "specPointId": "wjec-alevel-maths.probability.sp-02",
         "topicId": "wjec-alevel-maths.probability",
-        "currentQuestionCount": 1,
-        "independentQuestionDeficit": 3,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
-          "recall",
           "transfer"
         ]
       },
       {
         "specPointId": "wjec-alevel-maths.probability.sp-03",
         "topicId": "wjec-alevel-maths.probability",
-        "currentQuestionCount": 0,
-        "independentQuestionDeficit": 4,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
-          "recall",
-          "application",
           "transfer"
         ]
       },
@@ -736,8 +705,8 @@
       {
         "specPointId": "wjec-alevel-maths.trigonometry.sp-02",
         "topicId": "wjec-alevel-maths.trigonometry",
-        "currentQuestionCount": 2,
-        "independentQuestionDeficit": 2,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
           "transfer"
         ]
@@ -745,22 +714,18 @@
       {
         "specPointId": "wjec-alevel-maths.trigonometry.sp-03",
         "topicId": "wjec-alevel-maths.trigonometry",
-        "currentQuestionCount": 0,
-        "independentQuestionDeficit": 4,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
-          "recall",
-          "application",
           "transfer"
         ]
       },
       {
         "specPointId": "wjec-alevel-maths.trigonometry.sp-04",
         "topicId": "wjec-alevel-maths.trigonometry",
-        "currentQuestionCount": 0,
-        "independentQuestionDeficit": 4,
+        "currentQuestionCount": 4,
+        "independentQuestionDeficit": 0,
         "missingCategories": [
-          "recall",
-          "application",
           "transfer"
         ]
       },

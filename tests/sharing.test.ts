@@ -96,6 +96,15 @@ describe("buildShareLink", () => {
     expect(link.cardsIncluded).toBe(1);
     expect(link.withinLimit).toBe(false);
   });
+
+  it("drops only as many cards as needed to fit, not half the deck", () => {
+    // Three ~2 KB cards: two fit, but halving would keep only one.
+    const few = [0, 1, 2].map((i) => card(`c${i}`, `q ${i} ${"x".repeat(1000)}`, `a ${i} ${"y".repeat(1000)}`));
+    const link = buildShareLink(few, "Three", "https://revise.app");
+    expect(link.withinLimit).toBe(true);
+    expect(link.cardsIncluded).toBe(2);
+    expect(decodeDeckFromLink(link.url.split("#")[1])!.cards.length).toBe(2);
+  });
 });
 
 describe("chunkNotes", () => {

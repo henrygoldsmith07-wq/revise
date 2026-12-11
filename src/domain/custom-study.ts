@@ -122,6 +122,11 @@ export const CUSTOM_STUDY_PRESETS: { label: string; hint: string; spec: CustomSt
     spec: { query: "", pool: "all", limit: 60, order: "difficulty", ahead: true },
   },
   {
+    label: "Focus on starred cards",
+    hint: "Only the cards you marked to come back to",
+    spec: { query: "is:starred", pool: "all", limit: 30, order: "due" },
+  },
+  {
     label: "Repair leeches",
     hint: "Only the cards you keep forgetting",
     spec: { query: "is:leech", pool: "all", limit: 20, order: "lapses" },

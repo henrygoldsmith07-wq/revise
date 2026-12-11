@@ -50,6 +50,8 @@ import { recordAiConsentChoice } from "@/ai/consent-client";
 import { UNIT4_OPTIONS, isUnit4Option, type Unit4Option, type YearGroup } from "@/domain/year-group";
 import { Button, Field, Panel, Pill, SectionHeading, Segmented } from "@/components/ui";
 import { PlusSettings } from "@/components/PlusSettings";
+import { ShareDeck } from "@/components/ShareDeck";
+import { ExportDeckPanel, ImportDeckPanel } from "@/components/DeckIO";
 import { UnitExamTimetable } from "@/components/UnitExamTimetable";
 import { PwaInstallSettings } from "@/components/PwaInstall";
 import { clearPilotQueue, flushPilotEvents, pendingPilotEvents } from "@/lib/pilot-telemetry";
@@ -1097,6 +1099,24 @@ function DataControls() {
   return (
     <section>
       <SectionHeading title="Data" hint="Portable, private, and yours to delete." />
+      <details className="mb-3">
+        <summary className="cursor-pointer text-sm font-medium text-ink2">Share or import cards</summary>
+        <p className="mt-2 text-sm text-ink2">
+          Send a small deck as a link, or any deck as a file. A link carries the cards in the URL itself, so it never
+          touches a server; larger decks travel as a file. Imports are previewed before anything is saved.
+        </p>
+        <div className="mt-3 space-y-3">
+          <ShareDeck
+            cards={store.cards}
+            name={subjectLabel(store.settings.subjectIds[0] ?? "") || "Revise"}
+          />
+          <ExportDeckPanel
+            cards={store.cards}
+            defaultName={`${subjectLabel(store.settings.subjectIds[0] ?? "") || "Revise"} deck`}
+          />
+          <ImportDeckPanel />
+        </div>
+      </details>
       <Panel className="space-y-3">
         <StoragePersistenceRow />
         <details>

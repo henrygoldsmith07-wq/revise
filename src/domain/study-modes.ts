@@ -20,6 +20,47 @@ import type { Card, Id } from "./types";
 
 export type StudyMode = "learn" | "test" | "match" | "diagram" | "audio" | "explanation";
 
+// --- sibling de-duplication ------------------------------------------------
+//
+// Seed cards deliberately pair a key-point card with a cloze twin on the same
+// spec statement. Both are text cards, so a study mode that simply shuffles
+// the pool can serve the answer to one as the question of the other. Keep one
+// representative per shared spec point or source mistake: the key-point card
+// wins over its cloze twin, and the original order is otherwise preserved.
+
+/** Lower wins when choosing which sibling stays in the round. */
+function siblingRank(card: Card, index: number): number {
+  return (card.kind === "cloze" ? 1000 : 0) + (card.origin === "seed" ? 0 : 10) + index;
+}
+
+export function burySiblingCards(cards: readonly Card[]): Card[] {
+  const ranked = cards.map((card, index) => ({ card, index }));
+  const owner = new Map<string, number>();
+  const kept = new Set<number>();
+  for (const { card, index } of [...ranked].sort((a, b) => siblingRank(a.card, a.index) - siblingRank(b.card, b.index))) {
+    const keys = [
+      ...(card.specPointIds ?? []).map((id) => `spec:${id}`),
+      ...(card.sourceMistakeId ? [`mistake:${card.sourceMistakeId}`] : []),
+    ];
+    if (!keys.length) {
+      kept.add(index);
+      continue;
+    }
+    const taken = keys.find((key) => owner.has(key));
+    if (taken !== undefined) {
+      const incumbent = owner.get(taken)!;
+      if (siblingRank(card, index) >= siblingRank(ranked[incumbent]!.card, incumbent)) continue;
+      kept.delete(incumbent);
+      // Move every key the old representative owned to this one, so a third
+      // sibling on another of those keys cannot slip through as a new fact.
+      for (const [key, value] of owner) if (value === incumbent) owner.set(key, index);
+    }
+    kept.add(index);
+    for (const key of keys) owner.set(key, index);
+  }
+  return cards.filter((_, index) => kept.has(index));
+}
+
 // --- learn mode ------------------------------------------------------------
 
 /** How many correct answers at a stage promote a card to the next one. */
@@ -34,8 +75,18 @@ export interface LearnCardState {
   stage: LearnStage;
   correctAtStage: number;
   wrongTotal: number;
+  /** Times the learner said "don't know" instead of guessing. Counted inside wrongTotal. */
+  dontKnowTotal: number;
   seen: number;
 }
+
+/**
+ * How a Learn answer was given. "dont-know" is honest non-recall: it demotes
+ * and re-queues exactly like a wrong guess (so the card comes back), but it is
+ * counted separately so a session can say so — a guess and an admitted blank
+ * are different evidence, and neither is ever a correct production.
+ */
+export type LearnOutcome = "correct" | "wrong" | "dont-know";
 
 export interface LearnSession {
   states: Record<Id, LearnCardState>;
@@ -51,7 +102,7 @@ export function startLearnSession(cards: Card[], seed = 1): LearnSession {
     states: Object.fromEntries(
       ordered.map((card) => [
         card.id,
-        { cardId: card.id, stage: "multiple-choice" as LearnStage, correctAtStage: 0, wrongTotal: 0, seen: 0 },
+        { cardId: card.id, stage: "multiple-choice" as LearnStage, correctAtStage: 0, wrongTotal: 0, dontKnowTotal: 0, seen: 0 },
       ]),
     ),
     queue: ordered.map((c) => c.id),
@@ -65,14 +116,16 @@ export function startLearnSession(cards: Card[], seed = 1): LearnSession {
  * the card back to recognition and re-queues it a few places later, so it is
  * met again within the session rather than at the end of it.
  */
-export function answerLearn(session: LearnSession, cardId: Id, correct: boolean): LearnSession {
+export function answerLearnOutcome(session: LearnSession, cardId: Id, outcome: LearnOutcome): LearnSession {
   const previous = session.states[cardId];
   if (!previous) return session;
+  const correct = outcome === "correct";
 
   const state: LearnCardState = {
     ...previous,
     seen: previous.seen + 1,
     wrongTotal: previous.wrongTotal + (correct ? 0 : 1),
+    dontKnowTotal: previous.dontKnowTotal + (outcome === "dont-know" ? 1 : 0),
     correctAtStage: correct ? previous.correctAtStage + 1 : 0,
   };
 
@@ -95,18 +148,24 @@ export function answerLearn(session: LearnSession, cardId: Id, correct: boolean)
   };
 }
 
+/** Boolean form kept for existing callers: a plain wrong guess, never a "don't know". */
+export function answerLearn(session: LearnSession, cardId: Id, correct: boolean): LearnSession {
+  return answerLearnOutcome(session, cardId, correct ? "correct" : "wrong");
+}
+
 function reinsertAt<T>(queue: T[], item: T, gap: number): T[] {
   const next = [...queue];
   next.splice(Math.min(gap, next.length), 0, item);
   return next;
 }
 
-export function learnProgress(session: LearnSession): { done: number; total: number; accuracy: number } {
+export function learnProgress(session: LearnSession): { done: number; total: number; accuracy: number; dontKnow: number } {
   const states = Object.values(session.states);
   return {
     done: states.filter((s) => s.stage === "done").length,
     total: states.length,
     accuracy: session.answered ? session.correct / session.answered : 0,
+    dontKnow: states.reduce((sum, s) => sum + s.dontKnowTotal, 0),
   };
 }
 
@@ -213,25 +272,57 @@ export function buildTest(cards: Card[], spec: TestSpec, seed = 1): TestQuestion
   });
 }
 
+/**
+ * The stored answer for "don't know". A sentinel, not typed text: a learner
+ * who types the words gets the words back on the review screen, while the
+ * button's honest blank is recorded distinctly from a skipped question.
+ */
+export const DONT_KNOW_ANSWER = "__revise_dont_know__";
+
+export function isDontKnowAnswer(given: string): boolean {
+  return given.trim() === DONT_KNOW_ANSWER;
+}
+
+/**
+ * Whether the learner may mark a written answer correct themselves when the
+ * device matcher said no. Written only — a choice question has one right
+ * option and self-marking it would prove nothing — and never for a blank or
+ * a "don't know", neither of which contains an answer to credit.
+ */
+export function canOverrideWrittenAnswer(question: TestQuestion, given: string, correct: boolean): boolean {
+  return question.kind === "written" && !correct && given.trim() !== "" && !isDontKnowAnswer(given);
+}
+
 export interface TestResult {
   total: number;
   correct: number;
   percent: number;
+  /** How many questions the learner honestly said they did not know. Always wrong. */
+  dontKnowCount: number;
   /** Per question, for the review screen. */
-  rows: { question: TestQuestion; given: string; correct: boolean }[];
+  rows: { question: TestQuestion; given: string; correct: boolean; dontKnow: boolean; overridden: boolean }[];
   wrongCardIds: Id[];
 }
 
-export function gradeTest(questions: TestQuestion[], answers: Record<Id, string>): TestResult {
+export function gradeTest(
+  questions: TestQuestion[],
+  answers: Record<Id, string>,
+  overrides?: ReadonlySet<Id> | readonly Id[],
+): TestResult {
+  const overriddenIds = new Set(overrides ?? []);
   const rows = questions.map((question) => {
     const given = (answers[question.id] ?? "").trim();
+    const dontKnow = isDontKnowAnswer(given);
     let correct: boolean;
-    if (question.kind === "written") {
+    if (dontKnow) {
+      correct = false;
+    } else if (question.kind === "written") {
       correct = matchesWritten(given, question.answer);
     } else {
       correct = given !== "" && Number(given) === question.correctIndex;
     }
-    return { question, given, correct };
+    const overridden = !correct && overriddenIds.has(question.id) && canOverrideWrittenAnswer(question, given, correct);
+    return { question, given, correct: correct || overridden, dontKnow, overridden };
   });
 
   const right = rows.filter((r) => r.correct).length;
@@ -239,6 +330,7 @@ export function gradeTest(questions: TestQuestion[], answers: Record<Id, string>
     total: questions.length,
     correct: right,
     percent: questions.length ? Math.round((right / questions.length) * 100) : 0,
+    dontKnowCount: rows.filter((r) => r.dontKnow).length,
     rows,
     wrongCardIds: rows.filter((r) => !r.correct).map((r) => r.question.cardId),
   };
@@ -282,6 +374,82 @@ export function matchesWritten(given: string, expected: string): boolean {
   return hits >= required;
 }
 
+/**
+ * A second round over only the cards missed in a first round. An unanswered
+ * round has no retry. This is adapted from the common study-app behaviour of
+ * re-serving just the missed items instead of repeating the whole set: short,
+ * focused, and it never re-tests a card the learner already got right.
+ */
+export function buildMissedRetryQuestions(
+  result: TestResult,
+  cards: readonly Card[],
+  seed = 1,
+): TestQuestion[] {
+  if (!result.wrongCardIds.length) return [];
+  // Recreate each missed question in the kind it was missed in, so the retry
+  // asks for the same form of recall — and is graded the same way. Relabelling
+  // a rebuilt question's kind would leave its options or prompt mismatched to
+  // the grader. The full pool stays the distractor source, as in round one.
+  const missedRows = result.rows.filter((row) => !row.correct);
+  const retry: TestQuestion[] = [];
+  missedRows.forEach((row, index) => {
+    const kind = row.question.kind;
+    const spec: TestSpec = {
+      multipleChoice: kind === "multiple-choice",
+      written: kind === "written",
+      trueFalse: kind === "true-false",
+      limit: Math.max(1, cards.length),
+    };
+    const built = buildTest([...cards], spec, seed + 101 + index).find((q) => q.cardId === row.question.cardId);
+    if (built) retry.push(built);
+  });
+  return retry;
+}
+
+/** How many consecutive correct retries finish a missed card. */
+export const RETRY_CORRECT_TO_CLEAR = 2;
+
+export interface MissedRetrySession {
+  /** Cards still needing a retry, in the order they will be shown. */
+  queue: Id[];
+  /** Consecutive correct retries per card; a miss resets it. */
+  streak: Record<Id, number>;
+  rounds: number;
+  cleared: Id[];
+}
+
+/** Start a focused retry round from a graded first round. */
+export function startMissedRetry(result: TestResult, cards: readonly Card[], seed = 1): MissedRetrySession {
+  const questions = buildMissedRetryQuestions(result, cards, seed);
+  return {
+    queue: questions.map((question) => question.cardId),
+    streak: Object.fromEntries(questions.map((question) => [question.cardId, 0] as const)),
+    rounds: 1,
+    cleared: [],
+  };
+}
+
+/**
+ * Record one retry answer. A card clears after two consecutive correct
+ * answers; a miss puts it back in the queue and resets its streak. Cards that
+ * cleared are never re-served, so the round always shortens as it progresses.
+ */
+export function answerMissedRetry(session: MissedRetrySession, cardId: Id, correct: boolean): MissedRetrySession {
+  if (!session.queue.includes(cardId)) return session;
+  const streak = correct ? (session.streak[cardId] ?? 0) + 1 : 0;
+  const cleared = streak >= RETRY_CORRECT_TO_CLEAR
+    ? [...session.cleared, cardId]
+    : session.cleared;
+  const queue = session.queue.filter((id) => id !== cardId);
+  if (!cleared.includes(cardId) || streak < RETRY_CORRECT_TO_CLEAR) queue.push(cardId);
+  return {
+    queue,
+    streak: { ...session.streak, [cardId]: streak },
+    rounds: session.rounds + 1,
+    cleared,
+  };
+}
+
 // --- match game ------------------------------------------------------------
 
 export interface MatchTile {
@@ -318,6 +486,14 @@ export function buildMatchBoard(cards: Card[], pairs = MATCH_PAIRS, seed = 1): M
 
 export function isMatch(a: MatchTile, b: MatchTile): boolean {
   return a.cardId === b.cardId && a.side !== b.side;
+}
+
+/**
+ * Remove both tiles of a matched pair. Passing the second tile twice left the
+ * first in play, so a board could never be completed.
+ */
+export function matchedPairIds(matched: ReadonlySet<string>, firstId: string, secondId: string): Set<string> {
+  return new Set([...matched, firstId, secondId]);
 }
 
 /** Seconds, penalised for wrong pairs so speed alone does not win. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { allTopics, topicsFor } from "@/domain/curriculum";
 import { exportDeck, materialiseDeck, parseDeckFile, serialiseDeck } from "@/domain/deck-io";
 import type { ImportReport } from "@/domain/deck-io";
@@ -154,6 +154,23 @@ export function ImportDeckPanel({ onImported }: { onImported?: (count: number) =
     }
   }
 
+  async function onFileChange(e: ChangeEvent<HTMLInputElement>) {
+    const input = e.currentTarget;
+    const file = input.files?.[0];
+    try {
+      if (file) read(await file.text(), file.name);
+    } catch {
+      // A file can fail to read after selection (renamed, moved, storage
+      // error). Report it where the learner is looking and clear the input,
+      // or picking the same file again fires no change event at all.
+      setReport(null);
+      setStatus(null);
+      setReadError("That file could not be read. Try selecting it again, or paste the cards instead.");
+    } finally {
+      input.value = "";
+    }
+  }
+
   async function commit() {
     if (!preview?.cards.length || importing) return;
     setImporting(true);
@@ -190,11 +207,7 @@ export function ImportDeckPanel({ onImported }: { onImported?: (count: number) =
           type="file"
           accept=".json,.csv,.tsv,.txt"
           className="sr-only"
-          onChange={async (e) => {
-            const file = e.target.files?.[0];
-            if (file) read(await file.text(), file.name);
-            e.target.value = "";
-          }}
+          onChange={(e) => void onFileChange(e)}
         />
         {pasted.trim() ? (
           <Button onClick={() => read(pasted, pasted.trimStart().startsWith("{") ? "pasted.json" : "pasted.csv")}>

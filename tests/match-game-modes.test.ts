@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import {
   buildMatchBoard,
   isMatch,
+  matchedPairIds,
   matchScore,
   MATCH_PAIRS,
   type MatchTile,
@@ -51,6 +52,16 @@ describe("match board", () => {
     expect(buildMatchBoard(deck, MATCH_PAIRS, 4).map((t) => t.id)).not.toEqual(
       buildMatchBoard(deck, MATCH_PAIRS, 5).map((t) => t.id),
     );
+  });
+
+  it("a matched pair removes both tiles, so the board can finish", () => {
+    const board = buildMatchBoard(deck, 2, 3);
+    const front = board.find((tile) => tile.side === "front")!;
+    const back = board.find((tile) => tile.cardId === front.cardId && tile.side === "back")!;
+    const after = matchedPairIds(new Set<string>(), front.id, back.id);
+    expect(after.has(front.id)).toBe(true);
+    expect(after.has(back.id)).toBe(true);
+    expect(after.size).toBe(2);
   });
 
   it("a tile never matches itself or its own side", () => {

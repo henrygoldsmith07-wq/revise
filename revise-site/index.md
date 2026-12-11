@@ -4,105 +4,65 @@
 
 Canonical: https://revise-site-henrygoldsmith07-9188s-projects.vercel.app/
 
-Le Studio family · Revise
+## Start with the marks you are losing.
 
-## Raise a grade. Not your note count.
+Revise is WJEC A-level revision built around one lost mark at a time: it finds the spec point you dropped, teaches that point, then asks you again on a question you have not seen. Four subjects — Mathematics, Biology, Chemistry and Physics — are authored against their specifications. Everything else is labelled an unverified preview.
 
-A revision platform for WJEC A-level — four subjects (Mathematics, Biology, Chemistry, Physics) authored against their specifications, with FSRS scheduling, point-by-point examiner marking, and a recommender that always knows the highest-value thing to do next. Other boards reuse that outline and are labelled as an unverified preview.
+[Open Revise](https://www.revise.my.id/) [See how it marks ↓](https://revise-site-henrygoldsmith07-9188s-projects.vercel.app/#how)
 
-[Open Revise](https://www.revise.my.id/) [← Back to family](https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/)
+Free to start. No account needed — your revision stays on your device.
 
-- **417** WJEC A-level spec statements
-- **4** flagship subjects
-- **1,630** Physics questions authored
-- **0** questions human-reviewed
-- **FSRS** scheduling
-- **£0** no account needed
+## One lost mark, marked
 
-### Recommendation
+Diagnose A short check finds the gap. ✓ ready
 
-Scores due reviews, mistake repair, weak-topic practice and timed papers on one scale — one winner, with a plain-English reason.
+Repair The point you lost is taught, in place. ✓ ready
 
-### FSRS spaced repetition
+Practise A new question on the same spec point. ✓ ready
 
-Per-grade interval previews, confidence before reveal, failed cards reinserted in-session.
+Prove Cannot prove yet — this needs a human-reviewed question. ✗ not yet
 
-### Exam practice
+Revisit FSRS brings it back before it fades. ✓ ready
 
-Structured questions marked point-by-point against the mark scheme with examiner feedback.
+**417** WJEC A-level spec statements · **4** flagship subjects · **0** questions human-reviewed
 
-### Mistake → card
+## Marked like an examiner, not scored like a game.
 
-Every dropped mark becomes a classified mistake and a flashcard that only closes when recalled reliably.
+Every answer is read against the mark scheme point by point. What you are shown is which points you earned, which you missed, and the next step that follows from that — never a percentage dressed up as a grade.
 
-### Paper to plan
+### Point by point
 
-An adaptive timetable from exam dates and availability — missed blocks roll forward automatically.
+Structured questions are marked against each scheme point, with the shortest useful quote from your own answer as evidence. Uncertainty is labelled; a mark the marker cannot be sure of is left out of your progress, not guessed.
 
-### Honest coverage
+### The mistake becomes the lesson
 
-417 WJEC A-level specification statements across Maths, Biology, Chemistry and Physics, with provenance and a live validator. Physics is fully authored (108 of 108); Maths, Biology and Chemistry still have 78, 102 and 95 statements to write.
+Every dropped mark becomes a classified mistake. Revise reads what you wrote, names the likely gap, teaches that spec point, then retests you on a different question — so a repeated mistake closes only when you can answer a new one.
 
-## Free WJEC A-level Physics guides
+### One next step, with its reason
 
-Built from the same data the app uses, and honest about what is not yet reviewed.
-
-[Every topic, by how often it is examined](https://www.revise.my.id/wjec-a-level-physics) [Past paper questions by topic, 2022–2025](https://www.revise.my.id/wjec-a-level-physics/past-papers) [The definitions you must learn](https://www.revise.my.id/wjec-a-level-physics/definitions) [Data booklet constants and key equations](https://www.revise.my.id/wjec-a-level-physics/data-booklet)
+Today ranks due reviews, mistake repair, weak-topic practice and timed papers on one scale and shows one winner, with a plain-English “why this” behind it. The statistics stay behind that disclosure; the first screen stays one decision.
 
 ## Honest by design
 
-Like every Le Studio app: local-first where it matters, no forced login, no ads, no sale of data. IndexedDB-first with an offline outbox; installable PWA.
+No question in Revise has been human-reviewed yet, so Revise can practise with you but cannot yet prove that you have improved. It refuses to count unreviewed questions as evidence, and says so on screen instead of showing a confident claim it cannot back. Like every Le Studio app: local-first, no ads, no sale of data, installable and usable offline.
 
-And the honest part: no question has been through human review yet, so Revise can practise with you but cannot yet certify that you have improved. It refuses to count unreviewed questions as evidence, and says so on screen instead of showing a confident claim it cannot back.
+Free WJEC A-level Physics guides, built from the same data the app uses:
 
-- Monochrome · stroke icons
-- @le-studio/tokens
-- Prefers-reduced-motion
-- Open source in this repo
-
-[Open Revise](https://www.revise.my.id/)
-
-## Measured, not claimed
-
-Every engine decision is benchmarked. The harnesses are offline, deterministic and run in CI — not screenshots.
-
-### Recommendation quality
-
-400 synthetic learner states pin monotonicity of every factor. `benchmarkRecommendationQuality` reports MAE / bias / correlation / hitRate over (predicted, actual) paper outcomes. Synthetic now, real later — same harness.
-
-### Marking floor
-
-Rubric marking has a 3-row gold harness with an accuracy floor and examiner-voice contract. The AI vs human table (`rubricAward / aiAward / humanAward` per question) will land here once gold exists.
-
-### Grade calibration
-
-`calibrationReport` › Brier + ECE per bucket. Well-calibrated is ECE < 0.08. `calibrateFromHistory` fits slope/bias over ≥3 timed papers; thin samples return the identity so nothing fakes confidence.
-
-[Read docs/benchmark.md →](https://github.com/henrygoldsmith07-wq/Claude-Code/tree/main/apps/revise/docs/benchmark.md)
-
-## Onboarding that proves itself
-
-Four questions become a real plan on Today — not a tour. “Subjects → exams → time → target” is benchmarked as time-to-first-plan and time-to-first-recommendation. The E2E smoke in `tests/sync.test.ts` proves the full walk offline: seed → due queue → grade → mistake loop → prerequisite “fix Y before X”.
-
-## Case studies — method first, cohorts later
-
-Synthetic now, real cohorts when timed-paper outcomes exist. Each study will report n, weeks, board, grade movement and MAE/bias/correlation before and after the engine change — using the same harnesses above.
-
-**Synthetic longitudinal — WJEC Chemistry (seed 42, 40 learners, 8 papers)** Before calibration: MAE ~4.2 · bias ~+1.8 — After `calibrateFromHistory`: MAE ~1.6 · bias ~0.3 · correlation ~0.96. Reported by `tests/grade-calibration.test.ts`. Replace synthetic with observed (predicted, actual) when live.
+[Every topic, by how often it is examined](https://www.revise.my.id/wjec-a-level-physics) [Past paper questions by topic, 2022–2025](https://www.revise.my.id/wjec-a-level-physics/past-papers) [The definitions you must learn](https://www.revise.my.id/wjec-a-level-physics/definitions) [Data booklet constants and key equations](https://www.revise.my.id/wjec-a-level-physics/data-booklet)
 
 ## FAQ
 
 ### Which boards?
 
-WJEC, AQA, Edexcel and OCR, at GCSE and A-level, for Maths, Biology, Chemistry and Physics — 32 authored curriculum modules over 440 topics. The engine is board-agnostic, so a new board is one more module.
+The four WJEC A-level flagships — Mathematics, Biology, Chemistry and Physics — are authored against their specifications. Other boards reuse that outline for navigation and are labelled as an unverified preview, never presented as spec-checked.
 
 ### Do I need an account?
 
-No. Runs entirely in IndexedDB with an offline outbox. Supabase sync and AI prose are optional.
+No. Revision runs on your device first and works offline. An account is only needed for sync across devices and for optional cloud AI marking.
 
 ### How is coverage measured?
 
-Coverage is per specPoint, verified by scripts/validate-curriculum.mjs in CI — not a vague topic list.
+Per specification statement, with provenance on every point and a validator in CI — statement by statement, not a vague topic list. Authorship is not review: coverage says what is written, and the review count above says what is not yet checked by a person.
 
 ## Related
 

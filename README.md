@@ -144,6 +144,9 @@ The app is one loop — **Diagnose → Learn/Repair → Practise → Prove → R
 | **Lessons** | Every authored topic follows a written, step-by-step lesson: clear objectives, process explanations, active recall, worked application, exam technique and check questions; a lesson streak rewards finishing. |
 | **Spaced repetition** | FSRS scheduling with per-grade interval previews, confidence captured *before* reveal, failed cards reinserted within the same session, and real cloze cards built from a complete sentence + hidden answer. Today sizes one bounded review session (15–25 minutes) and stops — the loop, not a dashboard. |
 | **Study modes** | The same card pool worked five ways — including Learn (recognition → typed production), Match (timed pairing), hands-free Listen and Diagram labelling. |
+| **Starred focus set** | Star a card while reviewing to mark it for later, then "Study starred cards" runs any mode on just those cards (or use the custom-study preset). Stars are private, reversible and never change scheduling. |
+| **Honest don't know** | In Learn and Test, tap "Don't know" instead of guessing: the answer is shown, the card comes back in Learn or enters the missed retry in Test, and it is never counted correct. A written answer can be marked correct by you on the results screen (clearly labelled); choice questions and don't-knows cannot. |
+| **Focus timer** | An optional Pomodoro timer on Study: 25 minutes of work, a short break, and a long break after four cycles, with pause/resume and state kept on this device. It tracks time only and never changes cards or progress. |
 | **Exam questions after cards** | Right after each reviewed card, an official-style exam question on that same spec point appears when one exists — revision turns into exam practice in place. |
 | **Exam practice** | Structured questions marked point-by-point against the mark scheme, with examiner-style feedback, model answers, safe draft-preserving navigation, contextual maths-symbol entry, five- to sixty-minute sprints built to a mark budget, a guided rewrite ("Improve my answer") and a weak-topic exam built from the last seven days of misses. |
 | **Mistake tracking** | Every dropped mark becomes a classified mistake that is retested until it closes; unresolved recent mistakes surface for the student to fix. Marks at risk breaks the open losses down by topic, skill, error type, paper and recurring pattern, and one button builds a recovery set from them. |
@@ -377,7 +380,7 @@ statements), which are verified, and — per `SPEC_MANIFEST` — which unit/pape
 (duration, marks, weighting) each belongs to. The statement model now covers all
 **35 subjects (WJEC/AQA/Edexcel/OCR × A-level/GCSE)**.
 
-Runtime inventory: **655 topics, 3917 materialised seed questions, 2194 WJEC flagship questions**.
+Runtime inventory: **655 topics, 3982 materialised seed questions, 2259 WJEC flagship questions**.
 Recall-level coverage (a question whose demand is recall, which early
 diagnostics probe before application): every topic in all four WJEC
 flagships has at least one (Physics 19/19, Maths 23/23, Biology 25/25,

@@ -83,6 +83,46 @@ function autopsy(overrides: Partial<Parameters<typeof buildPaperAutopsy>[0]> = {
   return buildPaperAutopsy({ paper, attempts, questions: paperQuestions, mistakes, paperRunId: "run-1", bank, history: attempts, ...overrides });
 }
 
+describe("paper autopsy unclassified losses", () => {
+  it("lists marks from a lost question with no identified topic instead of dropping them", () => {
+    const unknown = question("p-unknown", "not-in-tree", { topicIds: [] });
+    const unknownAttempt: Attempt = {
+      id: "att-p-unknown",
+      userId: "u1",
+      questionId: unknown.id,
+      subjectId: "maths",
+      topicIds: [],
+      answers: {},
+      marked: [
+        { partId: `${unknown.id}:a`, awarded: 2, max: 2, creditedPoints: [], missedPoints: [], comment: "" },
+        { partId: `${unknown.id}:b`, awarded: 0, max: 2, creditedPoints: [], missedPoints: ["unknown point"], comment: "" },
+      ],
+      awarded: 2,
+      max: 4,
+      feedback: "",
+      markedBy: "rubric",
+      elapsedMs: 60_000,
+      mode: "paper",
+      paperId: "paper-1",
+      paperRunId: "run-1",
+      createdAt: "2026-09-28T09:00:00.000Z",
+    };
+    const result = buildPaperAutopsy({
+      paper: { ...paper, questionIds: [unknown.id] },
+      attempts: [unknownAttempt],
+      questions: [unknown],
+      bank: [unknown],
+      history: [unknownAttempt],
+    });
+    const row = result.byErrorType.find((entry) => entry.key === "unclassified");
+    expect(row?.label).toBe("Unclassified topic (needs filing)");
+    expect(row?.marksLost).toBe(2);
+    // No repair step or retest may be invented on a guessed topic.
+    expect(result.repairPlan).toEqual([]);
+    expect(result.equivalentRetest.questionIds).toEqual([]);
+  });
+});
+
 describe("paper autopsy headline", () => {
   it("states what was lost, what has a repair and new question ready, and the first action", () => {
     const { headline } = autopsy();

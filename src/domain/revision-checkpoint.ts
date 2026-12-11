@@ -131,7 +131,12 @@ export const CHECKPOINT_LEAD_HOURS = 4;
 export function checkpointLeadsToday(checkpoint: Pick<RevisionCheckpoint, "updatedAt">, now: Date, timeZone?: string): boolean {
   const left = new Date(checkpoint.updatedAt).getTime();
   if (!Number.isFinite(left)) return false;
-  if (now.getTime() - left < CHECKPOINT_LEAD_HOURS * 3_600_000) return true;
+  const elapsed = now.getTime() - left;
+  // A saved time ahead of the clock (a device clock corrected after the run)
+  // would make any negative elapsed time look like "just left" forever. Such
+  // a checkpoint must step aside like any stale one, not pin Today's hero.
+  if (elapsed < 0) return false;
+  if (elapsed < CHECKPOINT_LEAD_HOURS * 3_600_000) return true;
   return localDayOfInstant(checkpoint.updatedAt, timeZone) === todayLocal(now, timeZone);
 }
 

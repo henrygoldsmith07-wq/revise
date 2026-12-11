@@ -8,6 +8,7 @@ import { imageForAi } from "@/lib/file-data";
 import { gateGeneratedQuestions } from "@/domain/generated-question-quality";
 import { checkExtractionInput, markSchemeFromUpload, markSchemeSourceFor } from "@/domain/paper-extraction";
 import { getSubject, getTopic, topicsFor } from "@/domain/curriculum";
+import { mapExtractedTopics, topicForExtracted } from "@/domain/paper-topic-mapping";
 import { buildPostSessionClosure } from "@/domain/post-session-closure";
 import { tokenise } from "@/domain/marking";
 import { buildPaperAutopsy } from "@/domain/paper-autopsy";
@@ -467,10 +468,18 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
     const cutNotice = result.source === "ai" && result.note ? ` Note: ${result.note}.` : "";
 
     const paperId = crypto.randomUUID();
+    const mappings = result.data.questions.map((generated) =>
+      mapExtractedTopics(
+        topicsFor(subjectId),
+        tokenise,
+        `${generated.stem} ${generated.parts.map((p) => p.prompt).join(" ")}`,
+      ),
+    );
+    const unmatchedCount = mappings.filter((mapping) => mapping.status === "unmatched").length;
     const extracted: Question[] = result.data.questions.map((generated, index) => ({
       id: crypto.randomUUID(),
       subjectId,
-      topicIds: mapToTopics(subjectId, `${generated.stem} ${generated.parts.map((p) => p.prompt).join(" ")}`),
+      topicIds: mappings[index]!.topicIds,
       kind: generated.kind,
       stem: generated.stem,
       options: generated.options,
@@ -491,6 +500,8 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
       origin: "past-paper",
       paperId,
       paperQuestionNumber: String(index + 1),
+      // Never guess a topic: an unmatched question keeps an empty topicIds
+      // array, the explicit "unclassified" marker used across the domain.
       createdAt: new Date().toISOString(),
     }));
     // Extraction is an AI interpretation of the upload (and may have written
@@ -501,7 +512,10 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
       ? gateGeneratedQuestions({
           questions: extracted,
           origin: "extracted",
-          topicFor: (question) => getTopic(question.topicIds[0] ?? "") ?? null,
+          topicFor: (question) => {
+            const index = extracted.findIndex((candidate) => candidate.id === question.id);
+            return topicForExtracted(mappings[index] ?? { status: "unmatched", topicIds: [], reason: "" }, getTopic);
+          },
           bank: store.questions.filter((existing) => existing.subjectId === subjectId),
           checkedAt: new Date().toISOString(),
         })
@@ -524,12 +538,15 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
       setPendingPaperId(paperId);
       setConfirmPage(1);
       setStatus(
-        `That file matches ${match.entry.title}. Confirm each question against the paper before saving — only confirmed questions whose mark scheme came from your upload can count toward proof for you.${cutNotice}`,
+        `That file matches ${match.entry.title}. Confirm each question against the paper before saving — only confirmed questions whose mark scheme came from your upload can count toward proof for you.${cutNotice}${unmatchedCount ? ` ${unmatchedCount} question${unmatchedCount === 1 ? "" : "s"} could not be matched to a topic and ${unmatchedCount === 1 ? "is" : "are"} unclassified.` : ""}`,
       );
       return;
     }
 
-    await saveExtracted({ paperId, questions, rejected: gated.rejected.length, match: null, notice: cutNotice });
+    const unmatchedNotice = unmatchedCount
+      ? ` ${unmatchedCount} question${unmatchedCount === 1 ? "" : "s"} could not be matched to a topic and ${unmatchedCount === 1 ? "is" : "are"} unclassified, not filed under a guessed topic.`
+      : "";
+    await saveExtracted({ paperId, questions, rejected: gated.rejected.length, match: null, notice: `${cutNotice}${unmatchedNotice}` });
 
     } catch {
       setStatus("Extraction failed — the paper is still saved as text, so try again.");
@@ -780,26 +797,6 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
       {status ? <p className="text-xs text-ink3">{status}</p> : null}
     </Panel>
   );
-}
-
-/**
- * Map an extracted question to spec topics by term overlap against each
- * topic's title and key points. Cheap, deterministic and offline; the student
- * can always re-file a question by practising it from the topic they expect.
- */
-function mapToTopics(subjectId: string, text: string, limit = 2): string[] {
-  const words = tokenise(text);
-  const scored = topicsFor(subjectId)
-    .map((topic) => {
-      const terms = tokenise(`${topic.title} ${topic.keyPoints.join(" ")}`);
-      let overlap = 0;
-      for (const term of terms) if (words.has(term)) overlap++;
-      return { id: topic.id, score: overlap / Math.max(8, terms.size) };
-    })
-    .filter((row) => row.score > 0.02)
-    .sort((a, b) => b.score - a.score);
-  const picked = scored.slice(0, limit).map((row) => row.id);
-  return picked.length ? picked : [topicsFor(subjectId)[0]?.id].filter(Boolean);
 }
 
 function PaperSession({

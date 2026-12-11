@@ -101,6 +101,20 @@ describe("checkpointLeadsToday", () => {
     expect(checkpointLeadsToday({ updatedAt: "2026-11-12T09:00:00.000Z" }, at("2026-11-12T20:00:00.000Z"), "Pacific/Auckland")).toBe(false);
     expect(checkpointLeadsToday({ updatedAt: "not a date" }, at("2026-11-12T20:00:00.000Z"))).toBe(false);
   });
+
+  it("steps aside when the saved time is ahead of the clock (clock corrected after the run)", () => {
+    expect(checkpointLeadsToday(
+      { updatedAt: "2026-12-01T20:00:00.000Z" },
+      at("2026-11-26T10:00:00.000Z"),
+      "UTC",
+    )).toBe(false);
+    // Even a future time on the same local day must not lead.
+    expect(checkpointLeadsToday(
+      { updatedAt: "2026-11-26T20:00:00.000Z" },
+      at("2026-11-26T10:00:00.000Z"),
+      "UTC",
+    )).toBe(false);
+  });
 });
 
 describe("checkpointReviewedCount", () => {

@@ -374,6 +374,7 @@ export function tagCounts(cards: Card[]): { tag: string; count: number }[] {
 /** Ready-made queries offered as chips, so the syntax is discoverable. */
 export const SAVED_SEARCHES: { label: string; query: string; hint: string }[] = [
   { label: "Due now", query: "is:due", hint: "Everything the scheduler wants today" },
+  { label: "Starred", query: "is:starred", hint: "Cards you marked to focus on later" },
   { label: "Leeches", query: "is:leech", hint: "Forgotten four times or more — rewrite these" },
   { label: "From mistakes", query: "is:mistake", hint: "Cards minted from dropped marks" },
   { label: "Never seen", query: "is:new", hint: "No reviews yet" },

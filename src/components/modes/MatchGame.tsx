@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { buildMatchBoard, isMatch, matchScore, MATCH_PAIRS } from "@/domain/study-modes";
+import { buildMatchBoard, isMatch, matchedPairIds, matchScore, MATCH_PAIRS } from "@/domain/study-modes";
 import type { MatchTile } from "@/domain/study-modes";
+import { matchBestLabel, type MatchRecord, type MatchRecordResult, type MatchRun } from "@/domain/match-record";
+import { useMatchBest } from "@/state/match-best";
 import type { Card } from "@/domain/types";
 import { RichText } from "../RichText";
 import { Button, EmptyState, Panel, Pill, cx } from "../ui";
@@ -56,6 +58,7 @@ export function MatchGame({ cards, onExit }: { cards: Card[]; onExit: () => void
 
   const board = useMemo(() => buildMatchBoard(cards, MATCH_PAIRS, seed), [cards, seed]);
   const pairs = board.length / 2;
+  const { best, record } = useMatchBest(cards);
 
   if (cards.length < 2) {
     return (
@@ -67,7 +70,17 @@ export function MatchGame({ cards, onExit }: { cards: Card[]; onExit: () => void
     );
   }
 
-  return <MatchRound key={round} board={board} pairs={pairs} onRestart={() => setRound((n) => n + 1)} onExit={onExit} />;
+  return (
+    <MatchRound
+      key={round}
+      board={board}
+      pairs={pairs}
+      best={best}
+      onRecord={record}
+      onRestart={() => setRound((n) => n + 1)}
+      onExit={onExit}
+    />
+  );
 }
 
 /**
@@ -80,30 +93,37 @@ export function MatchGame({ cards, onExit }: { cards: Card[]; onExit: () => void
  */
 function useStopwatch(finished: boolean): number {
   const startedAt = useState(() => Date.now())[0];
+  // `getSnapshot` must be stable and return a cached value: returning
+  // Date.now() directly made React re-check the snapshot after every commit,
+  // see a different number and re-render forever (Match could not open).
+  const latest = useRef(0);
+  const getSnapshot = useCallback(() => latest.current, []);
   const subscribeTick = useCallback(
     (onChange: () => void) => {
       if (finished) return NO_SUBSCRIBE;
-      const id = window.setInterval(onChange, 200);
+      const id = window.setInterval(() => {
+        latest.current = Date.now() - startedAt;
+        onChange();
+      }, 200);
       return () => window.clearInterval(id);
     },
-    [finished],
+    [finished, startedAt],
   );
-  const tick = useSyncExternalStore(
-    subscribeTick,
-    () => Date.now(),
-    () => 0,
-  );
-  return Math.max(0, tick - startedAt);
+  return Math.max(0, useSyncExternalStore(subscribeTick, getSnapshot, () => 0));
 }
 
 function MatchRound({
   board,
   pairs,
+  best,
+  onRecord,
   onRestart,
   onExit,
 }: {
   board: MatchTile[];
   pairs: number;
+  best: MatchRecord | null;
+  onRecord: (run: MatchRun) => MatchRecordResult;
   onRestart: () => void;
   onExit: () => void;
 }) {
@@ -124,6 +144,24 @@ function MatchRound({
     [],
   );
 
+  // Record the finished round exactly once. The clock freezes when `finished`
+  // flips, so the effect reads the same settled score the learner sees.
+  const [outcome, setOutcome] = useState<MatchRecordResult | null>(null);
+  const recorded = useRef(false);
+  useEffect(() => {
+    if (!finished || recorded.current) return;
+    recorded.current = true;
+    setOutcome(
+      onRecord({
+        score: matchScore(elapsed, mistakes),
+        elapsedMs: elapsed,
+        mistakes,
+        pairs,
+        at: new Date().toISOString(),
+      }),
+    );
+  }, [finished, elapsed, mistakes, pairs, onRecord]);
+
   const choose = (tile: MatchTile) => {
     const move = nextMove(tile, { finished, selected, matched, showingWrong: wrongPair.length > 0 });
     switch (move.action) {
@@ -136,8 +174,9 @@ function MatchRound({
         setSelected(null);
         return;
       case "match": {
-        const next = new Set([...matched, move.tile.id, tile.id]);
-        setMatched(next);
+        // Both halves of the pair must leave the board: the old code put the
+        // tapped tile in twice, so every front stayed in play forever.
+        setMatched(matchedPairIds(matched, selected!.id, move.tile.id));
         setSelected(null);
         // The stopwatch freezes with this commit: `finished` flips true here,
         // which unsubscribes the tick, so the score reads the time the final
@@ -158,13 +197,18 @@ function MatchRound({
 
   if (finished) {
     const score = matchScore(elapsed, mistakes);
+    const bestLabel = matchBestLabel(outcome?.current ?? best);
     return (
       <div className="max-w-lg mx-auto space-y-4">
         <Panel className="text-center">
-          <p className="text-3xl font-semibold tabular-nums">{score}</p>
+          <div className="flex items-center justify-center gap-2">
+            <p data-testid="match-score" className="text-3xl font-semibold tabular-nums">{score}</p>
+            {outcome?.isBest ? <Pill tone="success">New best</Pill> : null}
+          </div>
           <p className="text-xs text-ink3 mt-1">
             {(elapsed / 1000).toFixed(1)}s + {mistakes} mistake{mistakes === 1 ? "" : "s"} × 5s penalty
           </p>
+          {bestLabel ? <p data-testid="match-best" className="text-xs text-ink3 mt-2">{bestLabel}</p> : null}
         </Panel>
         <div className="flex gap-2">
           <Button variant="primary" className="flex-1" onClick={onRestart}>
@@ -195,6 +239,7 @@ function MatchRound({
             <TimerIcon size={ICON_SIZE.sm} aria-hidden />
             {(elapsed / 1000).toFixed(1)}s
           </Pill>
+          {best ? <Pill>Best {best.score}s</Pill> : null}
           <Pill tone={mistakes ? "danger" : undefined}>
             {matched.size / 2} of {pairs}
           </Pill>

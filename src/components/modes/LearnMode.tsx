@@ -2,13 +2,14 @@
 
 import { useMemo, useState } from "react";
 import {
-  answerLearn,
+  answerLearnOutcome,
   buildChoices,
   learnProgress,
   startLearnSession,
   strugglingCards,
 } from "@/domain/study-modes";
 import { matchesWritten } from "@/domain/study-modes";
+import type { LearnOutcome } from "@/domain/study-modes";
 import type { Card } from "@/domain/types";
 import { RichText } from "../RichText";
 import { SpeakButton } from "../SpeakButton";
@@ -24,7 +25,7 @@ export function LearnMode({ cards, onExit }: { cards: Card[]; onExit: () => void
   const [seed] = useState(() => Math.floor(Math.random() * 100000));
   const [session, setSession] = useState(() => startLearnSession(cards, seed));
   const [typed, setTyped] = useState("");
-  const [verdict, setVerdict] = useState<{ correct: boolean; expected: string } | null>(null);
+  const [verdict, setVerdict] = useState<{ correct: boolean; expected: string; outcome: LearnOutcome; overridden?: boolean } | null>(null);
 
   const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   const currentId = session.queue[0];
@@ -39,14 +40,14 @@ export function LearnMode({ cards, onExit }: { cards: Card[]; onExit: () => void
     [current, cards, stage, seen, seed],
   );
 
-  function submit(correct: boolean, expected: string) {
+  function submit(outcome: LearnOutcome, expected: string) {
     if (!current) return;
-    setVerdict({ correct, expected });
+    setVerdict({ correct: outcome === "correct", expected, outcome });
   }
 
   function next() {
     if (!current || !verdict) return;
-    setSession((prev) => answerLearn(prev, current.id, verdict.correct));
+    setSession((prev) => answerLearnOutcome(prev, current.id, verdict.outcome));
     setVerdict(null);
     setTyped("");
   }
@@ -64,6 +65,11 @@ export function LearnMode({ cards, onExit }: { cards: Card[]; onExit: () => void
           <p className="text-sm text-ink3 mt-1">
             {Math.round(progress.accuracy * 100)}% of your answers were right first time.
           </p>
+          {progress.dontKnow ? (
+            <p className="text-sm text-ink3 mt-1">
+              You said you didn&rsquo;t know {progress.dontKnow} {progress.dontKnow === 1 ? "time" : "times"} — honest beats a guess, and those cards came back until you could produce them.
+            </p>
+          ) : null}
           {struggling.length ? (
             <div className="mt-4 pt-3 border-t border-line">
               <p className="text-[11px] uppercase tracking-wide text-ink3 font-semibold mb-1.5">
@@ -110,6 +116,7 @@ export function LearnMode({ cards, onExit }: { cards: Card[]; onExit: () => void
         ) : null}
 
         {state?.stage === "multiple-choice" ? (
+          <>
           <ul className="mt-5 space-y-2">
             {choices.map((choice) => {
               const isAnswer = choice === current.back.trim();
@@ -119,7 +126,7 @@ export function LearnMode({ cards, onExit }: { cards: Card[]; onExit: () => void
                   <button
                     disabled={Boolean(verdict)}
                     type="button"
-                    onClick={() => submit(isAnswer, current.back)}
+                    onClick={() => submit(isAnswer ? "correct" : "wrong", current.back)}
                     className={cx(
                       "w-full text-left card px-3.5 py-3 min-h-[3rem] transition-colors",
                       !verdict && "hover:border-ink3 active:scale-[0.99]",
@@ -133,6 +140,12 @@ export function LearnMode({ cards, onExit }: { cards: Card[]; onExit: () => void
               );
             })}
           </ul>
+          {!verdict ? (
+            <Button size="sm" variant="ghost" className="mt-3" onClick={() => submit("dont-know", current.back)}>
+              Don&rsquo;t know
+            </Button>
+          ) : null}
+          </>
         ) : (
           <div className="mt-5 space-y-2">
             <input
@@ -142,21 +155,26 @@ export function LearnMode({ cards, onExit }: { cards: Card[]; onExit: () => void
               onKeyDown={(e) => {
                 if (e.key !== "Enter") return;
                 if (verdict) next();
-                else if (typed.trim()) submit(matchesWritten(typed, current.back), current.back);
+                else if (typed.trim()) submit(matchesWritten(typed, current.back) ? "correct" : "wrong", current.back);
               }}
               disabled={Boolean(verdict)}
               placeholder="Type the answer…"
               className="field"
             />
             {!verdict ? (
-              <Button
-                variant="primary"
-                className="w-full"
-                disabled={!typed.trim()}
-                onClick={() => submit(matchesWritten(typed, current.back), current.back)}
-              >
-                Check
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  variant="primary"
+                  className="flex-1"
+                  disabled={!typed.trim()}
+                  onClick={() => submit(matchesWritten(typed, current.back) ? "correct" : "wrong", current.back)}
+                >
+                  Check
+                </Button>
+                <Button variant="ghost" onClick={() => submit("dont-know", current.back)}>
+                  Don&rsquo;t know
+                </Button>
+              </div>
             ) : null}
           </div>
         )}
@@ -166,7 +184,11 @@ export function LearnMode({ cards, onExit }: { cards: Card[]; onExit: () => void
             <p className={cx("text-sm font-semibold flex items-center gap-1.5", verdict.correct ? "text-success" : "text-danger")}>
               {verdict.correct ? (
                 <>
-                  <CreditedIcon size={ICON_SIZE.md} aria-hidden /> Correct
+                  <CreditedIcon size={ICON_SIZE.md} aria-hidden /> {verdict.overridden ? "Marked correct by you" : "Correct"}
+                </>
+              ) : verdict.outcome === "dont-know" ? (
+                <>
+                  <MissedIcon size={ICON_SIZE.md} aria-hidden /> You said you didn&rsquo;t know
                 </>
               ) : (
                 <>
@@ -174,11 +196,24 @@ export function LearnMode({ cards, onExit }: { cards: Card[]; onExit: () => void
                 </>
               )}
             </p>
-            {!verdict.correct ? (
+            {!verdict.correct || verdict.overridden ? (
               <div className="mt-1.5">
                 <p className="text-[11px] uppercase tracking-wide text-ink3 font-semibold">Answer</p>
                 <RichText className="text-sm">{verdict.expected}</RichText>
               </div>
+            ) : null}
+            {!verdict.correct && verdict.outcome === "wrong" && state?.stage === "typed" ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="mt-2"
+                onClick={() => setVerdict({ ...verdict, correct: true, outcome: "correct", overridden: true })}
+              >
+                I was right — mark it correct
+              </Button>
+            ) : null}
+            {verdict.outcome === "dont-know" ? (
+              <p className="text-xs text-ink3 mt-1.5">Honest counts as not yet known — this card will come back again in this session.</p>
             ) : null}
             <Button variant="primary" className="w-full mt-3" onClick={next} autoFocus>
               Continue

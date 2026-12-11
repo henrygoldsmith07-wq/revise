@@ -66,6 +66,7 @@ import { physicsDepthCompletionCircuitsMechanicsQuestions } from "./questions/ph
 import { physicsDepthCompletionFieldsThermalNuclearQuestions } from "./questions/physics-depth-completion-fields-thermal-nuclear";
 import { physicsDepthCompletionPracticalQuestions } from "./questions/physics-depth-completion-practical";
 import { wjecMathsQualityQuestions } from "./questions/wjec-maths-quality";
+import { wjecMathsQualityExpansionQuestions } from "./questions/wjec-maths-quality-expansion";
 import { wjecBiologyQualityQuestions } from "./questions/wjec-biology-quality";
 import { wjecBiologyAsDepthQuestions } from "./questions/wjec-biology-as-depth";
 import { wjecChemistryAsDepthQuestions } from "./questions/wjec-chemistry-as-depth";
@@ -126,6 +127,7 @@ const BASE_SEED_QUESTIONS: Question[] = [
   ...physicsDepthCompletionPracticalQuestions,
   ...physicsTransferLinkedQuestions,
   ...wjecMathsQualityQuestions,
+  ...wjecMathsQualityExpansionQuestions,
   ...wjecBiologyQualityQuestions,
   ...wjecBiologyAsDepthQuestions,
   ...wjecChemistryAsDepthQuestions,

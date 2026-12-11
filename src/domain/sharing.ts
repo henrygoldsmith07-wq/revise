@@ -94,14 +94,25 @@ export interface ShareLink {
 export function buildShareLink(cards: Card[], name: string, origin: string): ShareLink {
   // A learner's photo diagram needs its image, which a link cannot carry; it
   // would arrive as an unreadable payload. Share it as a file instead.
-  let included = cards.filter((card) => !diagramNeedsCardImage(card));
-  let encoded = encodeDeckForLink(exportDeck(included, { name, includeScheduling: false }));
+  const shippable = cards.filter((card) => !diagramNeedsCardImage(card));
+  const encodePrefix = (count: number) => encodeDeckForLink(exportDeck(shippable.slice(0, count), { name, includeScheduling: false }));
+  let included = shippable;
+  let encoded = encodePrefix(included.length);
 
-  while (encoded.length > MAX_LINK_BYTES && included.length > 1) {
-    // Halve rather than step down one at a time: encoding is the expensive
-    // part and a 500-card deck would otherwise re-encode hundreds of times.
-    included = included.slice(0, Math.floor(included.length / 2));
-    encoded = encodeDeckForLink(exportDeck(included, { name, includeScheduling: false }));
+  if (encoded.length > MAX_LINK_BYTES && shippable.length > 1) {
+    // Halving finds a fitting count in O(log n) encodes, but overshoots badly
+    // on small decks (three oversized cards would keep only one even when two
+    // fit). Binary-search the largest prefix that fits so the link carries as
+    // much of the deck as it can. Still O(log n) encodes for a 500-card deck.
+    let low = 1; // one card never fits here, or we would not be trimming
+    let high = shippable.length - 1;
+    while (low < high) {
+      const mid = Math.ceil((low + high) / 2);
+      if (encodePrefix(mid).length <= MAX_LINK_BYTES) low = mid;
+      else high = mid - 1;
+    }
+    included = shippable.slice(0, low);
+    encoded = encodePrefix(low);
   }
 
   return {

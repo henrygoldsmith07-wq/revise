@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-29 Focus timer (competitor routine)
+
+- Added an optional device-local Pomodoro timer to Study: 25 minutes of focus, a 5-minute short break, and a 15-minute long break after four focus cycles, with start/pause/resume/reset and state preserved across reloads. The next phase waits for the learner rather than ticking through cycles while the tab is away. It is a clock only: it writes to localStorage, never to cards, review logs, the outbox, the streak or any progress claim, and the UI says so.
+- Adapted from Quizlet's Pomodoro timer page (25:00 countdown, Start, 25-minute blocks with breaks; proprietary) and Anki's MIT-licensed Aura add-on (pause/resume, preserved state, short/long breaks). Behaviour only; no code, wording or assets copied.
+- Checks: 13 focused domain/wiring tests pass; type-check, strict type-check, lint and docs integrity clean; Chromium E2E through `/study` proves start, tick-down, pause, reload persistence and reset. Full `npm run verify`, staging and cross-browser checks were not run.
+
+## 2026-11-18 WJEC Maths quality pack expansion - second batch
+
+- Added 29 more original, unreviewed exam questions to `wjec-maths-quality-expansion.ts`, covering the eleven remaining contracted Maths spec points with a question-count or recall/application deficit (algebra sp-02; conditional probability sp-02..03; coordinate geometry sp-02; differentiation sp-02..03; exponentials sp-02..03; integration sp-02; probability sp-02; trigonometry sp-02). Same honest provenance and one-point-per-mark worked answers as the first batch.
+- All eleven statements now clear the four-question and recall/application thresholds; only "transfer" remains, which needs a real baseline link the helper cannot supply, so no statement newly reaches the full core bar. Regenerated the backlog and updated the README inventory. Verified: 0 gate-blocked items across all 65 expansion questions, unique slugs, both type-checks clean.
+
+## 2026-11-17 WJEC Maths quality pack expansion
+
+- Added 36 original, unreviewed exam questions in `src/content/questions/wjec-maths-quality-expansion.ts`, covering nine WJEC Maths spec points that previously had no approvable question (algebra sp-03..06, trigonometry sp-03..04, integration sp-03, coordinate geometry sp-03, probability sp-03). Each has one awardable mark-scheme point per mark and a worked answer the offline marker credits in full. Provenance is honest: `source: "generated"`, `verification: "unverified"`, `reviewer: null`; `lastChecked` records when the arithmetic and spec mapping were checked, not a review. Two independent teacher approvals are still required before any count as proof.
+- All nine statements now clear the four-question and recall/application count thresholds; only the "transfer" category remains, which needs a real baseline link the quality helper cannot supply. No statement newly reaches the full core bar (which also requires transfer), so the 10/87 ceiling is unchanged; the Maths statement-slot deficit falls from 211 to 185. Zero questions are reviewed. The backlog, README inventory and tests are updated. No trust gate was loosened and no approval was fabricated.
+
 ## 2026-11-17 deck import failure
 
 - Importing a deck now reports a storage/quota failure in the visible error area, keeps the preview so the learner can retry, and disables the button while the write is in flight. Export preparation failures are reported in the same visible way instead of failing silently. `tests/deck-io.test.ts` (30 tests) and the build/budget gate remain green.

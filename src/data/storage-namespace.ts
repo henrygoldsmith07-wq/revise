@@ -41,6 +41,8 @@ export const REVISE_META_KEYS = {
   outboxBackoff: "revise.outboxBackoff.v1",
   /** Result of the last navigator.storage.persist() request on this device. */
   storagePersistence: "revise.storagePersistence.v1",
+  /** Personal bests for the Match game, keyed by card selection. */
+  matchRecords: "revise.matchRecords.v1",
 } as const;
 
 // New keys have no legacy spelling; lookups fall back gracefully.
