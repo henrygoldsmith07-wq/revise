@@ -134,6 +134,68 @@ describe("the marketing site no longer overclaims", () => {
     expect(site).toMatch(/cannot yet certify|cannot yet prove/i);
   });
 
+  it("shows a real question marked point by point, labelled as an example", () => {
+    // Insane-depth pass (docs/design-2026-12-11-specific-not-generic.md):
+    // the ledger diagrams the loop, but a visitor also sees the marking
+    // itself on a real Revise question, without invented student work.
+    expect(site).toContain("One question, marked point by point");
+    expect(site).toContain("State the equation for gravitational potential energy");
+    expect(site).toContain("not a student’s work");
+    expect(site).not.toContain("FSRS brings it back");
+  });
+
+  it("states the price in the page body, not only in structured data", () => {
+    expect(site).toContain("Free — £0");
+    expect(site).toContain("£2.99 a month, or £24 a year (£2 a month)");
+    expect(site).toContain("Is the marking just AI guessing?");
+  });
+
+  it("uses one tick mark, not three different logos", () => {
+    for (const path of ["public/icon.svg", "public/logo.svg", "revise-site/icon.svg"]) {
+      const svg = read(path);
+      expect(svg, path).toContain("M150 260l80 80 132-170");
+      expect(svg, path).not.toContain("Rv");
+    }
+    expect(site).toContain("M150 260l80 80 132-170");
+  });
+
+  it("keeps the static pages in the same family: serif voice, visible focus, skip link", () => {
+    const staticPage = read("src/lib/static-page.ts");
+    expect(staticPage).toContain("Georgia");
+    expect(staticPage).toContain(":focus-visible");
+    expect(staticPage).toContain("Skip to content");
+    expect(staticPage).toContain("border-left: 4px solid var(--accent)");
+    expect(staticPage).toContain('<link rel="icon" href="/icon.svg">');
+    // /welcome has its own renderer; it must not drift back to the old look.
+    const welcomeRoute = read("src/app/welcome/route.ts");
+    expect(welcomeRoute).toContain("Georgia");
+    expect(welcomeRoute).toContain("Skip to content");
+    expect(welcomeRoute).toContain('<link rel="icon" href="/icon.svg">');
+  });
+
+  it("keeps the cold-read accessibility and brand-truth fixes (round 3)", () => {
+    // Fresh-reviewer cold read, 12 Dec 2026: the page had no <main>, FAQ
+    // summaries showed no open/closed state, guide links were ~21px targets,
+    // the paid price was invisible in five seconds, and student-facing copy
+    // carried "flagship"/"local-first"/"FSRS" jargon the pass had meant to cut.
+    expect(site).toContain('<main id="main">');
+    expect(site).not.toContain('<section class="hero" id="main">');
+    expect(site).toContain('summary::after { content:"+"');
+    expect(site).toContain("details[open] summary::after");
+    expect(site).toContain("<summary><h3>Which boards?</h3></summary>");
+    expect(site).toContain("ul.guides a {");
+    expect(site).toContain("min-height:44px");
+    expect(site).toContain("Plus is £2.99 a month for cloud AI marking only");
+    expect(site).toContain("this needs a question two people have reviewed");
+    expect(site).not.toMatch(/flagship|local-first|FSRS scheduling/i);
+    expect(site).toContain('<meta property="og:site_name" content="Revise">');
+    // The Revise wordmark opens Revise; the family link stays in nav + footer.
+    expect(site).toContain('<a class="brand" href="https://www.revise.my.id/">');
+    // Standalone list links on the static pages get a 44px target too.
+    expect(read("src/lib/static-page.ts")).toContain("li > a:only-child");
+    expect(read("src/app/welcome/route.ts")).toContain("li > a:only-child");
+  });
+
   it("leads with the mark-scheme ledger, not the generic card grids", () => {
     // The specific-not-generic pass (docs/design-2026-12-11-specific-not-generic.md):
     // the signature proof row stays, the stat-card and feature-card grids do not return.

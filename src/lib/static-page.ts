@@ -47,25 +47,30 @@ export interface StaticPage {
 }
 
 const STYLE = `
-  :root { color-scheme: light dark; }
-  body { margin: 0; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f4f4f6; color: #16161a; }
-  @media (prefers-color-scheme: dark) { body { background: #0b0b0d; color: #f4f4f6; } }
+  :root { color-scheme: light dark; --accent: #2a62d2; --ink: #131316; --ink2: #4d4d55; --bg: #f4f4f6; }
+  @media (prefers-color-scheme: dark) { :root { --accent: #6fa0ff; --ink: #f4f4f5; --ink2: #b2b2ba; --bg: #0b0b0d; } }
+  body { margin: 0; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
   main { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
-  nav.crumbs { font-size: .875rem; opacity: .8; }
-  h1 { font-size: 1.75rem; line-height: 1.25; margin: 1rem 0 .5rem; }
+  nav.crumbs { font-size: .875rem; color: var(--ink2); }
+  nav.crumbs a, li > a:only-child { display: inline-flex; align-items: center; min-height: 44px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 1.75rem; line-height: 1.2; letter-spacing: -.015em; margin: 1rem 0 .5rem; text-wrap: balance; }
   h2 { font-size: 1.25rem; margin: 2.5rem 0 .5rem; }
   h3 { font-size: 1.0625rem; margin: 1.75rem 0 .25rem; }
   p, li { margin: .5rem 0; }
-  .lead { font-size: 1.0625rem; }
-  .honest { border-left: 3px solid currentColor; padding: .25rem 0 .25rem 1rem; margin: 1.5rem 0; }
+  .lead { font-size: 1.0625rem; color: var(--ink2); }
+  .honest { border-left: 4px solid var(--accent); padding: .25rem 0 .25rem 1rem; margin: 1.5rem 0; }
   ul { padding-left: 1.25rem; }
-  a { color: inherit; }
+  a { color: inherit; text-underline-offset: 3px; }
+  a:hover { color: var(--accent); }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { position: fixed; left: 12px; top: 12px; z-index: 100; padding: 12px 16px; background: var(--ink); color: var(--bg); border-radius: 8px; font-weight: 700; font-size: 14px; text-decoration: none; }
   .table { overflow-x: auto; margin: .75rem 0; }
   table { border-collapse: collapse; width: 100%; font-size: .9375rem; }
   th, td { text-align: left; padding: .4rem .75rem .4rem 0; border-bottom: 1px solid rgba(127, 127, 127, .3); vertical-align: top; }
   th { font-weight: 600; }
   .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  footer { margin-top: 3rem; font-size: .875rem; opacity: .8; }
+  footer { margin-top: 3rem; font-size: .875rem; color: var(--ink2); }
   code { font-size: .9em; }
 `;
 
@@ -151,12 +156,16 @@ export function renderStaticHtml(page: StaticPage): string {
   const canonical = absoluteUrl(page.path);
   const title = escapeAttribute(page.title);
   const description = escapeAttribute(page.description);
-  const related = page.related.map((link) => `[${link.label}](${link.path})`).join(" · ");
+  const related = page.related.map((link) => `<li>${inlineHtml(`[${link.label}](${link.path})`)}</li>`).join("");
   return `<!doctype html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icon.svg">
 <title>${title}</title>
 <meta name="description" content="${description}">
 <meta name="robots" content="index, follow">
@@ -173,7 +182,8 @@ export function renderStaticHtml(page: StaticPage): string {
 <style>${STYLE}</style>
 </head>
 <body>
-<main>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main">
   <nav class="crumbs" aria-label="Breadcrumb">${crumbs(page).slice(0, -1).map((crumb) => inlineHtml(`[${crumb.label}](${crumb.path})`)).join(" › ")}</nav>
   <h1>${inlineHtml(page.heading)}</h1>
   <p class="lead">${inlineHtml(page.lead)}</p>
@@ -181,8 +191,8 @@ export function renderStaticHtml(page: StaticPage): string {
 ${page.blocks.map(blockHtml).join("\n\n")}
 
   <footer>
-    <p>${inlineHtml(related)}</p>
-    <p>${inlineHtml(`${SITE.name}: WJEC A-level revision, Physics first. Not affiliated with or endorsed by WJEC.`)}</p>
+    <ul class="related">${related}</ul>
+    <p>${inlineHtml(`${SITE.name}: WJEC A-level revision. Not affiliated with or endorsed by WJEC.`)}</p>
   </footer>
 </main>
 </body>

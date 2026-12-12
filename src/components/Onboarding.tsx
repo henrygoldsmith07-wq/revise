@@ -741,7 +741,7 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
 
         {saveError ? <p className="text-sm text-danger" role="alert">{saveError}</p> : null}
         {onFinalPhase && !enteredDatesValid ? <p className="text-sm text-danger" role="alert">An exam date is invalid or has passed. Go back to Exam dates and update it, or clear it to add later.</p> : null}
-        <div className={cx("flex gap-2", onFinalPhase && "flex-col sm:flex-row")}>
+        <div className={cx("flex gap-2 sticky bottom-3 z-20", onFinalPhase && "flex-col sm:flex-row")}>
           {phase > 0 ? (
             <Button className="min-h-[3rem]" disabled={saving} onClick={() => { setSaveError(null); setPhase(phase - 1); }}>
               Back

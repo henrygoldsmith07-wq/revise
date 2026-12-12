@@ -33,12 +33,12 @@ export const SITE = {
   locale: "en-GB",
   title: "Revise — exam revision that knows what to do next",
   description:
-    "WJEC A-level revision, Physics first: tells you the one thing to do next — spaced repetition, exam-style practice with examiner marking, and a plan that rebuilds itself. Four subjects are authored to their specification; everything else is labelled reference material.",
+    "WJEC A-level revision: tells you the one thing to do next — spaced repetition, exam-style practice with examiner marking, and a plan that rebuilds itself. Four subjects are authored to their specification; everything else is labelled reference material.",
   shortDescription:
-    "WJEC A-level revision, Physics first: tells you the one thing to do next. Four subjects are authored to their specification; everything else is labelled reference material.",
+    "WJEC A-level revision: tells you the one thing to do next. Four subjects are authored to their specification; everything else is labelled reference material.",
   /** For a model that has already fetched a page: what this site is, in two sentences. */
   aiSummary:
-    "Revise is a free, local-first revision app for WJEC A-level, Physics first, that picks the one most useful thing to study next. Four WJEC subjects are authored to their specification but no question has been human-reviewed yet, so it does not claim to prove improvement.",
+    "Revise is a free revision app for WJEC A-level that keeps your work on your device and picks the one most useful thing to study next. Four WJEC subjects are authored to their specification but no question has been human-reviewed yet, so it does not claim to prove improvement.",
   /** The current trust position, stated once for llms.txt, ai.txt and the markdown twins. */
   trustPosition:
     "Four WJEC A-level subjects (Mathematics, Biology, Chemistry and Physics) have their topics and specification statements authored. No question has been through human review yet, so Revise cannot yet prove that a learner has improved. Other boards and qualifications reuse those outlines and are labelled reference material.",

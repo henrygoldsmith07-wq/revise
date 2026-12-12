@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Revise — revision that knows what to do next, and says when it cannot prove it.</title>
-<meta name="description" content="Revise — WJEC A-level revision that tells you the one thing to do next. Four subjects authored to their specification, FSRS scheduling, examiner-style marking, and honest coverage: nothing counts as evidence until two people have reviewed it.">
+<title>Revise — WJEC A-level revision, marked point by point</title>
+<meta name="description" content="Revise picks the one WJEC A-level task to do next, marks it point by point, and says what it cannot prove yet. Free to start, no account needed.">
 <link rel="canonical" href="https://revise-site-henrygoldsmith07-9188s-projects.vercel.app/">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
-<meta property="og:title" content="Revise — revision that knows what to do next, and says when it cannot prove it.">
-<meta property="og:description" content="WJEC A-level revision: four subjects authored to their specification, FSRS scheduling, examiner-style marking, and honest coverage — no question counts as evidence until two people have reviewed it.">
-<meta property="og:site_name" content="Le Studio">
+<meta property="og:title" content="Revise — WJEC A-level revision, marked point by point">
+<meta property="og:description" content="Revise picks the one WJEC A-level task to do next, marks it point by point, and says what it cannot prove yet. Free to start, no account needed.">
+<meta property="og:site_name" content="Revise">
 <meta property="og:url" content="https://revise-site-henrygoldsmith07-9188s-projects.vercel.app/">
 <meta property="og:image" content="https://revise-site-henrygoldsmith07-9188s-projects.vercel.app/icon-512.png">
 <meta property="og:image:width" content="512">
@@ -20,8 +20,8 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Revise — revision that knows what to do next, and says when it cannot prove it.">
-<meta name="twitter:description" content="WJEC A-level revision: four subjects authored to their specification, FSRS scheduling, examiner-style marking, and honest coverage — no question counts as evidence until two people have reviewed it.">
+<meta name="twitter:title" content="Revise — WJEC A-level revision, marked point by point">
+<meta name="twitter:description" content="Revise picks the one WJEC A-level task to do next, marks it point by point, and says what it cannot prove yet. Free to start, no account needed.">
 <meta name="twitter:image" content="https://revise-site-henrygoldsmith07-9188s-projects.vercel.app/icon-512.png">
 <link rel="icon" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -37,7 +37,7 @@
   .wrap { max-width:1020px; margin:0 auto; padding:0 22px; }
   a:focus-visible, button:focus-visible, summary:focus-visible { outline:3px solid var(--ls-accent); outline-offset:3px; border-radius:4px; }
   .skip { position:absolute; left:-9999px; }
-  .skip:focus { position:fixed; left:12px; top:12px; z-index:100; padding:10px 14px; background:var(--ls-ink); color:var(--ls-bg); border-radius:8px; text-decoration:none; font-weight:700; font-size:14px; }
+  .skip:focus { position:fixed; left:12px; top:12px; z-index:100; padding:12px 16px; background:var(--ls-ink); color:var(--ls-bg); border-radius:8px; text-decoration:none; font-weight:700; font-size:14px; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 
   header { padding:18px 0; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
@@ -62,7 +62,7 @@
   p.friction { margin-top:16px; font-size:14px; color:var(--ls-ink3); }
 
   .ledger { background:var(--ls-surface); border:1px solid var(--ls-line); border-radius:16px; padding:20px 22px 6px; }
-  .ledger h2 { font-size:14px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ls-ink3); margin-bottom:6px; }
+  .ledger h2, .worked h3 { font-size:14px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ls-ink3); margin-bottom:6px; }
   .lrow { display:flex; align-items:baseline; gap:12px; padding:12px 0; border-top:1px solid var(--ls-line); font-size:16px; }
   .lrow .step { font-weight:700; min-width:5.5rem; }
   .lrow .note { flex:1; color:var(--ls-ink2); }
@@ -70,6 +70,10 @@
   .lrow .lmark.no { color:var(--ls-ink3); }
   .ledger .counts { padding:14px 0 12px; border-top:1px solid var(--ls-line); font-size:13.5px; color:var(--ls-ink2); font-variant-numeric:tabular-nums; }
   .ledger .counts b { color:var(--ls-ink); }
+  .worked { margin-top:28px; }
+  .worked .q { font-size:17px; font-weight:700; margin-bottom:10px; }
+  .worked .answer { font-size:16px; color:var(--ls-ink2); border-left:4px solid var(--ls-accent); padding:2px 0 2px 16px; margin:0 0 6px; }
+  .worked .caption { font-size:13.5px; color:var(--ls-ink3); margin-top:12px; }
 
   section.body { padding:56px 0 0; max-width:44rem; }
   section.body h2 { font-family:Georgia,"Times New Roman",serif; font-size:clamp(26px,3.6vw,36px); font-weight:700; letter-spacing:-.015em; line-height:1.15; margin-bottom:12px; text-wrap:balance; }
@@ -79,7 +83,7 @@
   .feat p { font-size:16px; color:var(--ls-ink2); max-width:36rem; }
   ul.guides { list-style:none; padding:0; }
   ul.guides li { padding:10px 0; border-top:1px solid var(--ls-line); font-size:16px; }
-  ul.guides a { color:var(--ls-ink); font-weight:600; text-underline-offset:3px; }
+  ul.guides a { color:var(--ls-ink); font-weight:600; text-underline-offset:3px; display:inline-flex; align-items:center; min-height:44px; }
   ul.guides a:hover { color:var(--ls-accent); }
   section.body p { margin-bottom:14px; }
 
@@ -89,9 +93,12 @@
   details:last-of-type { border-bottom:1px solid var(--ls-line); }
   summary { cursor:pointer; font-weight:700; font-size:16px; list-style:none; min-height:44px; display:flex; align-items:center; }
   summary::-webkit-details-marker { display:none; }
+  summary h3 { font-size:16px; font-weight:700; }
+  summary::after { content:"+"; margin-left:auto; padding-left:16px; color:var(--ls-ink3); font-weight:400; }
+  details[open] summary::after { content:"–"; }
   details p { margin:2px 0 12px; font-size:15px; color:var(--ls-ink2); max-width:36rem; }
   footer { border-top:1px solid var(--ls-line); padding:26px 0 40px; text-align:left; color:var(--ls-ink3); font-size:13px; margin-top:48px; }
-  footer a { color:var(--ls-ink2); }
+  footer a { color:var(--ls-ink2); display:inline-flex; align-items:center; min-height:44px; padding:0 2px; }
   @media (prefers-reduced-motion: reduce) { a.cta { transition:none; } }
   @media (max-width:760px) {
     .hero-grid { grid-template-columns:minmax(0,1fr); gap:32px; }
@@ -109,7 +116,7 @@
   "@type": "SoftwareApplication",
   "name": "Revise",
   "url": "https://revise-site-henrygoldsmith07-9188s-projects.vercel.app/",
-  "description": "Revise — WJEC A-level revision that tells you the one thing to do next: four subjects authored to their specification, FSRS scheduling and examiner-style marking, with nothing counted as evidence until two independent reviewers have checked it.",
+  "description": "Revise — WJEC A-level revision that tells you the one thing to do next: four subjects authored to their specification, spaced repetition and examiner-style marking, with nothing counted as evidence until two independent reviewers have checked it.",
   "image": "https://revise-site-henrygoldsmith07-9188s-projects.vercel.app/icon-512.png",
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "Web",
@@ -123,15 +130,15 @@
 </script>
 <!-- agent-signals: generated by scripts/generate-revise-site-ai-files.mjs; do not edit by hand -->
 <link rel="alternate" type="text/markdown" href="https://revise-site-henrygoldsmith07-9188s-projects.vercel.app/index.md">
-<meta name="ai-summary" content="Revise is a free, local-first revision app for WJEC A-level, Physics first, that picks the one most useful thing to study next. Four WJEC subjects are authored to their specification but no question has been human-reviewed yet, so it does not claim to prove improvement.">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.revise.my.id/#organization","name":"Revise","url":"https://www.revise.my.id","logo":"https://www.revise.my.id/logo.svg","description":"WJEC A-level revision, Physics first: tells you the one thing to do next — spaced repetition, exam-style practice with examiner marking, and a plan that rebuilds itself. Four subjects are authored to their specification; everything else is labelled reference material."},{"@type":"WebSite","@id":"https://www.revise.my.id/#website","name":"Revise","url":"https://www.revise.my.id","description":"WJEC A-level revision, Physics first: tells you the one thing to do next — spaced repetition, exam-style practice with examiner marking, and a plan that rebuilds itself. Four subjects are authored to their specification; everything else is labelled reference material.","inLanguage":"en-GB","publisher":{"@id":"https://www.revise.my.id/#organization"}}]}</script>
+<meta name="ai-summary" content="Revise is a free revision app for WJEC A-level that keeps your work on your device and picks the one most useful thing to study next. Four WJEC subjects are authored to their specification but no question has been human-reviewed yet, so it does not claim to prove improvement.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.revise.my.id/#organization","name":"Revise","url":"https://www.revise.my.id","logo":"https://www.revise.my.id/logo.svg","description":"WJEC A-level revision: tells you the one thing to do next — spaced repetition, exam-style practice with examiner marking, and a plan that rebuilds itself. Four subjects are authored to their specification; everything else is labelled reference material."},{"@type":"WebSite","@id":"https://www.revise.my.id/#website","name":"Revise","url":"https://www.revise.my.id","description":"WJEC A-level revision: tells you the one thing to do next — spaced repetition, exam-style practice with examiner marking, and a plan that rebuilds itself. Four subjects are authored to their specification; everything else is labelled reference material.","inLanguage":"en-GB","publisher":{"@id":"https://www.revise.my.id/#organization"}}]}</script>
 <!-- /agent-signals -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
   <header>
-    <a class="brand" href="https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/"><svg class="tickmark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 15.5l4.5 4.5L22 9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Revise</b></a>
+    <a class="brand" href="https://www.revise.my.id/"><svg class="tickmark" width="30" height="30" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#131316" style="stroke:var(--ls-line);stroke-width:3"/><path d="M150 260l80 80 132-170" fill="none" stroke="#f4f4f5" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Revise</b></a>
     <nav aria-label="Site">
       <a href="https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/">Family</a>
       <a href="#how">How it marks</a>
@@ -140,25 +147,26 @@
       <a class="cta" href="https://www.revise.my.id/">Open Revise</a>
     </nav>
   </header>
-  <section class="hero" id="main">
+  <main id="main">
+  <section class="hero">
     <div class="hero-grid">
       <div>
         <h1>Start with the marks you are losing.</h1>
-        <p class="sub">Revise is WJEC A-level revision built around one lost mark at a time: it finds the spec point you dropped, teaches that point, then asks you again on a question you have not seen. Four subjects — Mathematics, Biology, Chemistry and Physics — are authored against their specifications. Everything else is labelled an unverified preview.</p>
+        <p class="sub">WJEC A-level revision around one lost mark at a time: find the spec point you dropped, learn it, then answer a fresh question on it. Four subjects authored to their specifications.</p>
         <div class="actions">
           <a class="cta" href="https://www.revise.my.id/">Open Revise</a>
           <a class="textlink" href="#how">See how it marks ↓</a>
         </div>
-        <p class="friction">Free to start. No account needed — your revision stays on your device.</p>
+        <p class="friction">Free to start. No account needed. Plus is £2.99 a month for cloud AI marking only.</p>
       </div>
       <aside class="ledger" aria-label="How one lost mark is worked through">
         <h2>One lost mark, marked</h2>
         <p class="lrow"><span class="step">Diagnose</span><span class="note">A short check finds the gap.</span><span class="lmark" aria-hidden="true">✓</span><span class="sr">ready</span></p>
         <p class="lrow"><span class="step">Repair</span><span class="note">The point you lost is taught, in place.</span><span class="lmark" aria-hidden="true">✓</span><span class="sr">ready</span></p>
         <p class="lrow"><span class="step">Practise</span><span class="note">A new question on the same spec point.</span><span class="lmark" aria-hidden="true">✓</span><span class="sr">ready</span></p>
-        <p class="lrow"><span class="step">Prove</span><span class="note">Cannot prove yet — this needs a human-reviewed question.</span><span class="lmark no" aria-hidden="true">✗</span><span class="sr">not yet</span></p>
-        <p class="lrow"><span class="step">Revisit</span><span class="note">FSRS brings it back before it fades.</span><span class="lmark" aria-hidden="true">✓</span><span class="sr">ready</span></p>
-        <p class="counts"><b>417</b> WJEC A-level spec statements · <b>4</b> flagship subjects · <b>0</b><span> questions human-reviewed</span></p>
+        <p class="lrow"><span class="step">Prove</span><span class="note">Cannot prove yet — this needs a question two people have reviewed.</span><span class="lmark no" aria-hidden="true">✗</span><span class="sr">not yet</span></p>
+        <p class="lrow"><span class="step">Revisit</span><span class="note">Brings the point back before you forget it.</span><span class="lmark" aria-hidden="true">✓</span><span class="sr">ready</span></p>
+        <p class="counts"><b>417</b> WJEC A-level spec statements · <b>4</b> main subjects · <b>0</b><span> questions human-reviewed</span></p>
       </aside>
     </div>
   </section>
@@ -177,10 +185,18 @@
       <h3>One next step, with its reason</h3>
       <p>Today ranks due reviews, mistake repair, weak-topic practice and timed papers on one scale and shows one winner, with a plain-English “why this” behind it. The statistics stay behind that disclosure; the first screen stays one decision.</p>
     </div>
+    <aside class="ledger worked" aria-label="Example marked answer">
+      <h3>One question, marked point by point</h3>
+      <p class="q">State the equation for gravitational potential energy near Earth’s surface and explain why a zero level must be chosen. <span style="font-weight:400;color:var(--ls-ink3)">(2 marks)</span></p>
+      <p class="answer">“E<sub>p</sub> = mgh. You have to choose a zero level first.”</p>
+      <p class="lrow"><span class="step">Point 1</span><span class="note">E<sub>p</sub> = mgh for a uniform field.</span><span class="lmark" aria-hidden="true">✓</span><span class="sr">earned</span></p>
+      <p class="lrow"><span class="step">Point 2</span><span class="note">h is measured from the chosen zero — that reason is missing, so this point is taught next, then asked again fresh.</span><span class="lmark no" aria-hidden="true">✗</span><span class="sr">lost</span></p>
+      <p class="caption">The question and its two mark-scheme points are real Revise content (Physics, energy). The answer beside them is an example written for this page to show the marking — not a student’s work.</p>
+    </aside>
   </section>
   <section class="body" id="honest">
     <h2>Honest by design</h2>
-    <p>No question in Revise has been human-reviewed yet, so Revise can practise with you but cannot yet prove that you have improved. It refuses to count unreviewed questions as evidence, and says so on screen instead of showing a confident claim it cannot back. Like every Le Studio app: local-first, no ads, no sale of data, installable and usable offline.</p>
+    <p>No question in Revise has been human-reviewed yet, so Revise can practise with you but cannot yet prove that you have improved. It refuses to count unreviewed questions as evidence, and says so on screen instead of showing a confident claim it cannot back. Like every Le Studio app: no ads, no sale of data, installable and usable offline, and your revision lives on your device first.</p>
     <p>Free WJEC A-level Physics guides, built from the same data the app uses:</p>
     <ul class="guides">
       <li><a href="https://www.revise.my.id/wjec-a-level-physics">Every topic, by how often it is examined</a></li>
@@ -189,21 +205,38 @@
       <li><a href="https://www.revise.my.id/wjec-a-level-physics/data-booklet">Data booklet constants and key equations</a></li>
     </ul>
   </section>
+  <section class="body" id="cost">
+    <h2>Free, with Plus only for cloud AI.</h2>
+    <div class="feat">
+      <h3>Free — £0</h3>
+      <p>The plan and the one thing to do next, spaced repetition bringing points back before you forget them, lessons, the library, the WJEC Physics guides and the offline marker. No account is needed to start; an account only adds sync across your devices, and sync stays free.</p>
+    </div>
+    <div class="feat">
+      <h3>Plus — £2.99 a month, or £24 a year (£2 a month)</h3>
+      <p>Cloud AI marking and feedback, the AI tutor, and photo-to-text for handwritten answers. Cancel any time from Settings → Plus and keep Plus until the period you paid for ends; cancelling deletes nothing. Payments are handled by Stripe, and Revise never sees your card details. The full comparison is on the <a href="https://www.revise.my.id/pricing">pricing page</a>.</p>
+    </div>
+    <p>Plus does not change the honest line above: AI marking is a model’s judgement against the mark scheme, not a human review, and it cannot prove improvement any more than the free version can.</p>
+  </section>
   <section class="faq" id="faq">
     <h2>FAQ</h2>
     <details>
-      <summary>Which boards?</summary>
-      <p>The four WJEC A-level flagships — Mathematics, Biology, Chemistry and Physics — are authored against their specifications. Other boards reuse that outline for navigation and are labelled as an unverified preview, never presented as spec-checked.</p>
+      <summary><h3>Which boards?</h3></summary>
+      <p>The four main WJEC A-level subjects — Mathematics, Biology, Chemistry and Physics — are authored against their specifications. Other boards reuse that outline for navigation and are labelled as an unverified preview, never presented as spec-checked. That includes GCSE and the other A-level boards Revise lists: useful for navigation and practice, not a spec-checked claim.</p>
     </details>
     <details>
-      <summary>Do I need an account?</summary>
+      <summary><h3>Do I need an account?</h3></summary>
       <p>No. Revision runs on your device first and works offline. An account is only needed for sync across devices and for optional cloud AI marking.</p>
     </details>
     <details>
-      <summary>How is coverage measured?</summary>
-      <p>Per specification statement, with provenance on every point and a validator in CI — statement by statement, not a vague topic list. Authorship is not review: coverage says what is written, and the review count above says what is not yet checked by a person.</p>
+      <summary><h3>Is the marking just AI guessing?</h3></summary>
+      <p>No. The offline marker reads your answer against each mark-scheme point, and a mark it cannot be sure of is labelled and left out of your progress rather than guessed. Cloud AI marking is optional — it needs Plus and your consent, it is labelled as a model’s judgement, and it is never presented as a human review.</p>
+    </details>
+    <details>
+      <summary><h3>How is coverage measured?</h3></summary>
+      <p>Per specification statement, with the source of every point recorded and automatically checked before anything ships — statement by statement, not a vague topic list. Authorship is not review: coverage says what is written, and the review count above says what is not yet checked by a person.</p>
     </details>
   </section>
+  </main>
   <footer>
     <a href="https://le-studio-site-henrygoldsmith07-9188s-projects.vercel.app/">Le Studio family</a> · Revise ·
     <a href="https://github.com/henrygoldsmith07-wq/revise">Source</a>

@@ -43,24 +43,34 @@ const PAGE = `<!doctype html>
 <meta name="twitter:title" content="${WELCOME.title}">
 <meta name="twitter:description" content="${WELCOME.socialDescription}">
 <script type="application/ld+json">${jsonLdScript(webPageJsonLd({ path: "/welcome", title: WELCOME.title, description: WELCOME.description }))}</script>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icon.svg">
 <style>
-  :root { color-scheme: light dark; }
-  body { margin: 0; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f4f4f6; color: #16161a; }
-  @media (prefers-color-scheme: dark) { body { background: #0b0b0d; color: #f4f4f6; } }
+  :root { color-scheme: light dark; --accent: #2a62d2; --ink: #131316; --ink2: #4d4d55; --bg: #f4f4f6; }
+  @media (prefers-color-scheme: dark) { :root { --accent: #6fa0ff; --ink: #f4f4f5; --ink2: #b2b2ba; --bg: #0b0b0d; } }
+  body { margin: 0; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
   main { max-width: 42rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
-  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 .5rem; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 1.75rem; line-height: 1.2; letter-spacing: -.015em; margin: 0 0 .5rem; text-wrap: balance; }
   h2 { font-size: 1.125rem; margin: 2.25rem 0 .5rem; }
   p, li { margin: .5rem 0; }
-  .lead { font-size: 1.0625rem; }
-  .honest { border-left: 3px solid currentColor; padding: .25rem 0 .25rem 1rem; margin: 1.5rem 0; }
+  .lead { font-size: 1.0625rem; color: var(--ink2); }
+  .honest { border-left: 4px solid var(--accent); padding: .25rem 0 .25rem 1rem; margin: 1.5rem 0; }
   ul { padding-left: 1.25rem; }
-  a { color: inherit; }
-  footer { margin-top: 3rem; font-size: .875rem; opacity: .8; }
+  li > a:only-child { display: inline-flex; align-items: center; min-height: 44px; }
+  a { color: inherit; text-underline-offset: 3px; }
+  a:hover { color: var(--accent); }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { position: fixed; left: 12px; top: 12px; z-index: 100; padding: 12px 16px; background: var(--ink); color: var(--bg); border-radius: 8px; font-weight: 700; font-size: 14px; text-decoration: none; }
+  footer { margin-top: 3rem; font-size: .875rem; color: var(--ink2); }
   code { font-size: .9em; }
 </style>
 </head>
 <body>
-<main>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main">
   <h1>${SITE.name}</h1>
   <p class="lead">${inlineHtml(WELCOME.lead)}</p>
 

@@ -4,7 +4,7 @@
 [identity]
 name: Revise
 url: https://revise-site-henrygoldsmith07-9188s-projects.vercel.app
-description: Revise — WJEC A-level revision that tells you the one thing to do next. Four subjects authored to their specification, FSRS scheduling, examiner-style marking, and honest coverage: nothing counts as evidence until two people have reviewed it.
+description: Revise picks the one WJEC A-level task to do next, marks it point by point, and says what it cannot prove yet. Free to start, no account needed.
 contact: https://www.revise.my.id/welcome
 
 [permissions]
