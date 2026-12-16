@@ -69,7 +69,7 @@ export function buildCustomStudy(
 
   const ordered = orderCards(pool, spec.order, seed);
   const limited = ordered.slice(0, Math.max(1, spec.limit));
-  const isPreview = limited.some((card) => !isDue(card, today));
+  const isPreview = Boolean(spec.ahead) || limited.some((card) => !isDue(card, today));
 
   return {
     cards: limited,
@@ -109,8 +109,8 @@ function describe(spec: CustomStudySpec, available: number, taken: number, isPre
   const scope = spec.query.trim() ? ` matching "${spec.query.trim()}"` : "";
   const capped = taken < available ? ` (${available} available, capped at ${taken})` : "";
   const warning = isPreview
-    ? " Some are not due yet, so this runs as a preview and will not change their scheduling."
-    : "";
+    ? " This preview leaves all due dates unchanged."
+    : " Your grades will change due dates.";
   return `${taken} ${POOL_LABEL[spec.pool]}${scope}${capped}.${warning}`;
 }
 
@@ -138,7 +138,7 @@ export const CUSTOM_STUDY_PRESETS: { label: string; hint: string; spec: CustomSt
   },
   {
     label: "Repair mistakes",
-    hint: "Cards minted from marks you dropped",
+    hint: "Cards from marks you dropped",
     spec: { query: "is:mistake", pool: "all", limit: 20, order: "lapses" },
   },
   {

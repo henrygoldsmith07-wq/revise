@@ -24,6 +24,12 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.revise
 // answered DEPLOYMENT_NOT_FOUND, so nothing the app serves links to it: a
 // dead sameAs, contact or "related" link costs crawlers and agents a hop to
 // nowhere. Point it at a live deployment before linking it again.
+// Re-checked 2026-12-12: the address still returns 404, and the look-alike
+// revise.vercel.app / le-studio.vercel.app deployments are unrelated
+// third-party sites (their titles were read live), so the canonical stays
+// on this host, documented dead, pending the owner redeploying revise-site
+// or giving it a custom domain. Pointing it at revise.my.id instead would
+// canonicalise the static landing page onto the different app document.
 export const LANDING_URL = "https://revise-site-henrygoldsmith07-9188s-projects.vercel.app";
 
 export const SITE = {

@@ -4,13 +4,13 @@
 
 Canonical: https://revise-site-henrygoldsmith07-9188s-projects.vercel.app/
 
-## Start with the marks you are losing.
+## Start with the WJEC mark you are losing.
 
-WJEC A-level revision around one lost mark at a time: find the spec point you dropped, learn it, then answer a fresh question on it. Four subjects authored to their specifications.
+WJEC A-level revision around one lost mark at a time: find the exact point in the specification (the exam board’s syllabus) you dropped, learn it, then answer a fresh question on it. Mathematics, Biology, Chemistry and Physics, authored to their specifications.
 
 [Open Revise](https://www.revise.my.id/) [See how it marks ↓](https://revise-site-henrygoldsmith07-9188s-projects.vercel.app/#how)
 
-Free to start. No account needed. Plus is £2.99 a month for cloud AI marking only.
+Free to start — and Free is not a trial. No account needed to start. Plus is £2.99 a month and adds cloud AI marking (£24 a year).
 
 ## One lost mark, marked
 
@@ -20,7 +20,7 @@ Repair The point you lost is taught, in place. ✓ ready
 
 Practise A new question on the same spec point. ✓ ready
 
-Prove Cannot prove yet — this needs a question two people have reviewed. ✗ not yet
+Prove Cannot prove yet — proving you improved needs a question two people have reviewed. ✗ not yet
 
 Revisit Brings the point back before you forget it. ✓ ready
 
@@ -28,7 +28,7 @@ Revisit Brings the point back before you forget it. ✓ ready
 
 ## Marked like an examiner, not scored like a game.
 
-Every answer is read against the mark scheme point by point. What you are shown is which points you earned, which you missed, and the next step that follows from that — never a percentage dressed up as a grade.
+Answers are read against the mark scheme point by point. What you are shown is which points you earned, which you missed, and the next step that follows from that — never a percentage dressed up as a grade. The marker is software on your device, not a human examiner; the ledger’s crossed row is that difference, kept visible.
 
 ### Point by point
 
@@ -40,7 +40,7 @@ Every dropped mark becomes a classified mistake. Revise reads what you wrote, na
 
 ### One next step, with its reason
 
-Today ranks due reviews, mistake repair, weak-topic practice and timed papers on one scale and shows one winner, with a plain-English “why this” behind it. The statistics stay behind that disclosure; the first screen stays one decision.
+Today ranks due reviews, mistake repair, weak-topic practice and timed papers on one scale and shows one winner, with a plain-English “why this” behind it. The workings stay behind “why this”; the first screen stays one decision. Today asks how much time you have, and sizes the plan to that answer.
 
 ### One question, marked point by point
 
@@ -58,19 +58,21 @@ The question and its two mark-scheme points are real Revise content (Physics, en
 
 No question in Revise has been human-reviewed yet, so Revise can practise with you but cannot yet prove that you have improved. It refuses to count unreviewed questions as evidence, and says so on screen instead of showing a confident claim it cannot back. Like every Le Studio app: no ads, no sale of data, installable and usable offline, and your revision lives on your device first.
 
-Free WJEC A-level Physics guides, built from the same data the app uses:
+## Free WJEC A-level Physics guides
+
+Built from the same data the app uses. These guides are Physics-only at the moment — there are no guides like these yet for Mathematics, Biology or Chemistry — but the app itself covers all four subjects.
 
 [Every topic, by how often it is examined](https://www.revise.my.id/wjec-a-level-physics) [Past paper questions by topic, 2022–2025](https://www.revise.my.id/wjec-a-level-physics/past-papers) [The definitions you must learn](https://www.revise.my.id/wjec-a-level-physics/definitions) [Data booklet constants and key equations](https://www.revise.my.id/wjec-a-level-physics/data-booklet)
 
-## Free, with Plus only for cloud AI.
+## Free, with Plus for cloud AI.
 
 ### Free — £0
 
-The plan and the one thing to do next, spaced repetition bringing points back before you forget them, lessons, the library, the WJEC Physics guides and the offline marker. No account is needed to start; an account only adds sync across your devices, and sync stays free.
+The plan and the one thing to do next, spaced repetition bringing points back before you forget them, lessons, the library, the WJEC Physics guides and the offline marker, which marks on your device. No account is needed to start; an account only adds sync across your devices, and sync stays free.
 
 ### Plus — £2.99 a month, or £24 a year (£2 a month)
 
-Cloud AI marking and feedback, the AI tutor, and photo-to-text for handwritten answers. Cancel any time from Settings → Plus and keep Plus until the period you paid for ends; cancelling deletes nothing. Payments are handled by Stripe, and Revise never sees your card details. The full comparison is on the [pricing page](https://www.revise.my.id/pricing).
+Cloud AI marking and feedback, the AI tutor, photo-to-text for handwritten answers, and cards made from your own notes. Cancel any time from Settings → Plus and keep Plus until the period you paid for ends; cancelling deletes nothing. Payments are handled by Stripe, and Revise never sees your card details. The full comparison is on the [pricing page](https://www.revise.my.id/pricing).
 
 Plus does not change the honest line above: AI marking is a model’s judgement against the mark scheme, not a human review, and it cannot prove improvement any more than the free version can.
 
@@ -78,7 +80,7 @@ Plus does not change the honest line above: AI marking is a model’s judgement 
 
 ### Which boards?
 
-The four main WJEC A-level subjects — Mathematics, Biology, Chemistry and Physics — are authored against their specifications. Other boards reuse that outline for navigation and are labelled as an unverified preview, never presented as spec-checked. That includes GCSE and the other A-level boards Revise lists: useful for navigation and practice, not a spec-checked claim.
+The four main WJEC A-level subjects — Mathematics, Biology, Chemistry and Physics — are built around their specifications, statement by statement. AQA’s four A-level subjects follow AQA’s own specification sections instead. Anything else Revise lists is labelled in the app as it is — an unverified preview where it reuses an outline, never presented as spec-checked.
 
 ### Do I need an account?
 
@@ -90,7 +92,9 @@ No. The offline marker reads your answer against each mark-scheme point, and a m
 
 ### How is coverage measured?
 
-Per specification statement, with the source of every point recorded and automatically checked before anything ships — statement by statement, not a vague topic list. Authorship is not review: coverage says what is written, and the review count above says what is not yet checked by a person.
+Per specification statement, with the source of every point recorded and automatically checked before anything ships — statement by statement, not a vague topic list. The four WJEC subjects hold 417 statements between them: Mathematics 87, Biology 114, Chemistry 108 and Physics 108. Writing is not finished: most statements still need more questions before they meet the core bar (four questions that pass the review checks, covering recall, application and transfer), so depth varies by subject and by statement. Authorship is not review: coverage says what is written, and the review count above says what is not yet checked by a person.
+
+[Open Revise](https://www.revise.my.id/) Start with the mark you are losing — the first step takes no account and no payment.
 
 ## Related
 

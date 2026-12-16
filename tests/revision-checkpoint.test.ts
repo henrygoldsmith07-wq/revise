@@ -18,6 +18,16 @@ beforeEach(async () => {
 });
 
 describe("revision checkpoints", () => {
+  it.each([true, false])("restores custom scheduling mode with its queue (%s)", async (customPreview) => {
+    const saved = createRevisionCheckpoint(USER, {
+      activity: "review", title: "Custom study", href: "/review?mode=custom&resume=1",
+      position: 1, total: 3, queueIds: ["second", "first"], customPreview,
+    });
+    await saveRevisionCheckpoint(saved);
+    expect(await loadRevisionCheckpoint(USER)).toEqual(saved);
+    expect(isRevisionCheckpoint({ ...saved, customPreview: "false" })).toBe(false);
+  });
+
   it("normalises progress and queue ids into a durable checkpoint", () => {
     const checkpoint = createRevisionCheckpoint(USER, {
       activity: "practice",

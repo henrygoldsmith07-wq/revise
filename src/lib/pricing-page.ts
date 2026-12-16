@@ -23,9 +23,13 @@ export function pricingPage(onSale: boolean = plusOnSale()): StaticPage {
   const yearPerMonth = formatPence(Math.round(PLUS_PLAN.prices.year / 12));
   const page: StaticPage = {
     path: PRICING_PATH,
-    title: `Revise pricing: free, or Plus for ${month} a month`,
+    // Title and description follow the same on-sale switch as the lead, so a
+    // deployment without billing never claims Plus for sale in search results.
+    title: onSale ? `Revise pricing: free, or Plus for ${month} a month` : "Revise pricing: free, Plus not on sale yet",
     heading: "Pricing",
-    description: `Revise is free: spaced repetition, exam practice with the offline marker, lessons and sync. Plus adds cloud AI marking and feedback for ${month} a month or ${year} a year.`,
+    description: onSale
+      ? `Revise is free: spaced repetition, exam practice with the offline marker, lessons and sync. Plus adds cloud AI marking and feedback for ${month} a month or ${year} a year.`
+      : `Revise is free: spaced repetition, exam practice with the offline marker, lessons and sync. Plus, at ${month} a month or ${year} a year, is not on sale yet.`,
     lead: onSale
       ? `Revise is free. Plus adds cloud AI for ${month} a month or ${year} a year.`
       : `Revise is free. Plus, which will add cloud AI for ${month} a month or ${year} a year, is not on sale yet.`,
@@ -48,6 +52,7 @@ export function pricingPage(onSale: boolean = plusOnSale()): StaticPage {
           "Cancel any time from Settings → Plus. You keep Plus until the end of the period you paid for.",
           "Cancelling deletes nothing: your revision stays on your device, and sync stays free.",
           "Payments are handled by Stripe. Revise never sees your card details.",
+          "Cloud AI marking only runs with Plus, and only after you switch AI on in Settings.",
           "Without Plus, every AI feature falls back to its offline version, so nothing stops working.",
         ],
       },

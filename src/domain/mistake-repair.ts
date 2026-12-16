@@ -132,7 +132,7 @@ export function buildRepairPlan(
   steps.push({
     kind: "delayed-retrieval",
     label: "Delayed retrieval",
-    detail: "A retrieval check in a few days — scheduled by the FSRS job, not by this session.",
+    detail: "A retrieval check in a few days, scheduled by spaced repetition rather than by this session.",
     questionIds: [],
   });
 

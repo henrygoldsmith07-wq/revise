@@ -52,6 +52,17 @@ describe("first screen collects board → subjects → optional exam dates", () 
     .map((file) => readFileSync(src(file), "utf8"))
     .join("\n");
 
+  it("sets expectations before the first tap: step count, no account, skippable check (Inspicado round)", () => {
+    // Adapted from Duolingo's onboarding as catalogued on Inspicado
+    // (https://inspicado.com/apps/570060128/duolingo): state how much setup
+    // there is and that it is free/open before asking anything. Revise keeps
+    // its own voice and facts: PHASES holds five steps, onboarding completes
+    // locally with no account (sync is optional later), and the quick check
+    // step has a skip choice (quickCheckSkipped).
+    expect(srcText).toContain("Five short steps, with no account needed");
+    expect(srcText).toContain("you can skip it");
+  });
+
   it("starts with year, school and exam board, then subjects of that board", () => {
     expect(srcText).toContain("Which year are you in?");
     expect(srcText).toContain("Where&apos;s your school?");

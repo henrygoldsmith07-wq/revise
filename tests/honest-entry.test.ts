@@ -178,15 +178,15 @@ describe("the marketing site no longer overclaims", () => {
     // summaries showed no open/closed state, guide links were ~21px targets,
     // the paid price was invisible in five seconds, and student-facing copy
     // carried "flagship"/"local-first"/"FSRS" jargon the pass had meant to cut.
-    expect(site).toContain('<main id="main">');
+    expect(site).toContain('<main id="main" tabindex="-1">');
     expect(site).not.toContain('<section class="hero" id="main">');
     expect(site).toContain('summary::after { content:"+"');
     expect(site).toContain("details[open] summary::after");
     expect(site).toContain("<summary><h3>Which boards?</h3></summary>");
     expect(site).toContain("ul.guides a {");
     expect(site).toContain("min-height:44px");
-    expect(site).toContain("Plus is £2.99 a month for cloud AI marking only");
-    expect(site).toContain("this needs a question two people have reviewed");
+    expect(site).toContain("Plus is £2.99 a month and adds cloud AI marking");
+    expect(site).toContain("proving you improved needs a question two people have reviewed");
     expect(site).not.toMatch(/flagship|local-first|FSRS scheduling/i);
     expect(site).toContain('<meta property="og:site_name" content="Revise">');
     // The Revise wordmark opens Revise; the family link stays in nav + footer.
@@ -194,6 +194,89 @@ describe("the marketing site no longer overclaims", () => {
     // Standalone list links on the static pages get a 44px target too.
     expect(read("src/lib/static-page.ts")).toContain("li > a:only-child");
     expect(read("src/app/welcome/route.ts")).toContain("li > a:only-child");
+  });
+
+  it("keeps the round 4 cold-read fixes: board in the headline, subjects named, no dead family host", () => {
+    // Fresh blind cold read, 12 Dec 2026 (docs/design-2026-12-11-specific-not-generic.md,
+    // round 4): the headline carried no board or subject, the four subjects were
+    // named only in the FAQ, "cloud AI marking only" contradicted what Plus
+    // unlocks in src/domain/plus.ts (tutor and photo-to-text included), the
+    // header and footer linked to a Vercel deployment that answers 404, and a
+    // phone first screen showed two identical bright Open Revise buttons.
+    expect(site).toContain("<h1>Start with the WJEC mark you are losing.</h1>");
+    expect(site).toContain("Mathematics, Biology, Chemistry and Physics, authored to their specifications");
+    expect(site).toContain("find the exact point in the specification (the exam board’s syllabus) you dropped");
+    expect(site).not.toContain("cloud AI marking only");
+    expect(site).not.toContain("Plus only for cloud AI");
+    expect(site).not.toContain("le-studio-site-henrygoldsmith07");
+    expect(site).toContain("header nav a.cta { display:none; }");
+    // A shared link previews the ledger, not just the tick icon.
+    expect(site).toContain('og:image" content="https://revise-site-henrygoldsmith07-9188s-projects.vercel.app/og.png"');
+    expect(site).toContain('og:image:width" content="1200"');
+    expect(site).not.toContain("header nav a:first-child");
+    // The guides are their own section now, with their Physics-only scope stated
+    // where a Biology student will see it, not nested under the honesty heading.
+    expect(site).toContain('<section class="body" id="guides">');
+    expect(site).toContain("These guides are Physics-only at the moment");
+    expect(site).not.toContain("The statistics stay behind that disclosure");
+    // /welcome describes the four-subject product, not Physics first, and drops
+    // the FSRS acronym, the `/settings` code formatting and the unverified
+    // claim about other exam-award software.
+    expect(welcomeWords).not.toContain("Physics first");
+    expect(welcomeWords).not.toContain("FSRS");
+    expect(welcomeWords).not.toContain("exam-award software");
+    expect(welcomeWords).toContain("add your exam dates in Settings at any point");
+    // Every skip link lands on a focusable main, on all three static surfaces.
+    expect(read("src/lib/static-page.ts")).toContain('<main id="main" tabindex="-1">');
+    expect(read("src/app/welcome/route.ts")).toContain('<main id="main" tabindex="-1">');
+  });
+
+  it("keeps the round 5 cold-read fixes: honest coverage depth, glossed terms, a closing action", () => {
+    // Fresh blind cold read, 12 Dec 2026 (docs/design-2026-12-11-specific-not-generic.md,
+    // round 5): the page promised four subjects and proved one, never reconciled
+    // "marked like an examiner" with zero human review in the hero's neighbours,
+    // hid the yearly price, left Free's permanence and session effort unstated,
+    // used "spec point"/"offline marker" unglossed, ended with no action, and
+    // squeezed the ledger to a ~106px note column at 320px. Claims were checked
+    // against src/domain/plus.ts, the authoring-backlog report (417 statements:
+    // Maths 87, Biology 114, Chemistry 108, Physics 108; most below the core bar)
+    // and src/domain/curriculum/honesty.ts (AQA's four follow AQA's own sections)
+    // before anything changed.
+    expect(site).toContain("Mathematics 87, Biology 114, Chemistry 108 and Physics 108");
+    expect(site).toContain("most statements still need more questions before they meet the core bar");
+    expect(site).toContain("AQA’s four A-level subjects follow AQA’s own specification sections");
+    expect(site).not.toContain("Other boards reuse that outline for navigation");
+    expect(site).toContain("no guides like these yet for Mathematics, Biology or Chemistry");
+    expect(site).toContain("software on your device, not a human examiner");
+    expect(site).toContain("Free is not a trial");
+    expect(site).toContain("No account needed to start");
+    expect(site).toContain("(£24 a year)");
+    expect(site).toContain("cards made from your own notes");
+    expect(site).toContain("sizes the plan to that answer");
+    expect(site).toContain('class="closing"');
+    expect(site).toContain("the first step takes no account and no payment");
+    expect(site).toContain('href="https://www.revise.my.id/welcome"');
+    expect(site).toContain(">Source code</a>");
+    expect(site).toContain('name="twitter:card" content="summary_large_image"');
+    expect(site).toContain("@media (max-width:420px)");
+    expect(site).toContain(".lrow .note { flex:1 1 100%; order:4; }");
+  });
+
+  it("keeps the round 6 fixes: no undefined evidence-based claim, honest device promise, plain coverage words", () => {
+    // Fresh blind cold read across landing + /welcome + /pricing, 13 Dec 2026
+    // (docs/design-2026-12-11-specific-not-generic.md, round 6): "evidence-based"
+    // was never defined next to "cannot prove improvement"; the welcome device
+    // promise ("Nothing is sent anywhere unless you switch sync on") ignored
+    // cloud AI; the FAQ said "approvable questions", which is not parent
+    // English; and the pricing title/description claimed Plus for sale even in
+    // the not-on-sale deployment variant (pricing tests pin that side).
+    expect(welcomeWords).not.toContain("evidence-based");
+    expect(welcomeWords).toContain("built on spaced repetition and mark-scheme marking");
+    expect(welcomeWords).toContain("Marks your answers point by point against the mark scheme");
+    expect(welcomeWords).toContain("or switch cloud AI on in Settings");
+    expect(welcomeWords).toContain("it stays off until you turn it on");
+    expect(site).not.toContain("four approvable questions");
+    expect(site).toContain("four questions that pass the review checks");
   });
 
   it("leads with the mark-scheme ledger, not the generic card grids", () => {

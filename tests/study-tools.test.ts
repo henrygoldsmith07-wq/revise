@@ -223,6 +223,9 @@ describe("buildCustomStudy", () => {
   });
 
   it("flags a session containing not-yet-due cards as a preview", () => {
+    const cram = buildCustomStudy(cards, { query: "", pool: "due", limit: 10, order: "due", ahead: true }, NOW);
+    expect(cram.isPreview).toBe(true);
+    expect(cram.description).toContain("due dates unchanged");
     const dueOnly = buildCustomStudy(cards, { query: "", pool: "due", limit: 10, order: "due" }, NOW);
     expect(dueOnly.isPreview).toBe(false);
 

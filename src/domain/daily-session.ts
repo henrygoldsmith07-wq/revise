@@ -119,7 +119,7 @@ export function buildDailySessionPlan(input: {
       minutes: reviews,
       kind: "reviews",
       label: "Due reviews + a little new",
-      why: "FSRS job",
+      why: "Brings points back before you forget them",
       href: "/review",
       detail: queueSplit,
     },

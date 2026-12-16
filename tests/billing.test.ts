@@ -398,6 +398,16 @@ describe("/pricing", () => {
     expect(pricingPage().lead).toContain("not on sale yet");
   });
 
+  it("keeps title, description and consent wording honest in both sale states (round 6)", () => {
+    // Cold read, 13 Dec 2026: the off-sale variant still titled itself "Plus
+    // for £2.99 a month", and neither variant said cloud AI only runs after
+    // the student switches AI on (the Settings consent the server enforces).
+    expect(pricingPage(true).title).toContain("Plus for £2.99 a month");
+    expect(pricingPage(false).title).toContain("Plus not on sale yet");
+    expect(pricingPage(false).description).toContain("is not on sale yet");
+    expect(html).toContain("only after you switch AI on in Settings");
+  });
+
   it("claims nothing the trust position cannot back", () => {
     expect(html).not.toMatch(/\bproven\b|guarantee|boost|improves? (your )?grades?/i);
     expect(html).toContain("It is not a human review");

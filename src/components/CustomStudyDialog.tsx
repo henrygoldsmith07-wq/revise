@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { buildCustomStudy, CUSTOM_STUDY_PRESETS, DEFAULT_CUSTOM_STUDY } from "@/domain/custom-study";
 import { tagCounts } from "@/domain/browser";
 import type { Card, CustomStudySpec } from "@/domain/types";
+import type { RevisionCheckpointInput } from "@/domain/revision-checkpoint";
 import { Button, Field, Panel, Pill, cx } from "./ui";
 import { Modal, ModalTitle } from "./Modal";
 
@@ -12,7 +13,9 @@ import { Modal, ModalTitle } from "./Modal";
 // cards the current spec would actually produce, so nobody starts a "cram
 // everything" session and finds three cards in it.
 
-export const CUSTOM_STUDY_KEY = "revise.customStudy";
+function focusTitle(title: HTMLElement | null) {
+  title?.focus();
+}
 
 /**
  * Add a tag chip to the filter without breaking the query that is already
@@ -31,11 +34,13 @@ export function addTagToQuery(query: string, tag: string): string {
 }
 
 export function CustomStudyDialog({
+  saveRevisionCheckpoint,
   cards,
   initialQuery = "",
   onClose,
 }: {
   cards: Card[];
+  saveRevisionCheckpoint: (input: RevisionCheckpointInput) => Promise<void>;
   initialQuery?: string;
   onClose: () => void;
 }) {
@@ -46,15 +51,25 @@ export function CustomStudyDialog({
   const tags = useMemo(() => tagCounts(cards).slice(0, 12), [cards]);
   const set = (patch: Partial<CustomStudySpec>) => setSpec((prev) => ({ ...prev, ...patch }));
 
-  function start() {
-    // The chosen ids are handed to the review screen through sessionStorage:
-    // a queue of 60 ids does not belong in a URL, and it should not survive a
-    // browser restart the way a stored session would.
-    sessionStorage.setItem(
-      CUSTOM_STUDY_KEY,
-      JSON.stringify({ userId: result.cards[0]?.userId, ids: result.cards.map((c) => c.id), preview: result.isPreview, createdAt: Date.now() }),
-    );
-    router.push("/review?mode=custom");
+  const [starting, setStarting] = useState(false);
+  const [error, setError] = useState(false);
+
+  async function start() {
+    if (starting || !result.cards.length) return;
+    setStarting(true);
+    setError(false);
+    const href = "/review?mode=custom&resume=1";
+    try {
+      await saveRevisionCheckpoint({
+        activity: "review", title: "Custom study", href, position: 0,
+        total: result.cards.length, queueIds: result.cards.map((card) => card.id),
+        customPreview: result.isPreview, startedAt: new Date().toISOString(),
+      });
+      router.push(href);
+    } catch {
+      setStarting(false);
+      setError(true);
+    }
   }
 
   return (
@@ -62,9 +77,9 @@ export function CustomStudyDialog({
       <Panel className="elev-pop space-y-4">
         <div className="flex items-baseline justify-between gap-3">
           <div>
-            <ModalTitle className="text-sm font-semibold">Custom study</ModalTitle>
+            <ModalTitle tabIndex={-1} ref={focusTitle} className="text-sm font-semibold">Custom study</ModalTitle>
             <p className="text-xs text-ink3 mt-0.5">
-              Build a session yourself when the recommendation is not what you need.
+              Choose cards within your subject and topic filters. Starting replaces your saved resume point.
             </p>
           </div>
           <Button size="sm" variant="ghost" onClick={onClose}>
@@ -154,7 +169,12 @@ export function CustomStudyDialog({
           </Field>
         </div>
 
-        <div className={cx("card card-2 p-3", !result.cards.length && "border-danger")}>
+        <label className="flex items-center gap-2 min-h-11 text-sm">
+          <input type="checkbox" checked={Boolean(spec.ahead)}
+            onChange={(event) => set({ ahead: event.target.checked })} />
+          Preview even if all cards are due
+        </label>
+        <div role="status" className={cx("card card-2 p-3", !result.cards.length && "border-danger")}>
           <p className="text-sm text-ink2">{result.description}</p>
           {result.warnings.map((warning, i) => (
             <p key={i} className="text-xs text-review mt-1">
@@ -168,9 +188,10 @@ export function CustomStudyDialog({
           ) : null}
         </div>
 
+        {error ? <p role="alert" className="text-danger text-sm">Could not save this session on this device. Try again.</p> : null}
         <div className="flex gap-2">
-          <Button variant="primary" onClick={start} disabled={!result.cards.length}>
-            Start {result.cards.length} cards
+          <Button variant="primary" onClick={start} disabled={starting || !result.cards.length}>
+            {starting ? "Starting…" : result.isPreview ? "Start preview" : "Start review"}
           </Button>
           <Button onClick={onClose}>Cancel</Button>
         </div>

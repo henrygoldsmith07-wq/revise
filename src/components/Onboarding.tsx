@@ -487,7 +487,8 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
           <h1 className="text-2xl font-semibold tracking-tight text-ink">Revision that knows what to do next</h1>
           <p className="text-sm text-ink2">
             Tell us your year, where you study and your subjects — Revise works out your board and exam dates, then
-            the plan, flashcards and questions follow.
+            the plan, flashcards and questions follow. Five short steps, with no account needed. A quick check near
+            the end shows where to start, and you can skip it.
           </p>
           {restoredDraft ? <p className="text-xs text-success" role="status">Your saved setup is back. You can change any answer before continuing.</p> : null}
         </header>

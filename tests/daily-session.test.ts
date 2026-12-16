@@ -86,7 +86,7 @@ describe("daily session plan", () => {
   it("labels every block with why it sticks", () => {
     const p = plan({});
     expect(p.phases[0].why).toBe("Wake last night's memory");
-    expect(p.phases[1].why).toBe("FSRS job");
+    expect(p.phases[1].why).toBe("Brings points back before you forget them");
     expect(p.phases[2].why).toBe("Stops flashcard-only memory");
     expect(p.phases[3].why).toBe("Error correction before sleep");
   });

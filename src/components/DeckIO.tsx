@@ -69,8 +69,8 @@ export function ExportDeckPanel({ cards, defaultName }: { cards: Card[]; default
       <div className="space-y-1.5">
         {(
           [
-            [true, "Backup", "Keeps your FSRS history, so re-importing restores the deck exactly."],
-            [false, "Share with someone", "Strips scheduling — your stability numbers mean nothing to them."],
+            [true, "Backup", "Keeps when each card is due next, so re-importing restores the deck exactly."],
+            [false, "Share with someone", "Strips the due-date history, leaving just your cards and topics."],
           ] as const
         ).map(([value, label, hint]) => (
           <label key={label} className="flex items-start gap-2 cursor-pointer">

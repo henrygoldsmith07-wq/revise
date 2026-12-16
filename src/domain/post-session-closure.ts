@@ -3,6 +3,7 @@ export type PostSessionNextAction = "mistakes" | "practice" | "today";
 
 export interface PostSessionClosureInput {
   session: PostSessionKind;
+  preview?: boolean;
   attempted: number;
   total: number;
   awarded?: number;
@@ -43,7 +44,8 @@ export function buildPostSessionClosure(input: PostSessionClosureInput): PostSes
   const scorePercent = availableMarks ? roundedPercent(awardedMarks / availableMarks) : null;
   const missedMarks = availableMarks == null ? 0 : Math.max(0, availableMarks - awardedMarks);
   const minutes = Math.max(1, Math.round(Math.max(0, input.elapsedMs) / 60_000));
-  const needsRepair = retryCount > 0 || (scorePercent != null && scorePercent < 70);
+  const preview = input.session === "review" && input.preview;
+  const needsRepair = !preview && (retryCount > 0 || (scorePercent != null && scorePercent < 70));
   const nextAction: PostSessionNextAction =
     attempted === 0 ? "today" : needsRepair ? "mistakes" : input.session === "review" ? "today" : "practice";
 
@@ -56,6 +58,8 @@ export function buildPostSessionClosure(input: PostSessionClosureInput): PostSes
   let detail: string;
   if (attempted === 0) {
     detail = "No work was recorded, so nothing has been changed.";
+  } else if (preview) {
+    detail = "Your due dates stayed the same. Any repeats were just for this preview.";
   } else if (needsRepair && missedMarks > 0) {
     detail = `You dropped ${missedMarks} mark${missedMarks === 1 ? "" : "s"}. They stay open until you succeed on a different question without help, and again after a delay.`;
   } else if (retryCount > 0) {

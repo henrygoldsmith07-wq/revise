@@ -70,7 +70,7 @@ const PAGE = `<!doctype html>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<main id="main">
+<main id="main" tabindex="-1">
   <h1>${SITE.name}</h1>
   <p class="lead">${inlineHtml(WELCOME.lead)}</p>
 

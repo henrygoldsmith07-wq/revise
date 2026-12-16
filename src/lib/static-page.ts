@@ -183,7 +183,7 @@ export function renderStaticHtml(page: StaticPage): string {
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<main id="main">
+<main id="main" tabindex="-1">
   <nav class="crumbs" aria-label="Breadcrumb">${crumbs(page).slice(0, -1).map((crumb) => inlineHtml(`[${crumb.label}](${crumb.path})`)).join(" › ")}</nav>
   <h1>${inlineHtml(page.heading)}</h1>
   <p class="lead">${inlineHtml(page.lead)}</p>

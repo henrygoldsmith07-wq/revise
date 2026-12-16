@@ -8,15 +8,23 @@ import { trustViaWorkflow } from "../e2e/review-fixture";
 
 // Regression for a real dead end: with the e2e fixture's two (fixture-only)
 // teacher approvals on the first eight prioritised WJEC Maths topics, 24
-// questions are trusted and none is recall-level. The full diagnostic used to
-// finish immediately with "No diagnostic answers yet". Nothing here is written
-// to the repository's review ledger or audit log.
+// questions are trusted. The full diagnostic used to finish immediately
+// with "No diagnostic answers yet" when none of them was recall-level.
+// Nothing here is written to the repository's review ledger or audit log.
+//
+// The bank used to supply no recall-level item among these 24; the WJEC
+// Maths expansion changed that (the premise assertion failed on main in
+// December 2026, in CI run 48975896147 and locally). The no-recall premise
+// is therefore made explicit below instead of depending on bank content:
+// what this regression pins is the fallback in adaptive-diagnostic — the
+// first probe starts at the least demanding trusted item and says why —
+// not the bank's current depth mix.
 
 const SUBJECT = "wjec-alevel-maths";
 const bank = seedQuestionsForSubject(SUBJECT);
 const trusted = trustViaWorkflow(SUBJECT, bank, 8);
 const merged = bank.map((q) => trusted.find((t) => t.id === q.id) ?? q);
-const items = diagnosticItems(SUBJECT, merged);
+const items = diagnosticItems(SUBJECT, merged).map((i) => (i.depth === "recall" ? { ...i, depth: "application" as const } : i));
 const topicIds = [...new Set(items.map((i) => i.topicId))];
 
 describe("full diagnostic on the 24-trusted WJEC Maths fixture", () => {
@@ -32,6 +40,10 @@ describe("full diagnostic on the 24-trusted WJEC Maths fixture", () => {
     const first = nextProbe({ topicIds, items, records: [] });
     expect(first).not.toBeNull();
     expect(first!.item.depth).toBe("application");
+    // The fallback path itself, not just its item choice, is the regression:
+    // the probe must say it started below recall because no reviewed recall
+    // question exists in this set.
+    expect(first!.reason).toContain("No reviewed recall question here yet, so this starts with the least demanding reviewed one");
     expect(diagnosticStartBlocker({ topicIds, items, records: [] })).toBeNull();
   });
 

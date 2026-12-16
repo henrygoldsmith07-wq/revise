@@ -53,7 +53,7 @@ export function retentionLabel(retention: number): string {
 /** One line for Settings: what this target does to intervals. */
 export function retentionEffect(retention: number): string {
   const value = desiredRetention(retention);
-  if (value === DEFAULT_DESIRED_RETENTION) return "The standard FSRS target.";
+  if (value === DEFAULT_DESIRED_RETENTION) return "The standard 90% target.";
   const scale = intervalScale(value);
   return scale > 1
     ? `Gaps between reviews about ${scale.toFixed(1)}× longer than at 90%: fewer reviews, more forgotten.`

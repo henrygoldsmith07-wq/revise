@@ -11,6 +11,7 @@ import { SAVED_SEARCHES } from "@/domain/browser";
 import { starredCount } from "@/domain/starred-cards";
 import { useStoreFields, useSubjects } from "@/state/store";
 import type { Card } from "@/domain/types";
+import { CustomStudyDialog } from "@/components/CustomStudyDialog";
 import { DiagramMode } from "@/components/modes/DiagramMode";
 import { LearnMode } from "@/components/modes/LearnMode";
 import { MatchGame } from "@/components/modes/MatchGame";
@@ -126,6 +127,7 @@ function Study() {
   // Anki-style statistics for the enrolled decks, opened on demand (?stats=1 links straight to it).
   const [statsOpen, setStatsOpen] = useState(params.get("stats") === "1");
   // A focus timer is optional company for a study session, never part of it.
+  const [customTrigger, setCustomTrigger] = useState<HTMLButtonElement | null>(null);
   const [timerOpen, setTimerOpen] = useState(false);
   const enrolledCards = useMemo(
     () => store.cards.filter((card) => store.settings.subjectIds.includes(card.subjectId)),
@@ -332,6 +334,22 @@ function Study() {
         />
         {subjectId ? (
           <p className="text-[11px] text-ink3">{getSubject(subjectId)?.name} · {pool.length} cards in scope</p>
+        ) : null}
+        <Button variant="secondary" aria-haspopup="dialog" onClick={(event) => setCustomTrigger(event.currentTarget)}>
+          Custom study
+        </Button>
+        {customTrigger ? (
+          <CustomStudyDialog
+            saveRevisionCheckpoint={saveRevisionCheckpoint}
+            cards={enrolledCards.filter((card) =>
+              (!subjectId || card.subjectId === subjectId) && (!topicId || card.topicId === topicId)
+            )}
+            initialQuery={query}
+            onClose={() => {
+              setCustomTrigger(null);
+              requestAnimationFrame(() => customTrigger.focus());
+            }}
+          />
         ) : null}
       </Panel>
 

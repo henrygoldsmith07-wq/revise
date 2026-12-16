@@ -363,3 +363,530 @@ Unchecked: full `npm run verify`, a real screen reader (keyboard/focus
 order was checked by code and screenshot, not listened to), slow-network
 timing, live security probes, and anything live — nothing was pushed,
 merged or deployed in any round of this work.
+
+## Round 4, 2026-12-12: headline carries the board, dead hosts removed, red main test fixed
+
+Route: steps 1 to 3 (real material unchanged; idea sentence below is the
+same sentence as rounds 1 to 3), step 4 Floor/Reflex check, step 5
+signature unchanged, step 6 finish counts, step 7 swap/squint/five-second
+via a fresh cold reviewer, step 8 overcorrection check, step 13 teardown,
+step 15 Always tier. Solo lead plus one cold reviewer: the swarm gate does
+not pass for one coupled page (no disjoint slices), and the reviewer was
+briefed to read only `revise-site/index.html` with fresh context; file
+isolation was not proven by the tool, so the verdict is labelled "cold
+review by brief", not blind-isolated. Every claim in it was checked
+against the code before anything changed.
+
+Idea sentence (unchanged): Revise feels like an examiner's mark scheme
+because every claim ends in a tick, a cross, or a stated limit, and the
+thing a visitor describes to a friend is the proof cross itself.
+Signature move (unchanged): the one-lost-mark ledger with "Cannot prove
+yet" and 0 questions human-reviewed underneath.
+
+### What the cold read proved, and what changed
+
+1. **The headline and hero failed their own swap and squint tests.** At
+   thumbnail size the page read as any minimal SaaS page: "WJEC" lived
+   only in 18px sub-copy, and the four subjects were named only in the
+   FAQ. The headline is now "Start with the WJEC mark you are losing.",
+   the hero sub names Mathematics, Biology, Chemistry and Physics, and
+   "spec point" at first use became "the exact point in the
+   specification you dropped". A 150px thumbnail screenshot after the
+   change still reads the headline, the word WJEC, the black action and
+   the ledger entering the first screen (proven by screenshot).
+2. **"Cloud AI marking only" contradicted what Plus unlocks.** The hero
+   friction line and the cost heading used "only", while the same page
+   (correctly, per `PLUS_PLAN` in `src/domain/plus.ts`: AI marking and
+   feedback, the AI tutor, photo-to-text and cards from notes) sells more.
+   Both now read without "only"; the live pricing page was re-checked the
+   same day (revise.my.id/pricing still sells Plus at £2.99 a month or
+   £24 a year).
+3. **Two links pointed at a dead deployment.** The header Family link and
+   the footer Le Studio family link both went to
+   le-studio-site-henrygoldsmith07-9188s-projects.vercel.app, which
+   answers 404 (checked live 2026-12-12). Both are removed (the footer
+   keeps the words as plain text). Look-alike hosts were checked by title
+   before anyone considered them: revise.vercel.app is an unrelated
+   Brazilian study app and le-studio.vercel.app an unrelated French
+   agency site, so neither was used. The phone media query that hid the
+   first nav link (then Family, which would now have hidden "How it
+   marks") is replaced by hiding the header CTA at phone widths: the
+   round 3 phone screenshot showed two identical bright "Open Revise"
+   buttons in one first screen. Desktop keeps header CTA plus hero CTA
+   as one recorded waiver (same destination, site chrome plus page
+   action, not two competing actions).
+4. **The Physics guides sat inside the Honest section.** Heading
+   navigation labelled resource links as honesty, and a non-Physics
+   student could read the product as Physics-led. The guides are now
+   their own section ("Free WJEC A-level Physics guides") stating
+   "These guides are Physics-only at the moment; the app itself covers
+   Mathematics, Biology, Chemistry and Physics."
+5. **Developer vocabulary in student copy.** "The statistics stay behind
+   that disclosure" became "The workings stay behind “why this”" (the
+   button the student actually sees on Today). On /welcome (which the
+   cold read did not see): "Physics first" is gone from the description,
+   social description, lead and footer (the guides section heading,
+   which really is Physics, keeps it); "using FSRS, a scheduler that
+   predicts…" became "bringing each point back before you are likely to
+   forget it"; "add dates to `/settings`" became "add your exam dates in
+   Settings"; and the unverified sentence "Most exam-award software has
+   that problem." was deleted (no source exists for it in the repo).
+6. **Skip links landed on a non-focusable main.** All three static
+   surfaces (landing, `src/lib/static-page.ts`, /welcome) now use
+   `<main id="main" tabindex="-1">`.
+7. **A shared link previewed only the tick icon.** `revise-site/og.png`
+   (1200 × 630, verified by PNG header and by eye) shows the headline,
+   the ledger with the Prove cross and the honest counts, in the page's
+   own tokens; og:image and twitter:image point at it with an alt text
+   that reads the whole card aloud. It is built from the round 4
+   screenshot tooling in artifacts/design-audit (og-card.html,
+   shoot-og.mjs), original markup, no stock asset.
+
+### Cold-read claims rejected on evidence (no churn)
+
+- **Delete the Prove row.** Rejected: it is the signature move recorded
+  in the idea sentence since round 1 and pinned by tests; deleting the
+  describable thing to raise a checklist score is exactly the churn
+  step 8 warns against. The sequence is a loop (Revisit follows Prove),
+  and the honest counts stay in the ledger footer either way.
+- **Point the canonical at revise.my.id.** Rejected target, accepted
+  underlying defect. The canonical host still answers 404 (verified
+  live), but revise.my.id/ serves the app document, not this static
+  page; canonicalising onto a different document would swap one false
+  claim for another. `src/lib/site.ts` now carries a dated note saying
+  so, and redeploying revise-site or giving it a custom domain is listed
+  under approvals needed. Nothing the app serves links to the dead host.
+- **Dark-mode logo blends into the background.** Rejected on the file:
+  the rect carries `style="stroke:var(--ls-line);stroke-width:3"` (the
+  round 3 edge fix); the reviewer read the fill only.
+- **44px target for the inline pricing-page link.** Rejected under the
+  recorded in-text exception (round 3): at ~26px it meets the WCAG 2.5.8
+  minimum, and a 44px inline-flex box mid-paragraph would distort the
+  line it sits in. All standalone links remain at 44px or more.
+- **Ledger rows as a list; FAQ headings inside summaries; a date on the
+  counts.** Rejected as recorded in round 3 (each row already carries
+  spoken status; summary headings are deliberate for heading navigation;
+  counts are build-derived facts dated in this doc, and a printed date
+  would itself go stale).
+- **Proof scored 0 for having no testimonials.** Scored on Appendix C
+  instead: 2 is "named, dated, checkable proof or honestly none". The
+  page gives checkable counts, a real worked example labelled as staged,
+  and an honest none. Inventing a testimonial would break the Floor.
+
+### Live competitor check (step 2 freshness, 2026-12-12)
+
+Seneca's homepage still leads with "Learn 2x faster" and memes/GIFs
+(it now also claims AI marking and an AI tutor, which makes the honest
+"uncertain marks left out, counted as practice not proof" position the
+actual wedge). Quizlet still leads with generic study-from-your-material
+games and flashcards, no board specification ledger. The swap-test
+premise from round 1 still holds: Seneca's or Quizlet's name on the
+Prove cross and the 0-reviewed count would be false for them.
+
+### A red test on main, fixed deterministically
+
+GitHub CI run 48975896147 on 3060602 failed, and the same failure was
+reproduced locally on the clean tree: `tests/full-diagnostic-trusted-start.test.ts`
+asserted the trusted Maths fixture contains no recall-level item. The
+WJEC Maths expansion shipped in 9f20c30 changed the bank, so the premise
+broke; the other three tests in the file (the actual regression: fallback
+first probe, session runs, all-seen blocker) still passed. The test now
+makes the no-recall premise explicit by relabelling recall items to
+application, and pins the fallback reason text ("No reviewed recall
+question here yet…") so the behaviour under test is stronger, not weaker.
+No product code changed for this; `src/domain/adaptive-diagnostic.ts` and
+`src/domain/diagnostic-items.ts` are untouched.
+
+### Teardown re-score (step 13, Appendix C anchors, judgment only)
+
+Lead re-score on the same anchors, evidence quoted in the sections above:
+before round 4 (at 3060602) 14/20 — clarity 1 (subjects in FAQ only),
+value 2, action 1 (three Open Revise instances, two bright on a phone
+first screen), friction 1 (price plain but contradicted by "only";
+session time still unstated), proof 2, show 2, objections 1 (subject fit
+buried), focus 1, copy 1 (disclosure/FSRS/settings jargon), phone 2.
+After: 17/20 — clarity 2, value 2, action 2, friction 1 (time still
+unstated, recorded not hidden), proof 2, show 2, objections 2, focus 1
+(guides are still a second job, now honestly labelled), copy 1
+(spec/scheme vocabulary remains, glossed at first use), phone 2. The
+cold reviewer's harsher before-score was 12/20 on its own anchors
+(proof 0, value 1); the difference is recorded, not averaged away. No
+analytics baseline exists, so this is not a conversion claim.
+
+Counts: header nav links 5 to 4; sections 4 to 5 (guides own section);
+dead external links 2 to 0 in the landing header/footer; marks still 1;
+fonts still 2; text sizes still the recorded four-size waiver. Solo
+baseline: rounds 1 to 3 were solo-drawn with one cold reviewer in round
+3; this round repeats that shape (one reviewer, lead merges), so no
+swarm gate was passed and none was claimed. Loop: not used and not
+proposed; the repeated check worth automating (dead-link and agent-file
+drift) is already inside `npm run verify` via the site agent-files
+check, and scheduling a design taste loop fails the step 6 gate.
+
+Deliberately skipped: logo or mascot commission (one mark stands);
+paywall redesign (prices verified live again, wording only); SEO link
+building and directory work (approval-first); app-wide restyle (app code
+untouched this round except the /welcome words and static mains);
+canonical change (owner redeploy decision, above); a wholesale
+plain-English rewrite (subject vocabulary stays, now glossed at first
+use; the remaining terms are explained by the worked example, FAQ and
+pricing context).
+
+Unchecked: full `npm run verify` result line is in the checkpoint when
+it finishes; a real screen reader (a keyboard walk in Chrome was done
+this round: first Tab reaches the skip link, activating it moves focus
+to MAIN#main, and the next eight stops follow reading order each with a
+solid 3px outline — but that is not listening to a screen reader);
+slow-network timing; live second-account security probes (the 14-row audit from
+round 2 stands unchanged, no new surface); anything live — the landing
+deployment host still 404s, so the new og.png and headline will only be
+seen live once the owner redeploys revise-site or points a domain at it.
+
+## Round 5, 2026-12-12: coverage depth stated, jargon glossed, page closed with an action
+
+Route: steps 1 to 3 (idea sentence and signature unchanged), step 4
+Floor check against the code, step 5 signature unchanged, step 7
+swap/squint/five-second via a fresh cold reviewer (single-file brief,
+fresh context; isolation by brief, not proven by the tool), step 8
+overcorrection check, step 13 teardown, step 15 Always tier. Round 4's
+full verify was started in the background and died unfinished with its
+session (log truncated mid-suite, no result line); round 5 therefore
+re-ran the closing checks on the frozen round 4+5 tree rather than
+claiming that lost run. Every cold-read claim was checked against the
+code or live site before anything changed, per this repo's rule that a
+brief's claims are hypotheses.
+
+Idea sentence (unchanged): Revise feels like an examiner's mark scheme
+because every claim ends in a tick, a cross, or a stated limit, and the
+thing a visitor describes to a friend is the proof cross itself.
+Signature move (unchanged): the one-lost-mark ledger with "Cannot prove
+yet" and 0 questions human-reviewed underneath.
+
+### What the cold read proved, and what changed
+
+1. **Coverage depth was the page's biggest unstated fact.** The
+   reviewer, from markup alone, read "authored to their specifications"
+   plus the 417 count as complete coverage. Checked against the code
+   (`scripts/report-wjec-authoring-gaps.mjs`, run 2026-12-12): the four
+   flagships hold 417 statements (Mathematics 87, Biology 114,
+   Chemistry 108, Physics 108) and 370 of them are still in the
+   authoring backlog below the core bar (four approvable questions
+   covering recall, application and transfer). The FAQ coverage answer
+   now states the per-subject totals and that most statements still
+   need more questions, so depth varies. The hero phrase stays (it
+   describes the specification-built structure, as the metadata
+   everywhere else does), but the page no longer lets it be read as
+   finished coverage. The guides section also now says there are no
+   guides like these yet for Mathematics, Biology or Chemistry (only
+   the Physics guide routes exist in `src/app`).
+2. **"Marked like an examiner" sat unreconciled next to zero human
+   review.** The lede now drops the universal "Every answer" (typed
+   answers are the free path; handwriting is Plus photo-to-text) and
+   adds: "The marker is software on your device, not a human examiner;
+   the ledger's crossed row is that difference, kept visible." The
+   Prove row now says what proving would prove: "proving you improved
+   needs a question two people have reviewed."
+3. **Price and Free permanence, unstated in the hero.** Friction line
+   now reads "Free to start — and Free is not a trial. No account
+   needed to start. Plus is £2.99 a month and adds cloud AI marking
+   (£24 a year)." Evidence: `src/domain/plus.ts` ("Everything else
+   stays free, including sync"; Free is a standing plan in PLUS_PLAN,
+   not a trial). "To start" replaces the unqualified "No account
+   needed", which the FAQ then contradicted for Plus and sync. The
+   Plus paragraph also now lists cards made from your own notes, the
+   third PLUS_PLAN unlock the page had omitted.
+4. **Effort cost invisible.** No honest fixed session length exists
+   (availability is the student's; Today asks "How much time do you
+   have?" — `src/components/CommandCentreCard.tsx`). The One-next-step
+   paragraph now says so: "Today asks how much time you have, and sizes
+   the plan to that answer." Inventing a minutes figure was rejected.
+5. **Jargon at first use.** "Specification" is glossed in the hero as
+   "(the exam board's syllabus)"; the free list glosses the offline
+   marker as "which marks on your device". Remaining subject
+   vocabulary stays, explained by the worked example and FAQ context
+   (round 4 waiver stands).
+6. **FAQ boards answer was stale.** It said other boards reuse the
+   WJEC outline; `src/domain/curriculum/honesty.ts` shows AQA's four
+   A-level subjects follow AQA's own published specification sections
+   (`BOARD_STRUCTURED_SUBJECTS`). The answer now says that, and labels
+   everything else in the app's own terms without enumerating GCSE.
+7. **No closing action.** A closing row after the FAQ repeats the one
+   action ("Open Revise" plus "the first step takes no account and no
+   payment"), so a reader who finished the objections meets a button,
+   not a footer.
+8. **Footer trust and share plumbing.** The footer links the existing
+   /welcome page ("What it does, and what it cannot do", live 200 —
+   there is no /privacy or /terms route; both 404 live, checked
+   2026-12-12, so none was linked) and names the GitHub link "Source
+   code" with a wider target. `twitter:card` is now
+   `summary_large_image`, matching the 1200×630 og.png built in round 4
+   (the card type had been left at `summary`).
+9. **Tiny-phone ledger squeeze, measured.** At 320×568 the ledger note
+   column measured ~106px and the hero action sat on the fold line
+   (bottom 576px). A `max-width:420px` block now steps the headline to
+   32px and stacks each ledger row (step and mark on one line, note
+   full-width beneath): note column 230px at 320px, 300px at 390px,
+   screenshots inspected. At 390×667 the hero action is fully in the
+   first screen (bottom 467px); at 320×568 its label is visible at the
+   fold (bottom 584px) — recorded, not hidden.
+
+### Cold-read claims rejected on evidence (no churn)
+
+- **Add an app screenshot / show real screens.** Rejected: no body
+  images is a recorded round 1 simplification, screenshots stale fast
+  and invite the fake-dashboard default; the worked example is real
+  Revise content marked in the page's own ledger voice, labelled as an
+  example. The caption honesty the reviewer praised stays.
+- **Proof scored 0.** Scored on Appendix C instead (round 4 record
+  stands): 2 is named, dated, checkable proof or honestly none. The
+  reviewer scored 9/20 on student/parent anchors of its own (proof 0,
+  value 1); the difference is recorded, not averaged away.
+- **Canonical or CTAs point at the wrong document.** Rejected on live
+  evidence: revise.my.id/ is the app (200, a different document from
+  this static page), the pricing canonical is revise.my.id/pricing,
+  and the dead landing host is the round 4 owner-redeploy decision
+  already recorded in `src/lib/site.ts`. Nothing was repointed.
+- **Header CTA hidden on phones leaves no action.** Measured false at
+  common phone sizes (390×844 and 390×667: hero action fully in the
+  first screen, screenshot and bounding boxes proven); true only in
+  part at 320×568, handled by fix 9 and recorded there.
+- **Ledger heading peer to section headings; rows should be a list;
+  FAQ headings inside summaries.** Rejected as recorded in round 3:
+  each row already carries spoken status text, summary headings are
+  deliberate for heading navigation, and the ledger h2 is the hero
+  aside's own label. The keyboard walk this round (first Tab to the
+  skip link, activation moves focus to MAIN#main, next eight stops in
+  reading order, each a solid 3px outline) is unchanged.
+- **Small pale text fails.** Measured, not asserted: worst pair is
+  light ink-3 on background at 4.87:1, dark pairs 5.59:1 and up
+  (computed 2026-12-12) — AA pass for normal text in both schemes.
+- **Parent trust block (contact, company, privacy links).** No
+  verified contact or privacy material exists to link (no such routes;
+  nothing invented). The /welcome footer link is the honest extent.
+
+### Teardown re-score (step 13, Appendix C anchors, judgment only)
+
+Before round 5 (at round 4 tree): 17/20 lead score stands minus the
+coverage-depth silence the cold read exposed (objections 2→1) = 16/20.
+After: 18/20 — clarity 2, value 2, action 2 (closing row), friction 2
+(effort now stated truthfully, yearly price in hero), proof 2, show 2,
+objections 2 (per-subject depth and guides scope now stated), focus 1
+(guides still a second job, honestly labelled), copy 2 (specification
+and offline marker glossed at first use; "spec point" remains inside
+the ledger where the worked example explains it), phone 2 (stacked
+rows measured). No analytics baseline exists, so this is not a
+conversion claim. The cold reviewer's 9/20 used its own anchors
+(proof 0 above all); recorded, not averaged.
+
+Counts: sections unchanged (5 body sections + hero + FAQ); bright
+actions on a phone first screen still 1; closing action added 1;
+marks still 1; fonts still 2. Solo shape repeats (one cold reviewer,
+lead merges); no swarm gate claimed. Loop still not used (round 4
+record stands).
+
+Deliberately skipped: app screenshot and second worked example (above);
+wholesale subject-vocabulary rewrite (glossed at first use instead);
+canonical change (owner redeploy decision); paywall redesign (prices
+and PLUS_PLAN re-verified, wording only); session-time figure (no
+honest source; the app asks the student instead).
+
+Unchecked: full `npm run verify` on the frozen round 4+5 tree — result
+line in the checkpoint; a real screen reader; slow-network timing;
+live second-account security probes; anything live (the landing host
+still 404s until the owner redeploys revise-site).
+
+## Round 6, 2026-12-13: the jargon hunt moves inside the app; public pages reconciled
+
+Route: steps 1 to 3 (idea sentence and signature unchanged), step 4
+Floor check, step 7 swap/squint/five-second via a fresh cold reviewer
+over the three public word surfaces (landing HTML, `src/lib/welcome.ts`,
+`src/lib/pricing-page.ts`; isolation by brief, not proven), steps 10 to
+12 for the app first-run screens the lead audited by screenshot
+(onboarding, subjects, Today, quick check, Study), step 13 teardown,
+step 15 Always + App tiers. One cold reviewer (its first attempt died
+on a provider error and was re-run unchanged); lead merged. Every claim
+checked against code or live before changing.
+
+Idea sentence (unchanged): Revise feels like an examiner's mark scheme
+because every claim ends in a tick, a cross, or a stated limit, and the
+thing a visitor describes to a friend is the proof cross itself.
+Signature move (unchanged): the one-lost-mark ledger with "Cannot prove
+yet" and 0 questions human-reviewed underneath.
+
+### What changed, and the evidence for each
+
+1. **FSRS leaked into student-facing app strings.** Rounds 2 to 5 cut
+   FSRS from marketing copy; the app interior still showed it. Proven
+   by screenshot (Study, round 6): the daily-session phase subtitle was
+   literally "FSRS job". Fixed at the source strings:
+   `daily-session.ts` why is now "Brings points back before you forget
+   them" (screenshot re-proven); `mistake-repair.ts` delayed-retrieval
+   detail now says scheduled by spaced repetition; `adaptive-sequence.ts`
+   reason drops the acronym ("retrievals due", matching its neighbour);
+   `desired-retention.ts` Settings line is "The standard 90% target.";
+   `DeckIO.tsx` export hints now say due dates in plain words instead
+   of "FSRS history" / "stability numbers". Internal comments and the
+   teacher-only mastery tile keep the term (not student copy). The one
+   pinning test (`daily-session.test.ts`) updated to the new string.
+2. **Pricing title/description claimed a sale the page itself denied.**
+   The lead and Subscribing blocks switch on `plusOnSale()`
+   (STRIPE_SECRET_KEY), but title and meta description were static
+   present-tense. Both are now conditional, matching the lead in each
+   variant (proven: local off-sale render titles itself "Revise
+   pricing: free, Plus not on sale yet"). A consent line joins the Plus
+   list: cloud AI only runs with Plus and after switching AI on in
+   Settings (the per-learner opt-in the server enforces).
+3. **Welcome device promise was false as a blanket statement.** "Nothing
+   is sent anywhere unless you switch sync on yourself" ignored cloud
+   AI. It now continues: or switch cloud AI on in Settings; cloud AI
+   needs Plus and stays off until turned on. "Evidence-based" (never
+   defined, next to "cannot prove an improvement") became "built on
+   spaced repetition and mark-scheme marking" in description and social
+   description. The muddled examiner sentence became "Marks your
+   answers point by point against the mark scheme".
+4. **Landing FAQ said "approvable questions".** Now "four questions
+   that pass the review checks", same core-bar meaning in parent words.
+
+### Cold-read claims rejected on evidence (no churn)
+
+- **Landing sells Plus while pricing can say not on sale.** The switch
+  is deliberate (`plusOnSale`, STRIPE_SECRET_KEY; comment in
+  `pricing-page.ts` lines 6 to 8) and live was re-checked 2026-12-13:
+  revise.my.id/pricing renders the on-sale lead with no "not on sale
+  yet" text. The landing targets that deployment. Fix 2 covers the
+  other deployments' search surfaces.
+- **Examiner headline misleads.** The H2 is a manner claim ("marked
+  like an examiner") corrected in the same section's lede since round
+  5 ("software on your device, not a human examiner") and by the
+  ledger cross above it. Kept on the record as a recorded waiver, not
+  by accident.
+- **Universal "no question human-reviewed" vs welcome's flagship
+  scope.** Flagships are 0 (flagship gate); reference tiers carry
+  not-checked-by-a-teacher disclaimers in the app. The universal claim
+  stands today; no surface contradicts it.
+- **A fixed session-time figure for the landing page.** No honest
+  single figure exists: the diagnostic states its own ranges in-app
+  (Quick 5 to 10, Full 15 to 25 minutes, screenshot-proven) and Today
+  sizes to the student's stated availability (round 5). Inventing a
+  typical figure was rejected again.
+- **Refund, support, account-ownership and deletion copy.** No verified
+  source in the three files or checked code for refund terms; account
+  deletion exists in code but its public completeness was not verified
+  this round, so no public claim was added. Parent-as-cardholder is
+  already handled by the Under 18 block. Recorded as needs-checking,
+  not silently skipped.
+- **Screenshot/second worked example, canonical, proof anchor:**
+  rounds 1 to 5 records stand unchanged.
+- **Minor app vocabulary left alone:** "Scaffolded" session pill and
+  onboarding "AS units" are standard education terms for the student
+  audience; screenshot-reviewed, recorded as a deliberate skip.
+
+### Teardown re-score (step 13, Appendix C anchors, judgment only)
+
+Before round 6 (round 5 tree): 18/20 stands minus copy (the FSRS leaks
+and "approvable" sat under the marketing copy score) = 17/20. After:
+18/20 again, different composition: copy back to 2 (public words and
+the five app strings now plain), no other axis moved. The cold
+reviewer's 12/20 used its own anchors (proof 1, value 1); recorded,
+not averaged. No analytics baseline exists.
+
+App first-run screens audited fresh this round (phone + desktop
+screenshots, `round6-*` in artifacts/design-audit): onboarding first
+screen and subjects (Continue pinned, no sideways scroll), Today
+(accent rule present, "Why this?" present, unreviewed limits stated on
+the card), quick check (time ranges and "Needs human review · practice
+evidence only · Not yet checked" on the question), Study (18-minute
+session with per-phase minutes; FSRS subtitle fixed and re-proven).
+
+Unchecked: full `npm run verify` on the frozen round 6 tree (result
+line in the checkpoint); a real screen reader; slow-network timing;
+live second-account security probes; Settings export screen not
+re-screenshotted after its hint wording (covered by deck-io tests);
+anything live.
+
+## Inspicado pass, 2026-12-15: one pattern adapted, three rejected on evidence
+
+Brief: deeply review Revise against real examples on inspicado.com,
+one by one, then implement what is well supported. Sections reviewed:
+Apps (Education), Flows (Duolingo journeys), Sites (Education
+category). Skipped: Screens (the same rails as Apps), UI Elements
+(component library; Revise tokens settled in rounds 1 to 6), UGC (no
+creator-ad loop in Revise; school audience), Explore (aggregation of
+the above). Access limits: Inspicado pre-login previews only. App
+pages show a top slice of screens and a login wall ("You're seeing a
+preview"); Sites listing thumbnails were seen, individual site pages
+were not opened. Nothing below claims more than was seen.
+
+Examples inspected, one by one (direct observation unless noted):
+
+1. **Duolingo app screens** (https://inspicado.com/apps/570060128/duolingo).
+   Seen: splash with "Learn for free. Forever.", mascot onboarding
+   screens ("Hi there! I'm Duo!", "Just 7 quick questions before we
+   start your first lesson!"), one-choice picker screens with a top
+   progress bar, back arrow and persistent selected highlight.
+   Revise already matches much of this (segmented progress in
+   Onboarding.tsx, final step previews 1-2-3, no account, quick check
+   first). The gap: Revise never states the size of setup before the
+   first tap.
+2. **Duolingo flows list** (same link, Flows view). Named journeys
+   with screen counts: Onboarding (20), Completing the first lesson
+   (28), Choosing a learning goal (9), Subscribing to Super Duolingo
+   (14), Add a widget (3). Revise's equivalents exist (onboarding,
+   quick check, subscribing in Settings). The widget flow does not
+   apply: Revise is a web PWA with no native widget surface.
+3. **Quizlet app screens preview**
+   (https://inspicado.com/apps/546473125/quizlet). Seen: splash, then
+   account-first creation (date-of-birth wheels, email, password,
+   Student/Teacher segmented toggle). Revise deliberately does the
+   opposite (no account to start, quick check first); adapting this
+   would undo a recorded strength. Rejected.
+4. **Sites, Education category** (https://inspicado.com/sites?cat=Education).
+   Seen as listing thumbnails: Duolingo careers (one-line mission
+   headline, one call to action, video) and MasterClass (rows of
+   instructor faces, headline, email capture). Revise's landing already
+   runs the one-headline-one-action shape; faces and email capture were
+   rejected (invented people and email gates break this project's
+   honesty floor and no-account record).
+
+Implemented (the one well-supported adaptation): onboarding first
+screen now says, after the existing subhead, "Five short steps, with
+no account needed. A quick check near the end shows where to start,
+and you can skip it." (`src/components/Onboarding.tsx`.) Every clause
+checked in code: PHASES holds five steps; onboarding completes locally
+with no account; the quick-check step has a skip choice
+(`quickCheckSkipped`). Proven by phone screenshot (line renders inside
+the existing subhead, no sideways scroll) and pinned in
+`tests/onboarding-first-screen.test.ts`. Duolingo's wording was not
+copied; only the expectation-setting pattern was adapted.
+
+Parked, with what would unblock: splitting onboarding step 1 into one
+question per screen (Duolingo pattern) — unblocked by user testing or
+funnel evidence, since the current grouped step with pinned Continue
+already reaches the quick check fast and splitting adds three taps;
+home-screen widget — no native surface in a web PWA; mascot guide —
+recorded no-mascot position since round 1 stands.
+
+Unchecked: full `npm run verify` on the frozen combined tree (result
+line in the checkpoint); individual Sites example pages; any
+Inspicado screen behind the login preview; real screen reader.
+
+## 15 December 2026 | Custom study
+
+A student cramming before a paper needs to practise selected cards, stop,
+and finish without moving their due dates. Code evidence: the dialog had no
+caller, the cram preset ignored its preview flag for due cards, and the tab
+held the only copy of that flag. Review advertised new intervals even in
+preview. No usage baseline or tracking. References:
+[Anki](https://docs.ankiweb.net/filtered-decks.html) and
+[RemNote](https://help.remnote.com/en/articles/6904503-practicing-specific-flashcards).
+
+Study > More ways to study > Custom study. Keep the subject and topic
+boundary, let presets replace the search, show the actual count and mode,
+then start, reveal, repeat or advance and finish. Due cards normally
+reschedule. Preview is optional for due cards and required for early cards.
+Use the existing per-learner local checkpoint for queue and mode together.
+Starting replaces the previous resume point. Completion clears it. No new
+service, account, permission, cost, content operator or export surface.
+Empty filters disable Start. Failed local writes offer retry. A lost queue
+returns to Study. Pass if preview survives a reload without a grade write,
+future interval or rescheduling claim, and regular grading still works.

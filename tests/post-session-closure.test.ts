@@ -4,6 +4,14 @@ import { describe, expect, it } from "vitest";
 import { buildPostSessionClosure } from "@/domain/post-session-closure";
 
 describe("post-session closure", () => {
+  it.each([0, 2])("keeps preview repeats out of the mistake queue (%i)", (retryCount) => {
+    const result = buildPostSessionClosure({
+      session: "review", attempted: 4, total: 4, elapsedMs: 90000, preview: true, retryCount,
+    });
+    expect(result.detail).toContain("due dates stayed the same");
+    expect(result.nextAction).toBe("today");
+  });
+
   it("turns dropped marks into a concrete mistakes action", () => {
     const closure = buildPostSessionClosure({
       session: "practice",

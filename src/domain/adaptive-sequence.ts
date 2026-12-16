@@ -300,7 +300,7 @@ export function reasonFor(candidate: AdaptiveTopicCandidate, topicTitle: string)
   const { evidence } = candidate;
   const reasons: string[] = [];
   if (evidence.overdueCount) reasons.push(`${evidence.overdueCount} overdue retrieval${evidence.overdueCount === 1 ? "" : "s"}`);
-  else if (evidence.dueCount) reasons.push(`${evidence.dueCount} FSRS retrieval${evidence.dueCount === 1 ? "" : "s"} due`);
+  else if (evidence.dueCount) reasons.push(`${evidence.dueCount} retrieval${evidence.dueCount === 1 ? "" : "s"} due`);
   if (evidence.openMistakes) reasons.push(`${evidence.openMistakes} open misconception${evidence.openMistakes === 1 ? "" : "s"}`);
   // Reference-tier subjects can never prove mastery, so "0% proven" there
   // reads as a verdict on the learner rather than on the question supply.

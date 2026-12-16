@@ -24,6 +24,7 @@ export interface RevisionCheckpointInput {
   position: number;
   total: number;
   queueIds?: Id[];
+  customPreview?: boolean;
   paperId?: Id;
   paperRunId?: Id;
   retestMistakeId?: Id;
@@ -157,6 +158,7 @@ export function isRevisionCheckpoint(value: unknown): value is RevisionCheckpoin
     typeof checkpoint.total === "number" &&
     Number.isInteger(checkpoint.total) &&
     checkpoint.total >= 0 &&
+    (checkpoint.customPreview === undefined || typeof checkpoint.customPreview === "boolean") &&
     (checkpoint.queueIds === undefined || (Array.isArray(checkpoint.queueIds) && checkpoint.queueIds.every((id) => typeof id === "string"))) &&
     (checkpoint.repeatCount === undefined || Number.isInteger(checkpoint.repeatCount)) &&
     (checkpoint.mission === undefined || isMissionCheckpointState(checkpoint.mission)) &&

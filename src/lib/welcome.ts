@@ -21,18 +21,18 @@ export interface WelcomeSection {
 export const WELCOME = {
   title: "Revise — what it does, and what it cannot yet do",
   description:
-    "Revise is evidence-based WJEC A-level revision, Physics first. Four WJEC A-level subjects are authored to their specification; no questions have been through human review yet, so Revise cannot yet prove an improvement.",
+    "Revise is WJEC A-level revision built on spaced repetition and mark-scheme marking. Four WJEC A-level subjects are authored to their specification; no questions have been through human review yet, so Revise cannot yet prove an improvement.",
   socialDescription:
-    "Evidence-based WJEC A-level revision, Physics first. Four subjects authored to specification; no questions human-reviewed yet.",
-  lead: "WJEC A-level revision, Physics first: the one thing to do next, and honesty about what cannot be proven yet.",
+    "WJEC A-level revision built on spaced repetition and mark-scheme marking. Four subjects authored to specification; no questions human-reviewed yet.",
+  lead: "WJEC A-level revision: the one thing to do next, and honesty about what cannot be proven yet.",
   sections: [
     {
       heading: "What it does",
       items: [
-        "Spaces what you have to remember using FSRS, a scheduler that predicts what you are about to forget.",
-        "Marks answers against a mark scheme written the way an examiner would mark them, and says which scheme point each mark came from.",
+        "Spaces what you have to remember, bringing each point back before you are likely to forget it.",
+        "Marks your answers point by point against the mark scheme, and says which scheme point each mark came from.",
         "Turns lost marks into a named, scheduled repair rather than a list you never return to.",
-        "Keeps your work on your own device. Nothing is sent anywhere unless you switch sync on yourself.",
+        "Keeps your work on your own device. Nothing is sent anywhere unless you switch sync on yourself, or switch cloud AI on in Settings. Cloud AI needs Plus, and it stays off until you turn it on.",
       ],
     },
     {
@@ -47,7 +47,7 @@ export const WELCOME = {
     {
       heading: "Why that matters",
       paragraphs: [
-        "A revision app that quietly counts its own questions as trustworthy will tell a student their understanding has improved, on the strength of material nobody checked. Most exam-award software has that problem. The review gate is the part worth keeping.",
+        "A revision app that quietly counts its own questions as trustworthy will tell a student their understanding has improved, on the strength of material nobody checked. The review gate is the part worth keeping.",
       ],
     },
     {
@@ -66,12 +66,12 @@ export const WELCOME = {
     {
       heading: "Using it",
       paragraphs: [
-        "The app needs JavaScript, because your revision history lives in your browser's own database and nothing is sent to a server to read it back. Turn JavaScript on and open [the app](/), or add dates to `/settings` at any point — a plan without exam dates is still a plan.",
+        "The app needs JavaScript, because your revision history lives in your browser's own database and nothing is sent to a server to read it back. Turn JavaScript on and open [the app](/), or add your exam dates in Settings at any point — a plan without exam dates is still a plan.",
       ],
     },
   ] satisfies WelcomeSection[],
   footer:
-    "Revise — WJEC A-level revision, Physics first, currently in build. No accounts are created until you ask for one.",
+    "Revise — WJEC A-level revision, currently in build. No accounts are created until you ask for one.",
 } as const;
 
 function escapeHtml(text: string): string {

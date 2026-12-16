@@ -7,7 +7,6 @@ import { buildPostSessionClosure } from "@/domain/post-session-closure";
 import { adaptiveReturnHref } from "@/domain/study-navigation";
 import { buildReviewQueue, buryCard, isDue, newCardsLeftToday, newCardsPerDay, previewIntervals, reinsert, setSuspended, todayIso } from "@/domain/scheduling";
 import { desiredRetention } from "@/domain/desired-retention";
-import { CUSTOM_STUDY_KEY } from "@/components/CustomStudyDialog";
 import { useShortcuts } from "@/components/shortcuts";
 import type { Card, Question, RecallGrade, ReviewLog } from "@/domain/types";
 import { pickExamQuestionForCard } from "@/domain/card-question";
@@ -63,8 +62,16 @@ function ReviewSession() {
   const parsedLimit = limitParam ? Number.parseInt(limitParam, 10) : NaN;
   const limitOverride = Number.isFinite(parsedLimit) ? Math.min(50, Math.max(1, parsedLimit)) : null;
   const resumeRequested = params.get("resume") === "1";
-  const savedCheckpoint =
-    resumeRequested && store.revisionCheckpoint?.activity === "review" ? store.revisionCheckpoint : null;
+  // Freeze the original mode: clearing the checkpoint at completion must
+  // not turn the summary of a preview into a graded review.
+  const custom = mode === "custom";
+  const [savedCheckpoint] = useState(() => {
+    const held = store.revisionCheckpoint;
+    if (!resumeRequested || held?.activity !== "review" || held.userId !== store.userId) return null;
+    if (custom !== (held.customPreview !== undefined)) return null;
+    return held;
+  });
+  const isPreview = savedCheckpoint?.customPreview === true;
 
   const [revealed, setRevealed] = useState(false);
   const [confidence, setConfidence] = useState<1 | 2 | 3 | 4 | 5 | null>(null);
@@ -86,27 +93,9 @@ function ReviewSession() {
   const [examCheck, setExamCheck] = useState<Question | null>(null);
   const [gradedCard, setGradedCard] = useState<Card | null>(null);
 
-  // A custom session hands over an explicit id list through sessionStorage.
-  // Read once, at mount: re-reading would resurrect the session after it ends.
-  const [custom] = useState(() => {
-    if (mode !== "custom" || typeof sessionStorage === "undefined") return null;
-    try {
-      const raw = sessionStorage.getItem(CUSTOM_STUDY_KEY);
-      const saved = raw ? (JSON.parse(raw) as { userId?: string; ids: string[]; preview: boolean }) : null;
-      return saved?.userId === store.userId ? saved : null;
-    } catch {
-      return null;
-    }
-  });
-
   const pool = useMemo(() => {
     const today = todayIso();
-    if (custom) {
-      const wanted = new Map(custom.ids.map((id, index) => [id, index]));
-      return store.cards
-        .filter((card) => wanted.has(card.id))
-        .sort((a, b) => (wanted.get(a.id) ?? 0) - (wanted.get(b.id) ?? 0));
-    }
+    if (custom) return [];
     return store.cards.filter((card) => {
       if (!store.settings.subjectIds.includes(card.subjectId)) return false;
       if (subjectId && card.subjectId !== subjectId) return false;
@@ -128,11 +117,9 @@ function ReviewSession() {
     if (savedCheckpoint?.queueIds?.length) {
       const available = new Set(store.cards.map((card) => card.id));
       const restored = savedCheckpoint.queueIds.filter((id) => available.has(id));
-      if (restored.length) return restored;
+      if (custom || restored.length) return restored;
     }
-    // A custom session is already ordered and limited by the dialog; passing it
-    // back through the scheduler's queue builder would undo both.
-    if (custom) return pool.map((card) => card.id);
+    if (custom) return [];
     const limit =
       limitOverride ?? (mode === "mistakes" ? 20 : Math.max(10, Math.ceil(store.settings.sessionLengthMinutes * 2.5)));
     // The mistakes queue is repair the learner asked for, so only an ordinary
@@ -155,7 +142,7 @@ function ReviewSession() {
     if (!active || active === document.body) firstGradeRef.current?.focus();
   }, [revealed, current?.id]);
   const total = queue.length + done.reviewed;
-  const isPreview = Boolean(custom?.preview);
+  const unavailable = custom && !queue.length && !done.reviewed;
 
   const checkpointHref = useMemo(() => {
     const next = new URLSearchParams();
@@ -214,6 +201,7 @@ function ReviewSession() {
   }, [current, mode, store.mistakes]);
 
   useEffect(() => {
+    if (unavailable) return;
     if (!current) {
       if (!queue.length && (resumeRequested || done.reviewed > 0)) void clearRevisionCheckpoint();
       return;
@@ -225,9 +213,10 @@ function ReviewSession() {
       position: done.reviewed,
       total,
       queueIds: queue,
+      customPreview: custom ? isPreview : undefined,
       repeatCount: done.again,
     });
-  }, [checkpointHref, clearRevisionCheckpoint, custom, current, done, mode, queue, resumeRequested, saveRevisionCheckpoint, total]);
+  }, [checkpointHref, clearRevisionCheckpoint, custom, current, done, isPreview, mode, queue, resumeRequested, saveRevisionCheckpoint, total, unavailable]);
 
   useEffect(() => {
     cardShownAt.current = Date.now();
@@ -243,7 +232,7 @@ function ReviewSession() {
   // never while rendering.
   const skipCurrent = useCallback(
     async (transform: (card: Card) => Card) => {
-      if (!current || savingRef.current) return;
+      if (isPreview || !current || savingRef.current) return;
       savingRef.current = true;
       setSaving(true);
       setSaveError(null);
@@ -262,7 +251,7 @@ function ReviewSession() {
         setSaving(false);
       }
     },
-    [current, store],
+    [current, isPreview, store],
   );
 
   const continueFromCheck = useCallback(() => {
@@ -299,14 +288,14 @@ function ReviewSession() {
         key: "s",
         group: "Review",
         label: "Suspend this card",
-        disabled: Boolean(examCheck) || saving,
+        disabled: isPreview || Boolean(examCheck) || saving,
         run: () => void skipCurrent((c) => setSuspended(c, true)),
       },
       {
         key: "b",
         group: "Review",
         label: "Bury until tomorrow",
-        disabled: Boolean(examCheck) || saving,
+        disabled: isPreview || Boolean(examCheck) || saving,
         run: () => void skipCurrent((c) => buryCard(c)),
       },
     ],
@@ -333,7 +322,7 @@ function ReviewSession() {
         setQueue(value === "again" ? reinsert(rest, current.id, 4) : rest);
         // An authored question checks this card's spec point between cards.
         setGradedCard(current);
-        setExamCheck(pickExamQuestionForCard(current, store.questions));
+        setExamCheck(isPreview ? null : pickExamQuestionForCard(current, store.questions));
         setRun((r) => nextRun(r, gradeExtendsRun(value)));
         setDone((d) => ({
           reviewed: d.reviewed + 1,
@@ -400,13 +389,19 @@ function ReviewSession() {
     );
   }
 
+  if (unavailable) {
+    return <EmptyState title="Custom study unavailable" body="Choose your cards again to start a new session."
+      action={<ButtonLink href="/study" variant="primary">Back to Study</ButtonLink>} />;
+  }
+
   if (!current) {
     return (
       <SessionSummary
+        preview={isPreview}
         reviewed={done.reviewed}
         again={done.again}
         minutes={Math.max(1, Math.round(done.totalMs / 60_000))}
-        sessionId={sessionId}
+        sessionId={custom ? null : sessionId}
         returnHref={returnHref}
       />
     );
@@ -414,7 +409,7 @@ function ReviewSession() {
 
   const topic = getTopic(current.topicId);
   const examinerNote = examinerNoteForCard(current, topic);
-  const intervals = previewIntervals(current, new Date(), desiredRetention(store.settings.desiredRetention));
+  const intervals = isPreview ? null : previewIntervals(current, new Date(), desiredRetention(store.settings.desiredRetention));
 
   return (
     <div className="max-w-2xl mx-auto space-y-5">
@@ -433,7 +428,7 @@ function ReviewSession() {
 
       {isPreview ? (
         <p className="text-xs text-review card card-2 px-3 py-2">
-          Preview session — you are studying ahead, so nothing here changes when these cards come back.
+          Preview only. Again repeats this card here. Other grades move on. Due dates stay the same.
         </p>
       ) : null}
 
@@ -504,7 +499,7 @@ function ReviewSession() {
 
         {!revealed ? (
           <div className="mt-5 space-y-3">
-            <div>
+            {!isPreview ? <div>
               <p className="text-[11px] text-ink3 mb-1.5">How confident are you, before you look?</p>
               <div className="flex gap-1.5">
                 {[1, 2, 3, 4, 5].map((value) => (
@@ -523,8 +518,8 @@ function ReviewSession() {
                   </button>
                 ))}
               </div>
-            </div>
-            <Button variant="primary" className="w-full min-h-[3rem]" onClick={() => setRevealed(true)}>
+            </div> : null}
+            <Button variant="primary" className="w-full min-h-[3rem] scroll-mb-28" onClick={() => setRevealed(true)}>
               Show answer <span className="text-[10px] opacity-60">space</span>
             </Button>
           </div>
@@ -539,12 +534,12 @@ function ReviewSession() {
                 disabled={saving}
                 // min-h keeps these comfortably tappable on a phone, where
                 // this is the single most-used control in the app.
-                className="card p-2 min-h-[4.25rem] flex flex-col justify-center text-center hover:border-ink3 active:scale-[0.98] transition-all"
+                className="card p-2 min-h-[4.25rem] scroll-mb-28 flex flex-col justify-center text-center hover:border-ink3 active:scale-[0.98] transition-colors"
               >
                 <span className="block text-xs font-semibold text-ink">{option.label}</span>
                 <span className="block text-[10px] text-ink3">{option.hint}</span>
                 <span className="block text-[10px] text-ink3 tabular-nums mt-0.5">
-                  {intervals[option.grade] === 0 ? "today" : `${intervals[option.grade]}d`}
+                  {!intervals ? (option.grade === "again" ? "Repeat" : "Move on") : intervals[option.grade] === 0 ? "today" : `${intervals[option.grade]}d`}
                 </span>
                 <span className="sr-only">Press {i + 1}</span>
               </button>
@@ -635,12 +630,14 @@ function ExamCheckPanel({ question, onNext }: { question: Question; onNext: () =
 }
 
 function SessionSummary({
+  preview,
   reviewed,
   again,
   minutes,
   sessionId,
   returnHref,
 }: {
+  preview: boolean;
   reviewed: number;
   again: number;
   minutes: number;
@@ -675,11 +672,12 @@ function SessionSummary({
 
   const closure = buildPostSessionClosure({
     session: "review",
+    preview,
     attempted: reviewed,
     total: reviewed,
     retryCount: again,
     elapsedMs: minutes * 60_000,
-    recommended: returnHref
+    recommended: preview ? undefined : returnHref
       ? { href: returnHref, label: "Continue session", reason: "Your retrieval grades have updated the next tutor step." }
       : store.adaptiveSession
         ? { href: store.adaptiveSession.startHref, label: "Start next session", reason: store.adaptiveSession.reason }
@@ -688,7 +686,8 @@ function SessionSummary({
   return (
     <PostSessionClosure
       closure={closure}
-      hint="Every card has been rescheduled from how you graded it: what you found hard comes back sooner."
+      title={preview ? "Preview complete" : "Session complete"}
+      hint={preview ? "No grades saved." : "What you found hard comes back sooner."}
       secondary={returnHref ? { href: returnHref, label: "Back to the tutor step" } : { href: "/practice", label: "Practise questions" }}
     />
   );

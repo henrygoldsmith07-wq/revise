@@ -32,7 +32,7 @@ vi.mock("react", async (original) => {
     },
   };
 });
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(String(storage.store.query ?? "")) }));
 vi.mock("@/state/store", () => ({ useStoreFields: () => storage.store }));
 vi.mock("@/components/shortcuts", () => ({ useShortcuts: (shortcuts: typeof hooks.shortcuts) => { hooks.shortcuts = shortcuts; } }));
 import ReviewPage from "@/app/review/page";
@@ -86,6 +86,37 @@ function pendingSave() {
 }
 
 describe("retrieval activation and failed-save retention", () => {
+  it("resumes a preview, repeats and finishes without scheduling or saving a grade", () => {
+    storage.store.query = "mode=custom&resume=1";
+    storage.store.revisionCheckpoint = {
+      activity: "review", userId: "local", customPreview: true, queueIds: [card.id], position: 1,
+    };
+    const render = reviewHarness();
+    button(render(), "Show answer").props.onClick!();
+    const shown = render();
+    expect(text(shown)).toContain("Move on");
+    for (const key of ["b", "s"]) {
+      expect(hooks.shortcuts.find((shortcut) => shortcut.key === key)?.disabled).toBe(true);
+    }
+    button(shown, "Again").props.onClick!();
+    button(render(), "Show answer").props.onClick!();
+    expect(storage.store.saveRevisionCheckpoint).toHaveBeenCalledWith(expect.objectContaining({
+      customPreview: true, queueIds: [card.id], repeatCount: 1,
+    }));
+    button(render(), "Good").props.onClick!();
+    expect((render() as ReactElement<{preview: boolean}>).props.preview).toBe(true);
+    expect(storage.store.reviewCard).not.toHaveBeenCalled();
+    expect(storage.store.clearRevisionCheckpoint).toHaveBeenCalled();
+  });
+
+  it("never substitutes due cards for a missing custom queue", () => {
+    storage.store.query = "mode=custom&resume=1";
+    const result = reviewHarness()() as ReactElement<{title: string}>;
+    expect(result.props.title).toBe("Custom study unavailable");
+    expect(storage.store.saveRevisionCheckpoint).not.toHaveBeenCalled();
+    expect(storage.store.clearRevisionCheckpoint).not.toHaveBeenCalled();
+  });
+
   it("review allows only one pointer/keyboard grade while its save is pending", async () => {
     const { resolve, save } = pendingSave();
     const render = reviewHarness();
