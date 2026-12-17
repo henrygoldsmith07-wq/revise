@@ -345,6 +345,15 @@ function Study() {
               (!subjectId || card.subjectId === subjectId) && (!topicId || card.topicId === topicId)
             )}
             initialQuery={query}
+            replaces={
+              store.revisionCheckpoint
+                ? {
+                    title: store.revisionCheckpoint.title,
+                    position: store.revisionCheckpoint.position,
+                    total: store.revisionCheckpoint.total,
+                  }
+                : null
+            }
             onClose={() => {
               setCustomTrigger(null);
               requestAnimationFrame(() => customTrigger.focus());

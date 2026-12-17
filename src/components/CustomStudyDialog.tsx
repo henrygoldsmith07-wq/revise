@@ -33,15 +33,42 @@ export function addTagToQuery(query: string, tag: string): string {
   return existing ? `${existing} or ${term}` : term;
 }
 
+// Chip labels are display-only: the filter still takes the raw `tag:x` shown
+// in the chip's title. Structural tags read as card kinds or provenance, not
+// as study jargon; everything else just drops its hyphens.
+const CHIP_LABELS: Record<string, string> = {
+  seed: "From the bank",
+  "key-point": "Key-point cards",
+  cloze: "Cloze cards",
+  "common-error": "Common errors",
+};
+
+export function chipLabel(tag: string): string {
+  return CHIP_LABELS[tag] ?? tag.replace(/-/g, " ");
+}
+
+function sameSpec(a: CustomStudySpec, b: CustomStudySpec): boolean {
+  return (
+    a.query === b.query &&
+    a.pool === b.pool &&
+    a.limit === b.limit &&
+    a.order === b.order &&
+    Boolean(a.ahead) === Boolean(b.ahead)
+  );
+}
+
 export function CustomStudyDialog({
   saveRevisionCheckpoint,
   cards,
   initialQuery = "",
+  replaces = null,
   onClose,
 }: {
   cards: Card[];
   saveRevisionCheckpoint: (input: RevisionCheckpointInput) => Promise<void>;
   initialQuery?: string;
+  /** The saved resume point this session will replace, when one exists. */
+  replaces?: { title: string; position: number; total: number } | null;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -49,6 +76,13 @@ export function CustomStudyDialog({
 
   const result = useMemo(() => buildCustomStudy(cards, spec), [cards, spec]);
   const tags = useMemo(() => tagCounts(cards).slice(0, 12), [cards]);
+  const activePreset = useMemo(
+    () => CUSTOM_STUDY_PRESETS.find((preset) => sameSpec(preset.spec, spec))?.label ?? null,
+    [spec],
+  );
+  const replacesNote = replaces
+    ? ` Right now that is “${replaces.title}”${replaces.position > 0 ? ` (${replaces.position} of ${replaces.total} in)` : " (not started)"}.`
+    : "";
   const set = (patch: Partial<CustomStudySpec>) => setSpec((prev) => ({ ...prev, ...patch }));
 
   const [starting, setStarting] = useState(false);
@@ -79,7 +113,7 @@ export function CustomStudyDialog({
           <div>
             <ModalTitle tabIndex={-1} ref={focusTitle} className="text-sm font-semibold">Custom study</ModalTitle>
             <p className="text-xs text-ink3 mt-0.5">
-              Choose cards within your subject and topic filters. Starting replaces your saved resume point.
+              Choose cards within your subject and topic filters. Starting replaces your saved resume point.{replacesNote}
             </p>
           </div>
           <Button size="sm" variant="ghost" onClick={onClose}>
@@ -92,12 +126,16 @@ export function CustomStudyDialog({
             <button
               key={preset.label}
               type="button"
+              aria-pressed={activePreset === preset.label}
               // A preset replaces the whole spec, query included. Merging it
               // with whatever was typed produced silent surprises like
               // "cram everything" quietly meaning "cram only leeches".
               onClick={() => setSpec({ ...preset.spec })}
               title={preset.hint}
-              className="pill hover:border-ink3 transition-colors"
+              className={cx(
+                "pill transition-colors",
+                activePreset === preset.label ? "border-accent bg-accent text-onaccent" : "hover:border-ink3",
+              )}
             >
               {preset.label}
             </button>
@@ -120,10 +158,10 @@ export function CustomStudyDialog({
                 key={tag}
                 type="button"
                 onClick={() => set({ query: addTagToQuery(spec.query, tag) })}
-                title={`Add tag:${tag} to the filter`}
+                title={`Widen the filter to include tag:${tag}`}
                 className="pill hover:border-ink3 transition-colors"
               >
-                {tag} <span className="text-ink3">{count}</span>
+                {chipLabel(tag)} <span className="text-ink3">{count}</span>
               </button>
             ))}
           </div>
@@ -174,26 +212,31 @@ export function CustomStudyDialog({
             onChange={(event) => set({ ahead: event.target.checked })} />
           Preview even if all cards are due
         </label>
-        <div role="status" className={cx("card card-2 p-3", !result.cards.length && "border-danger")}>
-          <p className="text-sm text-ink2">{result.description}</p>
-          {result.warnings.map((warning, i) => (
-            <p key={i} className="text-xs text-review mt-1">
-              {warning}
-            </p>
-          ))}
-          {result.isPreview ? (
-            <div className="mt-2">
-              <Pill tone="review">Preview only — scheduling untouched</Pill>
-            </div>
-          ) : null}
-        </div>
+        {/* The count and the start action are the decision; on a phone they
+            sit below the fold, so they stay pinned to the bottom while the
+            spec scrolls. Same pattern as the onboarding Continue bar. */}
+        <div className="sticky bottom-3 z-20 space-y-3 bg-inherit">
+          <div role="status" className={cx("card card-2 p-3", !result.cards.length && "border-danger")}>
+            <p className="text-sm text-ink2">{result.description}</p>
+            {result.warnings.map((warning, i) => (
+              <p key={i} className="text-xs text-review mt-1">
+                {warning}
+              </p>
+            ))}
+            {result.isPreview ? (
+              <div className="mt-2">
+                <Pill tone="review">Preview only — scheduling untouched</Pill>
+              </div>
+            ) : null}
+          </div>
 
-        {error ? <p role="alert" className="text-danger text-sm">Could not save this session on this device. Try again.</p> : null}
-        <div className="flex gap-2">
-          <Button variant="primary" onClick={start} disabled={starting || !result.cards.length}>
-            {starting ? "Starting…" : result.isPreview ? "Start preview" : "Start review"}
-          </Button>
-          <Button onClick={onClose}>Cancel</Button>
+          {error ? <p role="alert" className="text-danger text-sm">Could not save this session on this device. Try again.</p> : null}
+          <div className="flex gap-2">
+            <Button variant="primary" onClick={start} disabled={starting || !result.cards.length}>
+              {starting ? "Starting…" : result.isPreview ? "Start preview" : "Start review"}
+            </Button>
+            <Button onClick={onClose}>Cancel</Button>
+          </div>
         </div>
       </Panel>
     </Modal>

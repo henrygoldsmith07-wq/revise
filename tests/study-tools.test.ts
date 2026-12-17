@@ -225,13 +225,13 @@ describe("buildCustomStudy", () => {
   it("flags a session containing not-yet-due cards as a preview", () => {
     const cram = buildCustomStudy(cards, { query: "", pool: "due", limit: 10, order: "due", ahead: true }, NOW);
     expect(cram.isPreview).toBe(true);
-    expect(cram.description).toContain("due dates unchanged");
+    expect(cram.description).toContain("Nothing is saved");
     const dueOnly = buildCustomStudy(cards, { query: "", pool: "due", limit: 10, order: "due" }, NOW);
     expect(dueOnly.isPreview).toBe(false);
 
     const ahead = buildCustomStudy(cards, { query: "", pool: "all", limit: 10, order: "due" }, NOW);
     expect(ahead.isPreview).toBe(true);
-    expect(ahead.description).toContain("preview");
+    expect(ahead.description).toContain("Nothing is saved");
   });
 
   it("explains an empty result rather than returning a bare zero", () => {

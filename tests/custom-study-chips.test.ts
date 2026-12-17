@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { addTagToQuery } from "@/components/CustomStudyDialog";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { addTagToQuery, chipLabel } from "@/components/CustomStudyDialog";
 import { buildCustomStudy, DEFAULT_CUSTOM_STUDY } from "@/domain/custom-study";
 import { createCard } from "@/domain/scheduling";
 import { allTopics } from "@/domain/curriculum";
@@ -10,6 +12,8 @@ import type { Card } from "@/domain/types";
 // chip silently meant "the filter AND this tag" — an empty session unless the
 // text already matched — instead of widening the session to the tag. These
 // tests pin the widening behaviour against the real builder.
+
+const src = (p: string) => resolve(process.cwd(), p);
 
 const NOW = new Date("2025-06-10T09:00:00.000Z");
 const TOPIC = allTopics()[0];
@@ -58,5 +62,31 @@ describe("addTagToQuery", () => {
     const widened = buildCustomStudy(deck, { ...DEFAULT_CUSTOM_STUDY, query: addTagToQuery("biology", "paper-2") });
     expect(widened.cards.length).toBeGreaterThanOrEqual(chipOnly.cards.length);
     expect(widened.cards.length).toBeGreaterThan(0);
+  });
+});
+
+describe("chipLabel", () => {
+  it("reads structural tags as card kinds or provenance, not jargon", () => {
+    expect(chipLabel("seed")).toBe("From the bank");
+    expect(chipLabel("key-point")).toBe("Key-point cards");
+    expect(chipLabel("cloze")).toBe("Cloze cards");
+    expect(chipLabel("common-error")).toBe("Common errors");
+  });
+
+  it("only prettifies other tags; the raw tag stays in the chip's title", () => {
+    expect(chipLabel("electric-circuits")).toBe("electric circuits");
+    expect(chipLabel("paper-1")).toBe("paper 1");
+  });
+});
+
+describe("custom-study dialog source", () => {
+  it("pins the start action and live count to the screen bottom on phones", () => {
+    const source = readFileSync(src("src/components/CustomStudyDialog.tsx"), "utf8");
+    expect(source).toContain("sticky bottom-3");
+  });
+
+  it("marks the applied preset for keyboards and screen readers", () => {
+    const source = readFileSync(src("src/components/CustomStudyDialog.tsx"), "utf8");
+    expect(source).toContain("aria-pressed={activePreset === preset.label}");
   });
 });

@@ -109,7 +109,7 @@ function describe(spec: CustomStudySpec, available: number, taken: number, isPre
   const scope = spec.query.trim() ? ` matching "${spec.query.trim()}"` : "";
   const capped = taken < available ? ` (${available} available, capped at ${taken})` : "";
   const warning = isPreview
-    ? " This preview leaves all due dates unchanged."
+    ? " Nothing is saved: grades only move you on, and all due dates stay the same."
     : " Your grades will change due dates.";
   return `${taken} ${POOL_LABEL[spec.pool]}${scope}${capped}.${warning}`;
 }

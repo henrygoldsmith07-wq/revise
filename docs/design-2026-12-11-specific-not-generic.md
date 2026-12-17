@@ -890,3 +890,94 @@ service, account, permission, cost, content operator or export surface.
 Empty filters disable Start. Failed local writes offer retry. A lost queue
 returns to Study. Pass if preview survives a reload without a grade write,
 future interval or rescheduling claim, and regular grading still works.
+
+## 17 December 2026 | Round 7: the Custom study flow, cold-read and fixed
+
+The merged tree (f8458bc) had one surface no design round had read: the
+Custom study flow (Study > More ways to study > Custom study, then
+/review?mode=custom). Method: a scripted live walkthrough of the whole flow
+(onboarding > dialog > preview session > grades > reload-resume > summary,
+desktop 1440 and phone 390, zero console errors, no sideways scroll at 390;
+screenshots and assertions in artifacts/design-audit/r7-*), then an
+independent cold reviewer with its own anchors.
+
+Cold reviewer: 10.5/20 (clarity 2, honesty 2, efficiency 2, error/empty 3,
+phone 1.5). Every claim was checked against code or a live run before
+acting; two of its top findings did not survive that check:
+
+- REJECTED "summary always claims 100%": the reviewer read
+  `total: reviewed` in buildPostSessionClosure as flattery after quitting
+  early. But the summary renders only when the queue is exhausted
+  (`if (!current)`), and "End session" is a plain link that leaves the
+  checkpoint for resume; there is no UI path that ends early and shows a
+  summary. The 5/5 100% in the screenshot was a genuinely completed
+  5-card session.
+- PARKED "cap 100, no all": raising the cap contradicts the recorded
+  bounded-queue position (15 Dec review of Smart Revise: keep the end
+  point; a limit, not an infinite queue). Unblocked only if that position
+  changes.
+
+CONFIRMED and fixed (local, uncommitted on main, nothing pushed):
+
+1. Preview grades were silently dropped without saying so. In preview,
+   grade() skips store.reviewCard for every card, including cards that
+   WERE due (forced preview mixes them). Copy said grades "move on", never
+   that nothing is saved. Fixed in the domain sentence
+   (custom-study.ts describe: "Nothing is saved: grades only move you on,
+   and all due dates stay the same.") and the review banner ("Nothing is
+   saved: other grades only move you on, and due dates stay the same.").
+   Pins updated in tests/study-tools.test.ts.
+2. Phone: the decision sat below the fold. At 390x844 the live count and
+   Start were unreachable without scrolling (measured screenshot). The
+   status card, error and actions are now one sticky block
+   (sticky bottom-3 z-20 bg-inherit), the onboarding Continue-bar pattern;
+   re-screenshot shows the count + Start pinned while the spec scrolls.
+3. Tag chips spoke internal jargon: seed / key-point / cloze /
+   common-error. Display-only chipLabel map (From the bank / Key-point
+   cards / Cloze cards / Common errors; other tags drop hyphens); the chip
+   title keeps the raw tag:x syntax. tag:seed is labelled, not hidden:
+   cards minted from notes or imports lack it, so it is informative in
+   mixed decks (checked src/content/seed-cards.ts:66).
+4. Presets had no applied state and no semantics. Active preset now gets
+   aria-pressed plus the filled accent style. A plain utility class lost
+   the cascade to .pill's unlayered background (computed style proved it),
+   so le-studio.css gains .pill[aria-pressed="true"] with the tokens; no
+   other component pairs .pill with aria-pressed (checked all 10).
+5. "Starting replaces your saved resume point" was abstract. When a
+   checkpoint exists the subtitle now names it ("Right now that is
+   "Custom study" (not started)"), position shown as (N of M in) when
+   progress exists. Replacement itself stays a recorded decision.
+
+Parked, unchanged: time estimate in the dialog (no invented minutes;
+round 5 position), "0 of 60 / 0%" duplication (cosmetic), OR-join
+explanation beyond the chip title (behaviour pinned by tests as widening,
+deliberate).
+
+Evidence source for the feature area: Inspicado was consulted and is
+unreachable (live 503 with a downtime notice on / and /apps, 17 Dec; the
+Wayback Machine holds no usable captures). The 15 Dec Inspicado evidence
+(Duolingo flows, Quizlet preview, Sites Education) stands as recorded.
+Anki's Custom Study / filtered-decks doc was re-verified live today:
+"convenient preset filters for common tasks" and "All of the searches
+possible in the browser are also possible for filtered decks" back the
+presets + filter design this flow already uses.
+
+Verified before the full sweep: 55 targeted tests across custom-study
+chips, study-tools, retrieval-activation, revision-checkpoint and
+starred-cards; type-check and type-check:strict clean; lint:check clean
+(after moving the walkthrough scripts out of the repo, where eslint rightly
+flagged their require()); live walkthrough re-run green with the new copy,
+active preset computed style rgb(19,19,22) on rgb(255,255,255), replaces
+note rendering, zero console errors, no sideways scroll at 390.
+
+Environment note, recorded because it shaped the round: this machine's
+node_modules was found stripped a third time (pdf.worker.min.mjs, sharp's
+binary + index.cjs, canvas's icudtl.dat missing; dev, build and install all
+failed on it). Repaired with a clean npm ci. Two tracked files
+(docs/revision-engine.md, public/icon.svg) had also been deleted in the
+working tree after the 16 Dec push, which alone broke predev/postinstall/
+prebuild (they copy revision-engine.md into public/docs). Restored both
+from HEAD; the working tree was otherwise exactly origin/main.
+
+Full verify result line: appended to revise-goal-checkpoint.md when the
+frozen-tree sweep finishes.

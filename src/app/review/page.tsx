@@ -428,7 +428,7 @@ function ReviewSession() {
 
       {isPreview ? (
         <p className="text-xs text-review card card-2 px-3 py-2">
-          Preview only. Again repeats this card here. Other grades move on. Due dates stay the same.
+          Preview only. Again repeats this card here. Nothing is saved: other grades only move you on, and due dates stay the same.
         </p>
       ) : null}
 

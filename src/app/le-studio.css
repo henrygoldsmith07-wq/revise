@@ -262,6 +262,15 @@ html { -webkit-text-size-adjust: 100%; }
   padding: 0.2rem 0.6rem;
 }
 
+/* A pressed pill is an applied choice (the custom-study preset in force).
+   The attribute selector outranks .pill's own background, which utilities
+   layered after this file could not. */
+.pill[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
 /* ---- press feedback, focus, motion ---- */
 /* Only .btn (above) and opted-in cards scale on press. A blanket
    `button:active` scale used to shrink full-width list rows and segmented
