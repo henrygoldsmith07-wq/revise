@@ -57,6 +57,10 @@ function normalise(text: string): string {
     .replace(/[−–—]/g, "-")
     .replace(/[×·∙⋅*]/g, "*")
     .replace(/÷/g, "/")
+    // An operator said in words between operands ("2 times 3", "c divided by
+    // V"); beside prose words the parse fails afterwards, as it did before.
+    .replace(/\btimes\b/gi, "*")
+    .replace(/\bdivided\s+by\b/gi, "/")
     .replace(/≈/g, "=")
     .replace(/½/g, "(1/2)")
     .replace(/¼/g, "(1/4)")
@@ -117,11 +121,14 @@ function lex(text: string, mode: Mode): Token[] | null {
       const run = text.slice(i, j);
       i = j;
       // Probability and expectation notation is one quantity: P(A|B), P(X ≤ 3).
-      if (/^(?:P|E|Var)$/.test(run) && text[i] === "(") {
+      // The letter's case is the student's ("p(A ∩ B)"); the token is
+      // canonicalised so it matches the scheme's "P(…)".
+      if (/^(?:P|p|E|Var|var)$/.test(run) && text[i] === "(") {
         const close = text.indexOf(")", i);
         const inner = close > 0 ? text.slice(i + 1, close) : "";
         if (close > 0 && !inner.includes("(") && /[|∩∪≤≥<>=]|^\s*[A-Za-z]\s*$/.test(inner)) {
-          out.push({ k: "id", name: run + "(" + inner.replace(/\s+/g, "") + ")", word: false });
+          const fn = run.toLowerCase() === "var" ? "Var" : run.toUpperCase();
+          out.push({ k: "id", name: fn + "(" + inner.replace(/\s+/g, "") + ")", word: false });
           i = close + 1;
           continue;
         }
@@ -393,12 +400,18 @@ function parseAnswerMember(member: string, mode: Mode): Node | null {
   const direct = parse(member, mode);
   if (direct) return direct;
   const words = member.split(/\s+/);
+  // A parse whose identifiers are plain words ("used n" for "I used n") is
+  // prose half-shed: when a word-free parse exists further in, prefer it.
+  const PLAIN_WORDS = /^[a-z]{3,}(?:\s+[a-z]{3,})*$/;
+  let first: Node | null = null;
   for (let cut = 1; cut < words.length; cut++) {
     if (!/^[A-Za-z'][A-Za-z'-]*$/.test(words[cut - 1]!)) break;
     const node = parse(words.slice(cut).join(" "), mode);
-    if (node) return node;
+    if (!node) continue;
+    if (!first) first = node;
+    if (![...variables(node)].some((name) => PLAIN_WORDS.test(name))) return node;
   }
-  return null;
+  return first;
 }
 
 /** Equality chains in an answer: "c = Q/(mΔT) = 12000/(0.40 × 15) = 2000 J". */
@@ -407,7 +420,11 @@ function answerChains(answer: string): string[][] {
   // A list marker is layout, not part of the first quantity ("- Cardiac output = …").
   const text = normalise(answer.replace(/^[ \t]*(?:[-•*·–]|\d+[.)])[ \t]+/gm, ""))
     // "The efficiency is 1.8/2.4" is the same statement as "= 1.8/2.4".
-    .replace(/\s+(?:is|are|was|equals|gives)\s+(?=[-+]?\s*(?:\d|\.\d|√|\())/gi, " = ");
+    .replace(/\s+(?:is|are|was|equals|gives)\s+(?=[-+]?\s*(?:\d|\.\d|√|\())/gi, " = ")
+    // "n equals cV": before a quantity, "equals"/"is equal to" are always the
+    // relation itself (unlike "is", which is often a predicate), so they read
+    // as "=" even when the right-hand side is symbolic.
+    .replace(/\s+(?:equals|is\s+equal\s+to)\s+(?=[-+]?\s*(?:[A-Za-zα-ωΑ-Ω(√]))/gi, " = ");
   for (const clause of text.split(/(?<=[^\d\s])\.\s+|\.\s+(?=[A-Z])|;\s*|,\s+|\s+(?:so|and|since|because|therefore|giving|which|where|then|thus|hence)\s+|\n/i)) {
     if (!clause.includes("=")) continue;
     const members = clause.split("=").map((member) => member.trim()).filter(Boolean);
@@ -474,11 +491,56 @@ function isNumeric(node: Node): boolean {
 }
 
 /** Rearranged or identical: both equations hold for exactly the same values. */
+/**
+ * Variable names of two equations name the same quantities. Case is compared
+ * insensitively ("i₀ = I_rms/√2" for "I₀ = I_rms/√2", "p(A)" for "P(A)") —
+ * unless the point itself uses two names that differ only by case ("m" and
+ * "M" in one formula), where case is the only thing telling them apart.
+ */
+function sameVariableNames(wanted: Set<string>, given: Set<string>): boolean {
+  if (wanted.size !== given.size) return false;
+  const fold = (names: Iterable<string>) => [...names].map((name) => name.toLowerCase()).sort();
+  const w = fold(wanted);
+  if (new Set(w).size !== w.length) return [...wanted].every((name) => given.has(name));
+  const g = fold(given);
+  return w.every((name, i) => name === g[i]);
+}
+
+/**
+ * An answer's variables renamed to the scheme's spelling when case is the
+ * only difference ("g = H − TS" for "G = H − TS"): evaluation and the
+ * variable-set comparison then see one quantity. Null mapping when the point
+ * itself uses two names that differ only by case ("m" and "M"), where case is
+ * load-bearing and the answer's spelling is kept.
+ */
+function pointVariableMapping(equation: Equation): Map<string, string> | null {
+  const mapping = new Map<string, string>();
+  for (const name of [...variables(equation.left), ...variables(equation.right)]) {
+    const key = name.toLowerCase();
+    if (mapping.has(key)) return null;
+    mapping.set(key, name);
+  }
+  return mapping;
+}
+
+function alignVariables(node: Node, mapping: Map<string, string>): Node {
+  if (node.t === "num") return node;
+  if (node.t === "var") return { ...node, name: mapping.get(node.name.toLowerCase()) ?? node.name };
+  if (node.t === "neg" || node.t === "sqrt") return { ...node, a: alignVariables(node.a, mapping) };
+  if (node.t === "fn") return { ...node, a: alignVariables(node.a, mapping) };
+  return { ...node, a: alignVariables(node.a, mapping), b: alignVariables(node.b, mapping) };
+}
+
+function parseAnswerMemberAligned(member: string, mode: Mode, mapping: Map<string, string> | null): Node | null {
+  const node = parseAnswerMember(member, mode);
+  return node && mapping ? alignVariables(node, mapping) : node;
+}
+
 function sameEquation(a: Equation, left: Node, right: Node): boolean {
   const names = [...variables(a.left), ...variables(a.right)];
   const wanted = new Set(names);
   const given = new Set([...variables(left), ...variables(right)]);
-  if (wanted.size < 2 || wanted.size !== given.size || [...wanted].some((name) => !given.has(name))) return false;
+  if (wanted.size < 2 || !sameVariableNames(wanted, given)) return false;
   const all = [...wanted].sort();
   const holds = (eqLeft: Node, eqRight: Node, env: Map<string, number>) => exact(evaluate(eqLeft, env), evaluate(eqRight, env));
   // Solve one equation for a quantity it isolates, then test the other there.
@@ -510,7 +572,7 @@ function sameEquation(a: Equation, left: Node, right: Node): boolean {
  * swapped quotient, so this only ever removes credit.
  */
 export function formulaContradicted(point: string, answer: string): boolean {
-  if (!/[=≈]/.test(point) || !/[=≈]/.test(answer)) return false;
+  if (!/[=≈]/.test(point) || !/[=≈]|\s(?:is|are|was|equals|gives)\s/.test(answer)) return false;
   const pointText = point.replace(LEAD_IN, "");
   if ((pointText.match(/\b[a-z]{4,}\b/g) ?? []).length > 6) return false;
   // Derivatives and integrals: several true statements share the same
@@ -525,14 +587,15 @@ export function formulaContradicted(point: string, answer: string): boolean {
       if (isNumeric(equation.right) || isNumeric(equation.left)) continue;
       const wanted = new Set([...variables(equation.left), ...variables(equation.right)]);
       if (wanted.size < 2) continue;
+      const mapping = pointVariableMapping(equation);
       for (const members of chains) {
-        const parsed = members.map((member) => parseAnswerMember(member, mode));
+        const parsed = members.map((member) => parseAnswerMemberAligned(member, mode, mapping));
         for (let i = 0; i + 1 < parsed.length; i++) {
           const left = parsed[i];
           const right = parsed[i + 1];
           if (!left || !right || isNumeric(left) || isNumeric(right)) continue;
           const given = new Set([...variables(left), ...variables(right)]);
-          if (given.size !== wanted.size || [...given].some((name) => !wanted.has(name))) continue;
+          if (!sameVariableNames(wanted, given)) continue;
           if (sameEquation(equation, left, right)) return false;
           differs = true;
         }
@@ -556,11 +619,12 @@ export function formulaEvidence(point: string, answer: string, expected: () => n
   if (!chains.length) return false;
   for (const mode of ["split", "whole"] as const) {
     for (const equation of pointEquations(point, mode)) {
+      const mapping = pointVariableMapping(equation);
       const symbolic = !isNumeric(equation.right);
       for (const members of chains) {
         if (symbolic) {
           // 1. The equation itself, possibly rearranged.
-          const parsed = members.map((member) => parseAnswerMember(member, mode));
+          const parsed = members.map((member) => parseAnswerMemberAligned(member, mode, mapping));
           for (let i = 0; i + 1 < parsed.length; i++) {
             const left = parsed[i];
             const right = parsed[i + 1];

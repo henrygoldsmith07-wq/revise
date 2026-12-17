@@ -41,11 +41,20 @@ interface RawTerm {
   magnitude: number;
 }
 
+/**
+ * A plain-word lead-in before the mathematics ("My answer is (x+2)(x-3)",
+ * "equals x^2 - 3x …") is framing, not a term: rawTerms would otherwise read
+ * its letters as stray terms. Stripped only when what follows starts like an
+ * expression (a digit, bracket, sign, √, or a letter raised to a power), so
+ * wording that IS the mathematics ("x squared plus three") survives.
+ */
+const LEADING_PROSE = /^(?:[A-Za-z'][A-Za-z'-]*\s+)+(?=[-+(√\d]|(?:[a-zA-Z]\^|\())/;
+
 /** Lines of a script, with a leading "=" from a continued chain removed. */
 function workingLines(answer: string): string[] {
   return answer
     .split(/\n|;|(?:\bthen\b|\bso\b)\s+/i)
-    .map((line) => line.trim().replace(/^=\s*/, ""))
+    .map((line) => line.trim().replace(/^=\s*/, "").replace(LEADING_PROSE, ""))
     .filter((line) => line.length > 0 && /[a-z]/i.test(line));
 }
 

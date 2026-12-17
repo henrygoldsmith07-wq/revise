@@ -39,7 +39,10 @@ export function tokenise(text: string): Set<string> {
       .replace(/[^a-z0-9+\-.^/=²³ ]/g, " ")
       .split(/\s+/)
       .filter((w) => w.length > 1 && !STOP_WORDS.has(w))
-      .map(stem),
+      // A trailing full stop is punctuation, not part of the word: "increases."
+      // must stem like mid-sentence "increases" (eleventh pass, 2026-12-17 —
+      // the anti-recitation cap flipped on a final full stop before this).
+      .map((w) => stem(w.replace(/\.+$/, "") || w)),
   );
 }
 
@@ -84,9 +87,9 @@ export function withinEditDistance(a: string, b: string, maxEdits: number): bool
  */
 /**
  * Tokens for coverage only. A full stop is punctuation, not part of the word:
- * "np." must match "np" (an answer's last word always carries one). Kept out
- * of `tokenise` itself so the anti-recitation cap in marking.ts, which also
- * reads `tokenise`, behaves exactly as before.
+ * "np." must match "np" (an answer's last word always carries one).
+ * `tokenise` strips trailing full stops before stemming since the eleventh
+ * pass (2026-12-17), so the two agree on sentence-final words.
  */
 /**
  * One spelling for the same notation (pass 71): "V_out", "Vout"; "R₂", "R2";
