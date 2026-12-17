@@ -7,6 +7,7 @@ import { markCalculationWorking } from "./calculation-rubric";
 import { contradictionExplanation, schemeContested, schemeContradiction, VERY_SHORT_ANSWER_WORDS } from "./marking-contradiction";
 import { rejectedStatement, rejectExplanation } from "./marking-reject";
 import { formulaContradicted, formulaEvidence, joinThousands } from "./marking-formula";
+import { workingSteps, workingStepCredited, type WorkingStep } from "./marking-working";
 import type { MarkEvidence, MarkedPart, Question, QuestionPart } from "./types";
 
 // ---------------------------------------------------------------------------
@@ -588,6 +589,9 @@ export function markPart(part: QuestionPart, answer: string, calibration?: Parti
   let expectedValues: number[] | null = null;
   const expected = () => (expectedValues ??= extractNumbersCached(joinThousands([...part.markScheme, part.modelAnswer ?? ""].join(" ")).replace(/[−–—]/g, "-"))
     .flatMap((hit) => (hit.value == null ? [] : [hit.value])));
+  // Process-step reading of the script, asked once for the whole scheme the
+  // first time a verbal process point needs it (marking-working.ts).
+  let workingStepsCache: WorkingStep[] | null = null;
   for (const [pointIndex, point] of part.markScheme.entries()) {
     const thresh = perPointThreshold(point, calibration);
     const scope = labelledAnswerScope(point, judged);
@@ -617,13 +621,24 @@ export function markPart(part: QuestionPart, answer: string, calibration?: Parti
               : numeric
                 ? (num || cov >= thresh)
                 : (cov >= thresh || num);
+    // Verbal process points ("Expands the brackets", "Collects like terms")
+    // are demonstrated by pure-mathematics working, which keyword coverage
+    // cannot see (marking-working.ts). Asked lazily: most points never need
+    // it, and a step the reader cannot verify adds nothing.
+    const processStep = !structuredNumeric && !numeric && sym === "unknown"
+      ? workingStepCredited(workingStepsCache ??= workingSteps(judged, part), point)
+      : null;
+    if (!ok && processStep) ok = true;
     // An equation point the answer shows rearranged, substituted with the
     // right numbers, or worked to the same value (marking-formula.ts).
     // Asked lazily: most points never need it.
     let formulaChecked: boolean | null = null;
     const formula = () => (formulaChecked ??= formulaEvidence(point, judged, expected));
     if (!ok && formula()) ok = true;
-    if (ok && !num && sym === "unknown") {
+    // A point credited by a verified working step is exempt from the
+    // discriminative-token guard below: its demonstration is the
+    // mathematics, not the point's own words.
+    if (ok && !num && sym === "unknown" && !processStep) {
       const discriminative = [...(pointTokenSets[pointIndex] ?? [])].filter(
         (t) => (documentFrequency.get(t) ?? 0) === 1,
       );

@@ -123,7 +123,7 @@ function wording(found: AnswerGapDetection): { happened: string; fix: string } {
       };
     case "partial":
       return {
-        happened: `Part of this was credited, but most of the marks were for points that are not in your answer: ${listPoints(missed)}.`,
+        happened: `Part of this was credited, but the rest of the marks were for points that are not in your answer: ${listPoints(missed)}.`,
         fix: "Read the worked example for this idea, then try a fresh question on it.",
       };
     case "off-target":

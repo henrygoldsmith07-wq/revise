@@ -381,6 +381,26 @@ function parsePointMember(member: string, mode: Mode): Node | null {
   return stripped.length > 0 && stripped !== member ? parse(stripped, mode) : null;
 }
 
+/**
+ * An answer member may run prose in front of its equation ("I used n"): the
+ * same treatment the scheme side gets from parsePointMember. Retry without
+ * the leading plain words when the member does not parse on its own. Only
+ * word-shaped prefixes are shed — a prefix holding a digit or operator is
+ * maths, not prose — and a spurious intermediate parse ("used n") is harmless
+ * because equation matching requires the exact variable set of the point.
+ */
+function parseAnswerMember(member: string, mode: Mode): Node | null {
+  const direct = parse(member, mode);
+  if (direct) return direct;
+  const words = member.split(/\s+/);
+  for (let cut = 1; cut < words.length; cut++) {
+    if (!/^[A-Za-z'][A-Za-z'-]*$/.test(words[cut - 1]!)) break;
+    const node = parse(words.slice(cut).join(" "), mode);
+    if (node) return node;
+  }
+  return null;
+}
+
 /** Equality chains in an answer: "c = Q/(mΔT) = 12000/(0.40 × 15) = 2000 J". */
 function answerChains(answer: string): string[][] {
   const chains: string[][] = [];
@@ -506,7 +526,7 @@ export function formulaContradicted(point: string, answer: string): boolean {
       const wanted = new Set([...variables(equation.left), ...variables(equation.right)]);
       if (wanted.size < 2) continue;
       for (const members of chains) {
-        const parsed = members.map((member) => parse(member, mode));
+        const parsed = members.map((member) => parseAnswerMember(member, mode));
         for (let i = 0; i + 1 < parsed.length; i++) {
           const left = parsed[i];
           const right = parsed[i + 1];
@@ -540,7 +560,7 @@ export function formulaEvidence(point: string, answer: string, expected: () => n
       for (const members of chains) {
         if (symbolic) {
           // 1. The equation itself, possibly rearranged.
-          const parsed = members.map((member) => parse(member, mode));
+          const parsed = members.map((member) => parseAnswerMember(member, mode));
           for (let i = 0; i + 1 < parsed.length; i++) {
             const left = parsed[i];
             const right = parsed[i + 1];
