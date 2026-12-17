@@ -674,7 +674,8 @@ export function LessonMode({
             </Button>
           )}
         </div>
-        <p className="text-[11px] text-ink3 text-center">
+        {/* Key names only: the whole line is noise on a touchscreen. */}
+        <p className="kbd-hint text-[11px] text-ink3 text-center">
           {hasCheck ? (
             <>
               <kbd className="font-mono px-1 py-0.5 rounded border border-line bg-surface2">1–4</kbd> answer ·{" "}

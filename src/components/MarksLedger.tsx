@@ -29,7 +29,7 @@ export function MarksLedger() {
               {ledger.practice.marks} <span className="text-sm font-normal text-ink3">marks</span>
             </p>
             <p className="text-[11px] text-ink3 mt-0.5">
-              {ledger.practice.count} in progress · unreviewed questions only, never proof
+              {ledger.practice.count} in progress · questions no teacher has reviewed yet, never proof
             </p>
           </div>
           <div className="rounded-lg border border-line px-3 py-2.5">
@@ -38,7 +38,7 @@ export function MarksLedger() {
               {ledger.proven.marks} <span className="text-sm font-normal text-ink3">marks</span>
             </p>
             <p className="text-[11px] text-ink3 mt-0.5">
-              {ledger.proven.count} proven · different reviewed question, unaided, after a delay
+              {ledger.proven.count} proven · different teacher-reviewed question, unaided, after a delay
             </p>
           </div>
         </div>

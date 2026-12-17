@@ -63,10 +63,10 @@ describe("paraphrase set (real flagship questions, author-judged marks)", () => 
     expect(design.filter((r) => r.awarded > r.examiner)).toEqual([]);
   });
 
-  it("held-out set: at most 2 under-credited (was 3), at least 27/29 marks (was 26)", () => {
+  it("held-out set: at most 2 under-credited (was 3), at least 30/32 marks (was 27/29)", () => {
     const held = of("held-out");
     expect(held.filter((r) => r.awarded < r.examiner).length).toBeLessThanOrEqual(2);
-    expect(total(held, "awarded")).toBeGreaterThanOrEqual(27);
+    expect(total(held, "awarded")).toBeGreaterThanOrEqual(30);
     expect(held.filter((r) => r.awarded > r.examiner)).toEqual([]);
   });
 
@@ -87,6 +87,16 @@ describe("paraphrase set (real flagship questions, author-judged marks)", () => 
     // not 1/r") still misses on keyword coverage: an honest remaining gap.
     expect(mark(id, "The force is inversely proportional to the square of the separation, not just the separation. Doubling the distance makes the force one quarter as big. Halving the distance makes the force four times bigger.").awarded).toBe(2);
     expect(mark(id, "The force is inversely proportional to the distance, so doubling the distance halves the force.").awarded).toBe(0);
+  });
+
+  it("the reported case: the rms relationship said in words is credited (was 0/2)", () => {
+    const id = "cnt:question:physics-coverage-alternating-currents-heating-equivalence";
+    // The relationship mark only: one sentence does not also define rms.
+    expect(mark(id, "The rms value is the peak value divided by root two.").awarded).toBe(1);
+    expect(mark(id, "The rms current is the peak current over the square root of two.").awarded).toBe(1);
+    // The division on the other operand is the opposite claim, in words or symbols.
+    expect(mark(id, "The peak value is the rms value divided by root two.").awarded).toBe(0);
+    expect(mark(id, "I₀ = I_rms/√2.").awarded).toBe(0);
   });
 
   it("verbatim model answers of every question in the set still score full marks (one pre-existing exception)", () => {
@@ -110,6 +120,9 @@ describe("equivalent wording", () => {
     expect(pointCoverage("Halving the distance would increase the force fourfold", "halved distance gives four times the force")).toBeGreaterThanOrEqual(0.6);
     expect(pointCoverage("F ∝ 1/r²", "the force is inversely proportional to the square of the distance")).toBe(1);
     expect(pointCoverage("Antibodies are made more quickly", "antibodies are produced faster")).toBe(1);
+    expect(canonicalPhrases("the rms value is the peak value divided by root two")).toBe(" I_rms = I₀/√2 ");
+    expect(canonicalPhrases("the rms voltage is the peak voltage over root two")).toBe(" V_rms = V₀/√2 ");
+    expect(canonicalPhrases("the peak value is the rms value divided by root two")).not.toBe(" I_rms = I₀/√2 ");
   });
 
   it("never merges opposites or ambiguous words", () => {

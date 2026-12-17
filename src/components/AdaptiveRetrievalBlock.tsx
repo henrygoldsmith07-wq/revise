@@ -116,7 +116,9 @@ export function AdaptiveRetrievalBlock({
     [cards, confidence, current, finish, grades, index, revealed, store],
   );
 
-  const intervals = current ? previewIntervals(current, new Date(), desiredRetention(store.settings.desiredRetention)) : null;
+  const intervals = current
+    ? previewIntervals(current, new Date(), desiredRetention(store.settings.desiredRetention), confidence ?? undefined)
+    : null;
 
   return (
     <div className="space-y-4">
@@ -158,7 +160,7 @@ export function AdaptiveRetrievalBlock({
           {!revealed ? (
             <div className="mt-5 space-y-3">
               <div>
-                <p className="text-[11px] text-ink3 mb-1.5">How confident are you, before you look?</p>
+                <p className="text-[11px] text-ink3 mb-1.5">How confident are you, before you look? Unsure answers come back sooner.</p>
                 <div className="flex gap-1.5" role="group" aria-label="Confidence before revealing">
                   {[1, 2, 3, 4, 5].map((value) => (
                     <button

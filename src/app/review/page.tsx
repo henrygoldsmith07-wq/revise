@@ -410,7 +410,9 @@ function ReviewSession() {
 
   const topic = getTopic(current.topicId);
   const examinerNote = examinerNoteForCard(current, topic);
-  const intervals = isPreview ? null : previewIntervals(current, new Date(), desiredRetention(store.settings.desiredRetention));
+  const intervals = isPreview
+    ? null
+    : previewIntervals(current, new Date(), desiredRetention(store.settings.desiredRetention), confidence ?? undefined);
 
   return (
     <div className="max-w-2xl mx-auto space-y-5">
@@ -501,7 +503,7 @@ function ReviewSession() {
         {!revealed ? (
           <div className="mt-5 space-y-3">
             {!isPreview ? <div>
-              <p className="text-[11px] text-ink3 mb-1.5">How confident are you, before you look?</p>
+              <p className="text-[11px] text-ink3 mb-1.5">How confident are you, before you look? Unsure answers come back sooner.</p>
               <div className="flex gap-1.5">
                 {[1, 2, 3, 4, 5].map((value) => (
                   <button

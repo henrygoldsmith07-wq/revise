@@ -1,4 +1,4 @@
-import { gradeCard } from "@/domain/scheduling";
+import { effectiveGrade, gradeCard } from "@/domain/scheduling";
 import { deferRepairAfterRetrieval } from "@/domain/repair-evidence";
 import { tombstoneKey, wireTombstoneKey } from "@/domain/sync-tombstone";
 import type { Card, Mistake, OutboxItem, RecallGrade, ReviewLog } from "@/domain/types";
@@ -36,7 +36,11 @@ export async function saveCardReview(
     if (current.userId !== userId) throw new Error("Cannot review a card from another account.");
     const lastReview = current.lastReviewedAt ? new Date(current.lastReviewedAt) : null;
     const reviewedAt = lastReview && now < lastReview ? lastReview : now;
-    const updated = gradeCard(current, grade, reviewedAt, { deviceId: device.deviceId, lamport }, retention);
+    // The review log keeps the grade the learner pressed (plus the confidence
+    // they declared); the card's schedule and CRDT log get the grade that
+    // confidence actually justifies (domain/scheduling.ts effectiveGrade).
+    const applied = effectiveGrade(grade, confidence);
+    const updated = gradeCard(current, applied, reviewedAt, { deviceId: device.deviceId, lamport }, retention);
     const log: ReviewLog = { id: crypto.randomUUID(), userId, cardId: current.id, topicId: current.topicId,
       grade, confidence, elapsedMs, reviewedAt: reviewedAt.toISOString() };
     const mistakes = (await tx.objectStore("mistakes").index("byUser").getAll(userId)).flatMap((mistake) => {

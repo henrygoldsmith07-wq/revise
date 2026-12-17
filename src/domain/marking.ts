@@ -1,4 +1,4 @@
-import { tokenise, pointCoverage, stem, wordRoot, STOP_WORDS, withinEditDistance, canonicalTokenSet, inequalityWordsToSymbols, notationOnlyPoint, notationPresent, canonicalDirectionConflict, canonicalScalingConflict, labelledAnswerScope } from "./marking-language";
+import { tokenise, pointCoverage, stem, wordRoot, STOP_WORDS, withinEditDistance, canonicalTokenSet, canonicalPhrases, inequalityWordsToSymbols, notationOnlyPoint, notationPresent, canonicalDirectionConflict, canonicalScalingConflict, labelledAnswerScope } from "./marking-language";
 export { tokenise, pointCoverage } from "./marking-language";
 import { numericEquivalent, numericMatch, extractNumbersCached, requiresStructuredNumericMatch, isNumericPoint, sameToTwoSigFigs } from "./marking-numeric";
 export { numericEquivalent, isNumericPoint } from "./marking-numeric";
@@ -576,6 +576,13 @@ export function markPart(part: QuestionPart, answer: string, calibration?: Parti
 
   // "ΔG is zero or negative" is judged exactly as "ΔG ≤ 0" by every check below.
   const judged = inequalityWordsToSymbols(trimmed);
+  // The phrase layer's canonical form of the answer, computed once. Coverage
+  // reads it inside pointCoverage; the numeric layer reads the raw text, so a
+  // verbal equation ("the rms value is the peak value divided by root two")
+  // gets one numeric chance against its own canonical notation
+  // ("I_rms = I₀/√2"). Most answers canonicalise to themselves; the extra
+  // numeric check runs only when the rewrite changed something.
+  const judgedCanon = canonicalPhrases(judged);
   // Values the part's own scheme and model answer reach: a substituted
   // formula counts only when it evaluates to one of them (marking-formula.ts).
   let expectedValues: number[] | null = null;
@@ -587,7 +594,9 @@ export function markPart(part: QuestionPart, answer: string, calibration?: Parti
     const cov = notationOnlyPoint(point) ? (notationPresent(point, judged) ? 1 : 0) : pointCoverage(point, scope, thresh);
     // A digit inside a formula or label (H₃N⁺, V₁) is not a stated value: it
     // is evidence only when that name itself is in the answer.
-    const num = numericMatch(point, judged) && (pointStatesNumber(point) || namedDigitsPresent(point, judged));
+    const num =
+      (numericMatch(point, judged) || (judgedCanon !== judged && numericMatch(point, judgedCanon))) &&
+      (pointStatesNumber(point) || namedDigitsPresent(point, judged));
     // Symbolic layer: when both the point and the answer contain a parseable
     // algebra expression, accept equivalent forms (`(x+2)(x-3)` for `x^2 - x - 6`)
     // and reject a pure expression that differs, even if a stray digit matches.

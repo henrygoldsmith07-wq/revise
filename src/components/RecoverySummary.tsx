@@ -112,7 +112,7 @@ export function RealWorldEvidencePanel() {
           <ul className="text-xs text-ink2 space-y-0.5">
             {coverage.map((c) => (
               <li key={c.subjectId}>
-                {getSubject(c.subjectId)?.name ?? c.subjectId}: {c.tiers.trusted > 0 ? `${c.tiers.trusted} of ${c.topics} topics have enough checked questions` : c.tiers.reference === c.topics ? "reference material, not human-reviewed against the specification" : "no topic has enough checked questions to prove improvement yet"}
+                {getSubject(c.subjectId)?.name ?? c.subjectId}: {c.tiers.trusted > 0 ? `${c.tiers.trusted} of ${c.topics} topics have enough checked questions` : c.tiers.reference === c.topics ? "reference material, not teacher-reviewed against the specification" : "no topic has enough checked questions to prove improvement yet"}
               </li>
             ))}
           </ul>

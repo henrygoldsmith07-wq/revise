@@ -84,6 +84,13 @@ describe("formula evidence: an equation point shown rearranged, substituted or w
     expect(formulaContradicted("Use pV = nRT", "n = pV/RT = 0.963 mol")).toBe(false);
     // Several true statements share letters: derivatives are left alone.
     expect(formulaContradicted("d²y/dx² = 6x − 12", "dy/dx = 3x² − 12x + 9, so d²y/dx² = 6x − 12")).toBe(false);
+    // A subscripted symbol ("I_rms") and a trailing gloss ("for a sinusoid")
+    // used to make the formula unreadable, so the reversed rms relationship
+    // slipped through on the shared √2. It is a different equation; the two
+    // rearrangements below are the same one.
+    expect(formulaContradicted("I_rms = I₀/√2 for a sinusoid", "I₀ = I_rms/√2.")).toBe(true);
+    expect(formulaContradicted("I_rms = I₀/√2 for a sinusoid", "I₀/√2 = I_rms.")).toBe(false);
+    expect(formulaContradicted("I_rms = I₀/√2 for a sinusoid", "I₀ = I_rms × √2.")).toBe(false);
   });
 
   it("marks a whole part: the substituted formula earns its mark, a sign slip loses it", () => {

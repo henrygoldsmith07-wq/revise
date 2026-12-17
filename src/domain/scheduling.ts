@@ -51,6 +51,32 @@ const GRADE_TO_RATING: Record<RecallGrade, Rating.Again | Rating.Hard | Rating.G
   easy: Rating.Easy,
 };
 
+/**
+ * The grade the scheduler actually applies, folding the learner's pre-answer
+ * confidence (1 = guess, 5 = certain) into their button grade. One direction
+ * only:
+ *
+ * - A failed recall ("again") stays "again". Confidence in a wrong answer
+ *   must not push the card further out.
+ * - Low confidence (1-2) steps a passing grade down once (easy→good,
+ *   good→hard; "hard" is already the shortest passing step). The student
+ *   turned the card, saw the answer, and realised they would not have
+ *   produced it — weaker evidence than the button alone.
+ * - Confidence 3-5, or no answer, changes nothing. Self-reported confidence
+ *   never lengthens an interval: only actual recall may push a card out, so
+ *   the slider can bring cards back sooner and can never inflate a schedule.
+ *
+ * The applied grade — not the button — is what `gradeCard` logs on the card,
+ * so the sync layer's replay needs no knowledge of this rule and every
+ * device, old or new, reconstructs the same schedule.
+ */
+export function effectiveGrade(grade: RecallGrade, confidence?: 1 | 2 | 3 | 4 | 5): RecallGrade {
+  if (grade === "again" || confidence === undefined || confidence >= 3) return grade;
+  if (grade === "easy") return "good";
+  if (grade === "good") return "hard";
+  return grade; // "hard": already the shortest passing step
+}
+
 /** Device-local YYYY-MM-DD. Due dates, bury dates and review days flip at local midnight, never UTC. */
 export function toDateOnly(date: Date): IsoDate {
   return toLocalDateKey(date);
@@ -196,8 +222,19 @@ export function gradeCard(
   };
 }
 
-/** Interval in days each grade would produce — shown on the review buttons. */
-export function previewIntervals(card: Card, now: Date = new Date(), retention?: number): Record<RecallGrade, number> {
+/**
+ * Interval in days each grade would produce — shown on the review buttons.
+ * `confidence` is the learner's pre-answer self-rating (1 = guess … 5 =
+ * certain): each button then previews the interval that grade would actually
+ * receive after `effectiveGrade` folds the confidence in, so the hint never
+ * promises an interval the press will not set.
+ */
+export function previewIntervals(
+  card: Card,
+  now: Date = new Date(),
+  retention?: number,
+  confidence?: 1 | 2 | 3 | 4 | 5,
+): Record<RecallGrade, number> {
   const scheduler = schedulerFor(retention);
   const grades: RecallGrade[] = ["again", "hard", "good", "easy"];
   // A review timestamped in the future relative to this clock (another device
@@ -208,7 +245,7 @@ export function previewIntervals(card: Card, now: Date = new Date(), retention?:
   const effectiveNow = lastReview && now < lastReview ? lastReview : now;
   const out = {} as Record<RecallGrade, number>;
   for (const g of grades) {
-    const next = scheduler.next(fromCard(card), effectiveNow, GRADE_TO_RATING[g]).card;
+    const next = scheduler.next(fromCard(card), effectiveNow, GRADE_TO_RATING[effectiveGrade(g, confidence)]).card;
     const days = Math.round((next.due.getTime() - effectiveNow.getTime()) / 86_400_000);
     out[g] = Math.max(0, days);
   }
@@ -248,9 +285,13 @@ export function retrievability(card: Card, now: Date = new Date()): number {
  * anything after it. Entry 0 is null (nothing has been learned yet). Logs
  * must be one card's, sorted by `reviewedAt`. When the log does not start at
  * the card's first review (pruned or imported history) the replay starts
- * from the first logged review, which is still history-only.
+ * from the first logged review, which is still history-only. Each row's grade
+ * is folded with its recorded confidence (effectiveGrade), so the replayed
+ * history matches the applied grades the live scheduler actually graded with.
  */
-export function replayStabilityBefore(logs: readonly Pick<ReviewLog, "grade" | "reviewedAt">[]): (number | null)[] {
+export function replayStabilityBefore(
+  logs: readonly Pick<ReviewLog, "grade" | "reviewedAt" | "confidence">[],
+): (number | null)[] {
   const out: (number | null)[] = [];
   if (!logs.length) return out;
   let card: FsrsCard = createEmptyCard(new Date(logs[0]!.reviewedAt));
@@ -260,7 +301,7 @@ export function replayStabilityBefore(logs: readonly Pick<ReviewLog, "grade" | "
     // A review stamped before the previous one (clock skew) replays at the
     // previous instant rather than making ts-fsrs's elapsed time negative.
     const when = card.last_review && at < card.last_review ? card.last_review : at;
-    card = replayScheduler.next(card, when, GRADE_TO_RATING[log.grade]).card;
+    card = replayScheduler.next(card, when, GRADE_TO_RATING[effectiveGrade(log.grade, log.confidence)]).card;
   }
   return out;
 }

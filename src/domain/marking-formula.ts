@@ -106,10 +106,10 @@ function lex(text: string, mode: Mode): Token[] | null {
       let j = i;
       while (j < text.length) {
         if (LETTER.test(text[j]!)) { j++; continue; }
-        // A subscript stays with its symbol: "H_2", "v_0".
-        if (text[j] === "_" && /\d/.test(text[j + 1] ?? "")) {
+        // A subscript stays with its symbol: "H_2", "v_0", "I_rms".
+        if (text[j] === "_" && /[A-Za-z0-9]/.test(text[j + 1] ?? "")) {
           j++;
-          while (/\d/.test(text[j] ?? "")) j++;
+          while (/[A-Za-z0-9]/.test(text[j] ?? "")) j++;
           continue;
         }
         break;
@@ -142,7 +142,7 @@ function lex(text: string, mode: Mode): Token[] | null {
         continue;
       }
       if (mode === "whole" || /°|_\d+[a-z]{2,}/.test(run)) { out.push({ k: "id", name: run, word: false }); continue; }
-      for (const piece of run.match(/[Δδ]?[A-Za-zα-ωΑ-ΩµμℓΔ](?:_\d+)?'?°?/g) ?? []) out.push({ k: "id", name: piece, word: false });
+      for (const piece of run.match(/[Δδ]?[A-Za-zα-ωΑ-ΩµμℓΔ](?:_[A-Za-z0-9]+)?'?°?/g) ?? []) out.push({ k: "id", name: piece, word: false });
       continue;
     }
     return null;
@@ -223,7 +223,9 @@ class Parser {
 }
 
 function parse(text: string, mode: Mode): Node | null {
-  const tokens = lex(text, mode);
+  // A sentence's punctuation is not part of the formula ("…I_rms/√2.").
+  const cleaned = text.replace(/[.,;]+\s*$/, "").trim();
+  const tokens = lex(cleaned, mode);
   if (!tokens?.length || tokens.some((t) => t.k === "op" && t.v === "=")) return null;
   // A word run straight into a symbol or number is prose around a formula
   // ("ω²r gives ω"), not a product: such a member says nothing here.
@@ -346,8 +348,8 @@ function pointEquations(point: string, mode: Mode): Equation[] {
     const members = alternative.split("=").map((member) => member.trim());
     if (members.length < 2 || members.some((member) => !member)) continue;
     const leftText = stripLabel(members[0]!);
-    const left = parse(leftText, mode);
-    const right = parse(members[1]!, mode);
+    const left = parsePointMember(leftText, mode);
+    const right = parsePointMember(members[1]!, mode);
     if (!left || !right) continue;
     const worked = members.slice(2).flatMap((member) => {
       const node = leadingNumber(member, mode);
@@ -365,6 +367,18 @@ function stripLabel(member: string): string {
   const labelled = /^(?:[A-Za-z]{3,}\s+)+([^\s].*)$/.exec(member);
   if (labelled && !/^[a-z]{3,}$/i.test(labelled[1]!.split(/\s+/)[0]!) && parse(labelled[1]!, "split")) return labelled[1]!;
   return member;
+}
+
+/**
+ * A scheme point may gloss its equation ("I₀/√2 for a sinusoid"): the trailing
+ * words are a gloss for keyword coverage, not part of the formula. Retry
+ * without them when the member does not parse on its own.
+ */
+function parsePointMember(member: string, mode: Mode): Node | null {
+  const direct = parse(member, mode);
+  if (direct) return direct;
+  const stripped = member.replace(/(?:\s+[A-Za-z][A-Za-z0-9'°_]*)+$/, "").trim();
+  return stripped.length > 0 && stripped !== member ? parse(stripped, mode) : null;
 }
 
 /** Equality chains in an answer: "c = Q/(mΔT) = 12000/(0.40 × 15) = 2000 J". */

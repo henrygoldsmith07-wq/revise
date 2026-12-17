@@ -169,6 +169,16 @@ export const paraphraseCases: ParaphraseCase[] = [
   { questionId: `${Q}recall-probe-bio-variables-recall`, examiner: 2, set: "held-out",
     answer: "The independent variable is the one the investigator changes, which here is temperature. A control variable is kept the same so that it does not affect the dependent variable." },
 
+  // Held-out, rms relationship in words (2026-12-17 pass): the whole verbal
+  // equation canonicalises to the scheme's own notation. Each sentence states
+  // the relationship but not the definition or the value, so one mark.
+  { questionId: `${Q}physics-coverage-alternating-currents-heating-equivalence`, examiner: 1, set: "held-out",
+    answer: "The rms value is the peak value divided by root two." },
+  { questionId: `${Q}physics-coverage-alternating-currents-heating-equivalence`, examiner: 1, set: "held-out",
+    answer: "The rms current is the peak current over the square root of two." },
+  { questionId: `${Q}wjec-alevel-expansion-physics-alternating-currents`, examiner: 1, set: "held-out",
+    answer: "The rms voltage is the peak voltage divided by root two." },
+
   // --- Wrong, in the new equivalent wording: must not gain credit -------------
   { questionId: `${Q}physics-depth50-electric-circuits-sp-05-transmission-loss-3`, examiner: 2, set: "wrong",
     answer: "I = P/V = 2.0×10⁶/20×10³ = 100 A. For fixed P, doubling V halves I, so the cable loss becomes four times bigger." },
@@ -192,4 +202,11 @@ export const paraphraseCases: ParaphraseCase[] = [
     answer: "Memory cells made in the primary response. On re-exposure they divide slowly, so antibodies are made more slowly and in smaller amounts." },
   { questionId: `${Q}physics-depth50-medical-physics-sp-04-fluorescence-10`, examiner: 1, set: "wrong",
     answer: "At twice the distance the count rate goes up fourfold. To get a similar number of counts, count for about four times as long or use a more efficient detector." },
+
+  // Wrong, in the same relationship's wording: the division on the other
+  // operand is the opposite claim, in words or in symbols.
+  { questionId: `${Q}physics-coverage-alternating-currents-heating-equivalence`, examiner: 0, set: "wrong",
+    answer: "The peak value is the rms value divided by root two." },
+  { questionId: `${Q}physics-coverage-alternating-currents-heating-equivalence`, examiner: 0, set: "wrong",
+    answer: "I₀ = I_rms/√2." },
 ];

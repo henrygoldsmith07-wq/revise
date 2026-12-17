@@ -61,6 +61,22 @@ describe("saved-state card reviews", () => {
     expect(await (await getDb()).count("reviewLogs")).toBe(0);
     expect(await (await getDb()).count("outbox")).toBe(0);
   });
+  it("keeps the pressed grade and confidence in the review log while the card logs the applied grade", async () => {
+    // Low confidence on a correct answer schedules as "hard" (domain rule),
+    // but analytics must still see what was pressed and what was declared.
+    const result = await saveCardReview(original, USER, "good", 1000, 1, START);
+    expect(result.log.grade).toBe("good");
+    expect(result.log.confidence).toBe(1);
+    expect(result.card.log?.[0]?.grade).toBe("hard");
+    const saved = await (await getDb()).get("cards", original.id);
+    expect(saved?.log?.[0]?.grade).toBe("hard");
+    // A failed recall stays a failure on both records, whatever the confidence.
+    const second = await saveCardReview(result.card, USER, "again", 1000, 5,
+      new Date(START.getTime() + 86_400_000));
+    expect(second.log.grade).toBe("again");
+    expect(second.log.confidence).toBe(5);
+    expect(second.card.log?.[1]?.grade).toBe("again");
+  });
   it("does not revive a missing card", async () => {
     await (await getDb()).delete("cards", original.id);
     await expect(saveCardReview(original, USER, "good", 1000)).rejects.toThrow(/available|deleted/);

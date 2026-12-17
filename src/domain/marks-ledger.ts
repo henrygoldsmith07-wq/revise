@@ -77,8 +77,8 @@ export function buildMarksLedger(items: readonly MistakeRecovery[]): MarksLedger
   const explanation =
     "The two tiers count different things and are never added together. " +
     "“Recovered on practice” means a later answer succeeded but does not meet the proof rules " +
-    "(same question, help was used, or the question has not been human-reviewed). " +
-    "“Proven on trusted unseen questions” means a different, reviewed question was answered " +
+    "(the same question, help was used, or a question no teacher has reviewed). " +
+    "“Proven on trusted unseen questions” means a different, teacher-reviewed question was answered " +
     "without help after a delay. Awaiting-proof marks sit in the practice tier until that delayed check lands.";
 
   return { practice, proven, open, statement, explanation };

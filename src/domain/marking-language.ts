@@ -258,6 +258,15 @@ const PHRASE_EQUIVALENTS: Array<[string, string]> = [
   [" only transverse oscillations can be restricted in this way ", "(?:so )?(?:the )?(?:light|wave) (?:must be|has to be) transverse"],
   [" longitudinal waves oscillate parallel to propagation and cannot be polarised ", "(?:a )?longitudinal waves? (?:vibrates?|oscillates?) (?:along|parallel to) (?:its|the) (?:direction|propagation)[a-z ]{0,30}(?:so|and) (?:a |the )?filter (?:could not|cannot|can't|would not) (?:stop|block|polari[sz]e)[a-z ]{0,20}"],
   [" λ = v/f ", "wavelength (?:=|is|equals) (?:the )?speed (?:divided by|over|/) frequency"],
+  // The rms relationship said in words (2026-12-17): "the rms value is the
+  // peak value divided by root two" for "I_rms = I₀/√2". The whole verbal
+  // equation is canonicalised to the scheme's own notation, on both sides, so
+  // coverage and the numeric layer read one form. Only the full equation
+  // matches: a stray "peak value" or "root two" elsewhere is untouched, and
+  // the reversed claim ("the peak value is the rms value divided by root
+  // two") matches neither rule.
+  [" I_rms = I₀/√2 ", "(?:the )?r\\.?m\\.?s\\.? (?:value|current) (?:(?:is |are )?(?:equal to |equivalent to |equals )?=? ?)?(?:the )?peak (?:value|current) (?:divided by|over|÷|/) (?:the )?(?:square root of )?(?:two|2|root[- ]?two|root[- ]?2|√\\s*2|sqrt ?\\(?2\\)?)"],
+  [" V_rms = V₀/√2 ", "(?:the )?r\\.?m\\.?s\\.? voltage (?:(?:is |are )?(?:equal to |equivalent to |equals )?=? ?)?(?:the )?peak voltage (?:divided by|over|÷|/) (?:the )?(?:square root of )?(?:two|2|root[- ]?two|root[- ]?2|√\\s*2|sqrt ?\\(?2\\)?)"],
   [" a shorter wavelength allows smaller separations to be distinguished ", "(?:the )?wavelength is (?:tiny|small|short)[a-z ,]{0,160}small objects (?:can be )?(?:told apart|resolved|distinguished|seen)"],
   [" drag increases with speed ", "(?:the )?(?:air resistance|drag) (?:grows|increases|gets bigger|gets larger|rises)(?: as (?:it|the object) (?:speeds up|goes faster|falls faster))?"],
   [" drag equals weight ", "drag (?:is |becomes )?(?:the same|equal)(?: size)?(?: as| to)? (?:its |the )?weight|(?:air resistance|drag) balances (?:its |the )?weight"],
