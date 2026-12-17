@@ -1046,3 +1046,39 @@ marked-feedback-display and neighbours); type-check and type-check:strict
 clean; lint:check clean; live re-check of all six UI fixes green with zero
 console errors (r8-verify.json). Full verify result line appended to
 revise-goal-checkpoint.md when the frozen-tree sweep finishes.
+
+## Round 9 (17 December 2026): the three round-8 parked items, delivered
+
+Round 8 parked three pieces of engine work with reasons; round 9 (commit
+d35e0ff, 18 files, +317/-34) delivered all three on the same tree.
+
+1. Confidence tunes scheduling honestly. The 1-5 slider now reaches the
+   scheduler: low confidence (1-2) steps a passing grade down once; failures
+   and confidence 3+ are untouched, and self-reported confidence never
+   lengthens an interval. The applied grade is what the card's CRDT log
+   records, so replay needs no knowledge of the rule. Grade-button previews
+   fold the declared confidence in (effectiveGrade) and the slider caption
+   states its consequence. replayStabilityBefore folds each log row's
+   confidence, keeping FSRS calibration consistent with the applied history.
+   Pinned by the new tests/confidence-scheduling.test.ts (+148 lines).
+2. The marker reads reworded answers - round 8's top parked find, where a
+   correct restatement of "I_rms = I0/sqrt2" zero-marked. The deterministic
+   marker gained phrase equivalence for verbal rms/Vrms equations, subscript
+   lexing for _letters, and trailing-prose stripping on scheme points
+   (parsePointMember); corpus accuracy pins updated to measured values.
+   Pinned by the marking-paraphrases suite and its new shared fixture.
+3. Lesson mode key hints hide on touch (.kbd-hint under pointer: coarse),
+   the same rule round 8 gave the practice loop.
+
+MarksLedger and RecoverySummary copy aligned with the teacher-reviewed /
+unaided vocabulary.
+
+Full verify on the frozen tree d35e0ff: PASSED, exit 0, 17 Dec 21:11-21:29
+UTC (staged run; artifacts/verify-round9-run3/): lint, site:ai-files check,
+type-check and type-check:strict, curriculum validate + freshness, content,
+docs integrity, WJEC authoring/trust/supply/review gates, 4,553 tests passed
+(483 files, 29 skipped, no flake, first attempt, 14.8 min), production build
+clean, perf budget passed (route / 2,341,339 raw / 677,988 gzip). Three
+earlier runs were false alarms: an all-green suite undone by one vitest
+worker RPC timeout (onTaskUpdate), a PATH-broken relaunch (127), and a
+silent mid-suite death under an unmanaged detached launch.
