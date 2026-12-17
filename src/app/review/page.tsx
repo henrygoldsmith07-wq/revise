@@ -25,6 +25,7 @@ import { CardStatsPanel } from "@/components/CardStatsPanel";
 import { cardRevealNote, cardSpeechText } from "@/domain/card-display";
 import { examinerNoteForCard } from "@/domain/examiner-note";
 import { CardAnswerBody, CardPromptMedia, cardAnswerHeading } from "@/components/CardFaces";
+import { stemRepeatsOnlyPart } from "@/domain/question-display";
 import { StarButton } from "@/components/StarButton";
 
 // The review session. One card, one decision, no chrome competing for
@@ -518,9 +519,13 @@ function ReviewSession() {
                   </button>
                 ))}
               </div>
+              <div className="flex justify-between text-[10px] text-ink3 mt-1" aria-hidden="true">
+                <span>Guess</span>
+                <span>Certain</span>
+              </div>
             </div> : null}
             <Button variant="primary" className="w-full min-h-[3rem] scroll-mb-28" onClick={() => setRevealed(true)}>
-              Show answer <span className="text-[10px] opacity-60">space</span>
+              Show answer <span className="kbd-hint text-[10px] opacity-60">space</span>
             </Button>
           </div>
         ) : (
@@ -598,7 +603,7 @@ function ExamCheckPanel({ question, onNext }: { question: Question; onNext: () =
       </p>
 
       <div className="text-sm text-ink2 space-y-2">
-        <RichText className="text-ink">{question.stem}</RichText>
+        {stemRepeatsOnlyPart(question) ? null : <RichText className="text-ink">{question.stem}</RichText>}
         {question.parts.map((part) => (
           <div key={part.id} className="flex gap-2">
             <span className="font-semibold text-ink shrink-0">
@@ -619,7 +624,7 @@ function ExamCheckPanel({ question, onNext }: { question: Question; onNext: () =
           Answer it →
         </ButtonLink>
         <Button variant="ghost" className="min-h-[2.75rem]" onClick={onNext}>
-          Next card <span className="text-[10px] opacity-60">enter</span>
+          Next card <span className="kbd-hint text-[10px] opacity-60">enter</span>
         </Button>
       </div>
       <p className="text-[11px] text-ink3 mt-3">

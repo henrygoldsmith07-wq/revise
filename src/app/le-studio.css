@@ -424,3 +424,8 @@ button { -webkit-tap-highlight-color: transparent; }
   top: 0.9rem;
   color: var(--mode-color);
 }
+
+/* Keyboard hints are meaningless on a touchscreen; hide them there. */
+@media (pointer: coarse) {
+  .kbd-hint { display: none; }
+}

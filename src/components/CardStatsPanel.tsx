@@ -43,22 +43,27 @@ export function CardStatsPanel({ card, logs }: { card: Card; logs: ReviewLog[] }
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <StatTile label="Ease" value={stats.ease.toFixed(2)} sub={`difficulty ${stats.difficulty.toFixed(1)}/10`} />
-        <StatTile
-          label="Lapses"
-          value={stats.lapses}
-          sub={stats.lapses >= 4 ? "leech — rewrite it" : "times forgotten"}
-          tone={stats.lapses >= 4 ? "danger" : undefined}
-        />
-        <StatTile label="Reviews" value={stats.reps} sub={`interval ${stats.intervalDays}d`} />
-        <StatTile
-          label="Recall now"
-          value={`${Math.round(stats.retention * 100)}%`}
-          sub={`stability ${stats.stability.toFixed(1)}d`}
-          tone={stats.retention < 0.7 ? "review" : "success"}
-        />
-      </div>
+      {/* Until the first review these numbers are FSRS defaults, not evidence
+          about this card — showing them next to "nothing to measure yet" reads
+          as an alarm. Measurable tiles wait for real history. */}
+      {stats.history.length ? (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <StatTile label="Ease" value={stats.ease.toFixed(2)} sub={`difficulty ${stats.difficulty.toFixed(1)}/10`} />
+          <StatTile
+            label="Lapses"
+            value={stats.lapses}
+            sub={stats.lapses >= 4 ? "leech — rewrite it" : "times forgotten"}
+            tone={stats.lapses >= 4 ? "danger" : undefined}
+          />
+          <StatTile label="Reviews" value={stats.reps} sub={`interval ${stats.intervalDays}d`} />
+          <StatTile
+            label="Recall now"
+            value={`${Math.round(stats.retention * 100)}%`}
+            sub={`stability ${stats.stability.toFixed(1)}d`}
+            tone={stats.retention < 0.7 ? "review" : "success"}
+          />
+        </div>
+      ) : null}
 
       <Panel className="card-2">
         <div className="flex flex-wrap items-center gap-2 mb-2">

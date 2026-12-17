@@ -45,7 +45,7 @@ export function AnswerFeedbackSheet({
     >
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink tabular-nums">
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-ink tabular-nums">
             {full ? <CreditedIcon size={ICON_SIZE.md} aria-hidden="true" /> : null}
             {full ? "Full marks" : `${attempt.awarded} of ${attempt.max} marks`}
             {provisional ? <span className="font-normal text-ink3">· provisional</span> : null}

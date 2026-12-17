@@ -981,3 +981,68 @@ from HEAD; the working tree was otherwise exactly origin/main.
 
 Full verify result line: appended to revise-goal-checkpoint.md when the
 frozen-tree sweep finishes.
+
+## Round 8 (17 December 2026): the practice loop itself
+
+Target: the one core surface no earlier round had cold-read - the review
+session (confidence, reveal, grades, intervals, exam check, resume) and the
+practice question flow with its marking feedback. Tree audited at 2a1eb83
+(origin main, clean). Evidence: a scripted Playwright walkthrough of the
+whole loop at 1440 and 390 (onboarding to summary, resume card, exam check,
+marking feedback; zero console errors, no side scroll) plus a fresh cold
+reviewer with its own anchors, which scored the loop 12/20 and listed seven
+defects. Every claim was verified against the code before anything changed.
+
+Verified true and fixed:
+1. Exam-check panel repeated the question stem verbatim when the single
+   part prompt equals the stem (review/page.tsx rendered stem unconditionally;
+   QuestionRunner and ExamConditionMode already suppress this via
+   stemRepeatsOnlyPart). Now suppressed there too; live check counts one
+   occurrence where there were two.
+2. The sticky feedback sheet rendered "0 of 3 marksExplain why: ..." as one
+   run-on line: the mark line was an inline-flex paragraph, so the Explain-why
+   link flowed beside it. Now a block flex line; live check measures the two
+   stacked (y 685 vs 707).
+3. The sticky sheet covered the last controls ("Flag this mark", "Evidence
+   for each mark") at scroll bottom because the practice page container had no
+   bottom clearance. Now pb-44 / lg:pb-28 (176px measured on the phone).
+4. Card info showed Ease 2.47 / Recall now 0% (amber) beside "Never reviewed,
+   so there is nothing to measure yet" - FSRS defaults read as an alarm.
+   The stat tiles now wait for real history.
+5. The score appeared four times at once (Latest attempt line, big 0/2,
+   "Answer - 0/2", sheet "0 of 2 marks"). Removed the always-redundant
+   Latest-attempt line (the sheet carries the mark; its pin updated) and the
+   per-part score line for single-part questions (multi-part keeps labels).
+6. The 1-5 confidence row had no direction. Ends now labelled Guess and
+   Certain. Deliberately NOT claimed to tune scheduling: code verification
+   showed confidence is logged in the review log but never reaches gradeCard,
+   so any consequence copy would be false.
+7. "space" / "enter" key hints rendered on phones. New .kbd-hint rule hides
+   them under (pointer: coarse); verified display:none in a touch context.
+   LessonMode has the same pattern and is parked as a follow-up.
+
+Parked with reasons (not done in this round):
+- Marking paraphrase gap (the cold reviewer's top find, correct): answering
+  "The rms value is the peak value divided by root two." to a scheme point
+  "I_rms = I0/sqrt2 for a sinusoid" scored 0/2 with "None of what you wrote
+  matched". A correct restatement must not zero-mark in a marking tool.
+  Fixing it means equivalence matching in the deterministic marker
+  (src/domain/marking.ts and friends) - engine work with its own benchmark
+  suite, not a design-round edit. Repro kept: r8-marking-feedback.png.
+- Wiring confidence into scheduling (or stating its role honestly) - engine
+  work; the row stays honestly unexplained until then.
+- "practice, not proof" and the ledger labels (RECOVERED ON PRACTICE /
+  PROVEN ON TRUSTED UNSEEN): deliberate product vocabulary with explanatory
+  sub-lines and test pins; a copy pass could soften it, not this round.
+- Interval hint differences across sessions (10d vs 8d vs 9d) the reviewer
+  reported: rejected as unproven - previewIntervals is deterministic for a
+  new card at fixed retention; the probes compared cards in different states.
+- Topic truncation on the review header: by-design truncate.
+
+Verified before the full sweep: 139 targeted tests across 13 files
+(practice-session-reliability with its updated pin, card-question,
+retrieval-activation, compliance, question-display, a11y,
+marked-feedback-display and neighbours); type-check and type-check:strict
+clean; lint:check clean; live re-check of all six UI fixes green with zero
+console errors (r8-verify.json). Full verify result line appended to
+revise-goal-checkpoint.md when the frozen-tree sweep finishes.

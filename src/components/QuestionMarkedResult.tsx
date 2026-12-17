@@ -385,9 +385,11 @@ export function MarkedResult({
           const part = question.parts.find((p) => p.id === marked.partId);
           return (
             <div key={marked.partId}>
-              <p className="text-sm font-semibold text-ink">
-                {part?.label || "Answer"} — {marked.awarded}/{marked.max}
-              </p>
+              {question.parts.length > 1 ? (
+                <p className="text-sm font-semibold text-ink">
+                  {part?.label || "Answer"} — {marked.awarded}/{marked.max}
+                </p>
+              ) : null}
               {marked.missedPoints.length ? (
                 <ul className="mt-1.5 space-y-1" aria-label="Missed">
                   {marked.missedPoints.map((point, i) => (

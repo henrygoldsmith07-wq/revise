@@ -614,7 +614,7 @@ function Practice() {
   const hintBudget = adaptiveHintBudget ?? (farTransferRetest ? 0 : stepModeHintBudget(stepMode));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 pb-44 lg:pb-28">
       <header className="space-y-3 sm:flex sm:flex-wrap sm:items-end sm:justify-between sm:gap-3 sm:space-y-0">
         <div className="min-w-0">
           <h1 className="text-xl font-semibold tracking-tight">
@@ -962,11 +962,6 @@ function Practice() {
             controlsClassName="grid grid-cols-2 gap-2"
           />}
           <RunCounter run={trailingRun(sessionAttempts.map(attemptExtendsRun))} />
-          {latestCurrentAttempt ? (
-            <p className="text-sm text-ink2" aria-live="polite">
-              Latest attempt: {latestCurrentAttempt.awarded}/{latestCurrentAttempt.max} marks. Earlier attempts stay in your session history.
-            </p>
-          ) : null}
           <QuestionRunner
             key={`${current.id}:${retestMistake?.id ?? "practice"}`}
             question={current}

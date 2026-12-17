@@ -152,7 +152,10 @@ describe("practice session reliability", () => {
     expect(summary.latestByQuestion.get("q1")?.id).toBe("a2");
     expect(history).toHaveLength(3);
     expect(source).toContain("attempted: summary.attempted");
-    expect(source).toContain("Latest attempt:");
+    // The sticky feedback sheet carries the latest score (the standalone
+    // "Latest attempt" line was removed as a duplicate of it in round 8).
+    expect(source).toContain("<AnswerFeedbackSheet");
+    expect(source).toContain("latestCurrentAttempt");
   });
 
   it("does not let duplicate callbacks inflate retry counts or progress", () => {
