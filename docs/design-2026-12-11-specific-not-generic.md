@@ -1255,3 +1255,97 @@ No verify was needed (no code changed). docs:integrity, site:ai-files and
 lint:check were re-run after this section was appended and pass. Nothing
 merged or pushed; the records commit stays on r14-design under the
 continuous-review brief.
+
+## Round 15 (18 December 2026): the lesson player puts the task first
+
+Round 15 (code commit d808647, 6 files, +117/-56) tore down the lesson
+roadmap, taught and outline checkpoints, and the completion summary at
+390/1440 plus dark. Baseline and after captures carry DOM readbacks in
+revise/artifacts/design-r15/ (unprefixed and after- filenames). The work ran
+solo under skill revision 35's app-screen route, with the step 13 teardown
+and step 15 Always/App checks. inspicado.com returned 503 again (eighth
+check, 18 Dec 12:18 UTC); the existing mark-scheme, examiner-report and
+revision-timetable references were reused and no inaccessible material is
+claimed.
+
+Idea sentence: Revise's lesson player feels like an examiner's mark scheme
+because every checkpoint names its spec point, what is not yet
+teacher-reviewed, and the next mark-earning action; the thing a student
+describes is "finish the checkpoint, then try the question". The signature
+remains the marks-ledger voice, honest status pills and blue edge. No new
+signature, tokens, fonts, colours, libraries or content claims were added.
+
+Baseline findings, each proven by a capture and DOM geometry before editing:
+
+1. A deep-linked lesson still rendered the roadmap header and subject
+   picker. Its step heading sat at y=962 in an 844px phone viewport, and
+   only the subject buttons and Exit were visible.
+2. Step transitions kept scrollY at 255, 255 and 408. Finish opened the
+   summary at scrollY 577 with its heading and main action off screen.
+3. The roadmap's resume action was below the first phone viewport, and every
+   future node said "Next" (the mid-list capture shows nodes 20 and 21 both
+   saying it).
+4. The taught first step repeated the same lesson title in its header and
+   step panel.
+5. The summary put the recap before the exam-question action and added a
+   generic "Flawless" pill.
+
+Fixes, all inside src/app/lesson/page.tsx and src/components/LessonMode.tsx:
+
+- LessonMode now stays mounted while the roadmap chrome is hidden during a
+  lesson or summary. An early-return version remounted it and reset
+  roadmap-started lessons; the browser journeys caught that regression and
+  the mounted/hidden-chrome implementation replaced it.
+- Active step and summary changes return to scroll zero and focus the new
+  H2/H3 with preventScroll. Answer reveals do not move focus. Exit returns
+  to scroll zero and focuses the roadmap H1.
+- A step title is not repeated when it equals the lesson title; focus falls
+  back to the lesson H2.
+- The roadmap resume button moved before the progress panel in DOM order,
+  so visual and keyboard order agree. Future nodes say "Later"; only the
+  current node says "Start".
+- The summary's exam-question handoff moved directly below the result,
+  before objectives, misses and recap. The redundant "Flawless" pill was
+  removed.
+
+Scores (Appendix C checklist judgment, not conversion or measured lift):
+
+| Surface | Before | After | Evidence that remains honest |
+|---|---|---|---|
+| Roadmap at 390px | 14/20 | 17/20 | Resume is visible at y=427 and future labels are truthful; the 108-lesson document and below-card detail still keep friction/phone at 1. |
+| Taught first step at 390px | 12/20 | 17/20 | The authored idea is on the first screen and height fell 2172 -> 1766px; answers still follow teaching, and the dense criteria/title ellipsis remain. |
+| Summary opening at 390px | 13/20 | 18/20 | Scroll is 0 and the handoff sits at y=334..531 with its button clear of the nav; the trophy and generated title ellipsis remain. |
+
+The outline checkpoint benefits from the same chrome fix: "Show the key
+points" is visible at y=550 in the first 390x844 screen. True dark captures
+were looked at after using the app's theme shortcut; an earlier localStorage
+only attempt was invalid because the stored app preference overrode it. No
+capture recorded sideways scroll.
+
+Kept deliberately: the completion trophy and real streak (one warmth icon
+and real return data, not a second signature), and the shared 2px focus ring
+on initial programmatic heading focus (an accessibility feature). Parked
+with promotion triggers in BACKLOG.md: compaction/virtualisation of the
+108-lesson roadmap, and removing generated title ellipses. Neither has new
+usage evidence or Henry's call.
+
+Targeted verification: lint:check, type-check and type-check:strict clean;
+36 tests across 6 lesson suites green; the roadmap, relearn and taught
+Playwright journeys green. The taught journey also passed with
+reducedMotion=reduce, and relearn passed the new Exit scrollY=0/H1-focus
+assertions.
+
+Full verify on frozen d808647: PASSED, exit 0, 18 Dec 12:59-13:55 UTC
+(revise/artifacts/verify-round15-run1/). Gates passed at 13:05. Test attempt
+1 finished all 4,557 tests green but hit the documented Vitest worker RPC
+timeout and exited 1 at 13:27; the flake-only retry passed at 13:51 (484
+files passed, 1 skipped; 4,557 tests passed, 29 skipped). Production build
+passed at 13:55, and perf passed at 13:55 with route / unchanged at
+2,341,621 raw / 678,079 gzip from round 13.
+
+Unchecked: real screen reader, slow-network timing, physical-device motion
+and haptics, full-motion video review, missed-answer summary visual and
+exhaustive loading/error/no-script walks, independent blind/cold review, CI
+on origin, staging/production and live security probes. A fresh verify of
+the later docs-only records commit is not claimed. Nothing merged or pushed;
+rounds 10-15 and round 11's 905-byte budget decision still await Henry.
