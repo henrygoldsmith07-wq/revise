@@ -1349,3 +1349,181 @@ exhaustive loading/error/no-script walks, independent blind/cold review, CI
 on origin, staging/production and live security probes. A fresh verify of
 the later docs-only records commit is not claimed. Nothing merged or pushed;
 rounds 10-15 and round 11's 905-byte budget decision still await Henry.
+
+## Round 16 (18 December 2026): exhaustive skill pass - honest states, keyboard, touch and install
+
+Round 16 ran revision 35 across every section and the remaining Revise surfaces,
+on `r16-deep` stacked on round 15's records (`28dd387`). Nine focused commits
+(`cdff475`, `472bba2`, `6366862`, `f601615`, `b0d329a`, `ee1dcdd`, `54b2d63`,
+`f26eb37`, `116a551`) sit below this records commit. Nothing merged, pushed,
+deployed or published; rounds 10-16 and round 11's separate 905-byte budget
+decision still await Henry.
+
+Method: every candidate was checked against source, the live DOM or a measured
+browser journey before editing. Screenshot-only suspicions were not treated as
+facts. The single read-only helper was denied repository access before reading
+anything, returned no findings and was not retried or routed around; the lead
+completed the audit solo. Inspicado's ninth check returned HTTP 503 with
+`Retry-After: 300` at 14:05 UTC, so no inaccessible competitor material is
+claimed. Official documentation and app-store fallbacks remain the references.
+
+Idea sentence: Revise feels like an examiner's mark scheme because every state
+tells the truth and every action can be reached by finger or keyboard; the line
+a student should be able to repeat is "it does not say On when the browser said
+no". The existing marks-ledger voice, honest status labels and blue edge remain
+the signature. No new theme, font, colour system, mascot or signature move was
+added.
+
+### Fixes and the evidence that justified them
+
+1. **Shared deck import recovery (`cdff475`).** Two synchronous presses
+   reproduced two writes of one ID and two visible copies through client-side
+   navigation. A duplicate-press guard now prevents the second write. Successful
+   saves render their success state before the empty state instead of clearing
+   the fragment and then saying "Nothing to import"; failures have a visible
+   error/retry path; Review and Library links go to distinct destinations;
+   singular copy and all-invalid links are handled. Five deck-sharing browser
+   tests pass. Hostile rich text produced no script execution or remote request
+   and CSP blocked image/audio, so `RichText` was deliberately not changed on
+   that evidence.
+2. **Tutor opening and prompt semantics (`472bba2`, `54b2d63`).** The automatic
+   opening reply formerly moved the page to `scrollY 211`; it now stays at zero
+   while student-initiated activity still scrolls to the reply. The quick-prompt
+   container also gained a real `group` role for its accessible name. The
+   combined tutor journey passes.
+3. **Cross-site AI requests (`6366862`).** `/api/ai` now rejects an explicit
+   cross-site request before auth, quota or dispatch. The mocked model returned
+   500 before the guard and 403 afterward. Original no-Origin behaviour and 75
+   related API/billing tests pass. This is defence-in-depth evidence, not a
+   claim of a working browser exploit or a live penetration test.
+4. **Phone touch targets (`f601615`).** A phone-only shared rule gives otherwise
+   undersized controls a 44px minimum, while reviewed explicitly small controls
+   received `max-sm:min-h-11` and larger explicit targets were preserved.
+   Standalone links outside paragraphs became inline-flex with a 44px minimum;
+   sentence-inline links keep the recorded exception. The static renderer
+   received its equivalent rule. Settings target-grade rows wrap on phones,
+   fixing a measured 403px document at a 390px viewport without shrinking
+   targets. `e2e/touch-targets.spec.ts` passed all 24 routes twice in 4.0
+   minutes, checking target size and no page-level sideways scroll. Desktop spot
+   checks were unchanged for papers, study, tutor, twin and WJEC; Settings had
+   no older desktop capture, so a complete desktop before/after set is not
+   claimed.
+5. **Install metadata and real icons (`b0d329a`).** The manifest description had
+   drifted to an undefined "evidence-based" claim; it now equals
+   `SITE.shortDescription` and has a drift test. Playwright rendered standard
+   192/512, maskable 512 and Apple 180 PNGs from the existing SVG masters.
+   Layout, manifest, offline precache and PNG dimension tests were updated.
+   `/logo.svg` remains referenced by JSON-LD and not-found/splash, so it is
+   precached too. Tests failed first on the old description and missing PNGs,
+   then passed; live HTML shows the SVG, 192, 512 and Apple 180 links, and every
+   new asset returns `image/png`.
+6. **Keyboard and contrast accessibility (`54b2d63`).** A local axe-core 4.13.0
+   audit at 390px with reduced motion covered 25 routes against WCAG A/AA tags.
+   It found a keyboard-inaccessible horizontal region on Trusted coverage and
+   two Schedule labels at 4.41:1 on accent-soft, below AA. The table region is
+   now labelled and focusable, and ArrowRight scrolls it in the browser test.
+   The two labels use the existing darker secondary-ink token; the
+   computed-contrast regression passes. Tutor's generic quick-prompt div also
+   gained its group role. The final axe rerun on those three routes reports zero
+   violations and zero incomplete checks. Other initial incompletes were
+   decorative arrows or obscured/short table cells, not proven failures; this is
+   not a whole-product WCAG certification. Axe remains a transitive local audit
+   tool, not a new declared dependency or permanent gate.
+7. **Notification permission honesty (`f26eb37`).** Settings formerly stored
+   `examNotifications: true` before the permission result was known, and a saved
+   opt-in survived permission withdrawal. A pure resolver now enables the switch
+   only for an actual granted result; denied, dismissed, failed and unsupported
+   requests stay off with a message that the independent Today banner still
+   works. Settings clears a stale saved opt-in without prompting on page load.
+   Unit tests cover granted, already-granted, denied, unsupported, dismissed and
+   failed requests. Both browser tests pass, including reload after permission
+   withdrawal.
+8. **Outward pricing language (`116a551`).** `SITE.aiSummary` called the whole
+   app free and `llms.txt` said "Revise is free and needs no account" while Plus
+   is paid. They now say free tier, no account to start, and Plus as the paid
+   tier for cloud AI. The static derived files were regenerated and their drift
+   test and freshness check pass. No sale-status or conversion claim was added.
+9. **Deep-link test correction (`ee1dcdd`).** The learner-diagram journey still
+   clicked "More ways to study" after opening a topic URL, although that URL
+   intentionally opens the picker itself. The test now asserts the expanded
+   picker and passes; no product behaviour was changed for this finding.
+
+### Specialist checks completed locally
+
+- Targeted static checks: lint, both type-checks and generated AI-file freshness
+  passed. One targeted unit run passed 202 tests across 12 related files; a later
+  six-file run passed 82 tests. These runs overlap and are not added together as
+  unique tests.
+- Browser checks: the corrected diagram and 24-route touch run passed; six
+  accessibility/schedule/tutor tests passed; the three moved keyboard/
+  notification tests passed again from their final filenames; all four
+  production offline journeys passed, including a real offline reload, skip link
+  and search overlay.
+- Production headers on the local production build: HSTS, nonce CSP without
+  development `unsafe-eval`, frame/sniff/referrer/permissions policies, no-store
+  APIs, static-file CSP and service-worker scope were read and matched the
+  configuration. This is not a live-host header probe.
+- Technical SEO: all 25 sitemap URLs returned 200, with a matching self-canonical
+  and no `noindex`. Robots, AI files, markdown content type and new icon
+  responses were also read locally.
+- Slow network at 390px, approximately 64 KB/s down and 300ms latency: five
+  client transitions kept nonblank main content, with 0ms longest measured blank
+  interval (study 1165ms, tutor 653ms, lesson 1055ms, library 961ms, practice
+  859ms). A separate fresh load had an 801ms initial document wait, first text
+  "Revise Opening your revision profile…" at 936ms, "Loading your revision data…"
+  next, and onboarding at 11.75s. The loading copy was real, so it was left
+  unchanged. These are local emulation results, not physical-phone timings.
+- Release/handover reading: verify and pre-release workflows, operations runbook,
+  service-worker cache rules, font OFL/update README, brand SVG masters and Le
+  Studio tokens were inspected. Inter's licence and update instructions exist.
+  No independent blind brand review, separate logo licence or explicit
+  clearspace/use sheet was found; none is invented here.
+
+### Frozen verification, including the runner caveat
+
+All gates passed on frozen `116a551`. The production build passed, and the
+performance budget passed with route `/` at **2,342,072 bytes raw / 678,248 gzip**
+(22 files), 2,928 bytes under the 2,345,000 raw limit. Initial route assets were
+555,782 raw / 170,920 gzip. Evidence is in `revise/artifacts/verify-r16/`.
+
+**No single clean monolithic `npm run verify` exit is claimed.** The first full
+run passed the gates, then reported 480 test files passed / 4 failed / 1 skipped
+and 4,540 tests passed / 6 failed / 49 skipped, plus four worker RPC errors. The
+failures were explicit timeouts or the documented wall-clock marking benchmark
+while other agents saturated the machine (100% CPU, queues of 112-150).
+
+A complete fresh-process eight-shard run then executed every one of the 485 test
+files exactly once, with the original config, assertions and timeouts. Its file
+summaries totalled **483 passed / 1 failed / 1 skipped**, and its test summaries
+totalled **4,565 passed / 1 failed / 29 skipped** out of 4,595. Two shards also
+exited 1 for worker RPC errors even though every test in them passed. The one
+failed test was the cold import-graph check's explicit 60-second timeout. That
+test passed in the focused rerun; the other three import-graph tests passed in a
+fresh runner; and a direct esbuild diagnostic asserted all four graph rules
+without the runner abort: 24 route entries, no static bank chain, only the
+authorised loader, and no offenders (`artifacts/design-r16/shell-boundary-direct.log`).
+Shard 03 also reran cleanly (59 files, 545 tests). Later retries produced
+different timeouts in files that had already passed and were stopped rather than
+hidden or retried forever. No test, timeout, gate or budget was changed.
+
+Thus every non-skipped assertion has a passing result across the complete shard
+run and isolated runs, but this is **staged evidence with a documented runner
+caveat, not a clean full-suite exit**. A quiet-machine monolithic rerun remains
+open. The 29 skipped tests are the repository's environment-gated skips, not
+failures; they are not evidence about staging or the runtime review log.
+
+### Unchecked and owner-blocked, explicitly
+
+Real screen reader, physical devices, full-motion video and haptics, independent
+blind/cold review, CI on origin, live staging/RLS (the runbook records missing
+staging secrets), live-host headers and security probes, store console, beta
+rollout, production rollback and submission remain unrun or blocked. `ai.txt`
+still names `/welcome` as contact although no real support/contact, privacy or
+terms destination was found; Henry must supply the real destination and approve
+the wording. Dependency findings and any major Vitest/tinypool work need Henry's
+approval; no dependency changed. Non-AI rate limits are in-memory per instance;
+only AI has the shared production limiter. Authenticated reviewer queue/pair and
+teacher-class states were not visually proven without an authorised account or
+fixture. Onboarding has no real analytics baseline, so no conversion-lift claim
+is made. A fresh verify of this later docs-only records commit is not claimed.
+Round 11's budget and every merge/push remain Henry's decisions.
