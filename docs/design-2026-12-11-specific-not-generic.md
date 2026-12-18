@@ -1082,3 +1082,70 @@ clean, perf budget passed (route / 2,341,339 raw / 677,988 gzip). Three
 earlier runs were false alarms: an all-green suite undone by one vitest
 worker RPC timeout (onTaskUpdate), a PATH-broken relaunch (127), and a
 silent mid-suite death under an unmanaged detached launch.
+
+## Round 12 (18 December 2026): the first screens torn down at the skill's own widths
+
+The loop brief's candidate 3 was the onboarding/empty-state sweep. Round 12
+(commit c035283, 4 files, +33/-5) ran the full teardown on the app's first
+screens at 390/360/1440 plus dark, using Playwright full-page captures
+(revise/artifacts/design-r12/, 9 baseline shots + 4 after shots), every
+screenshot claim checked against code before acting.
+
+Idea sentences. Onboarding step 1: "the register before an exam" - it asks
+only what an examiner would ask (year, school, board) and says what each
+answer buys; the thing a student describes is that Wales gets WJEC
+preselected before they pick it. Today: "an examiner's mark sheet" - it names
+the exact marks lost and what will prove recovery; the line a student
+describes is "4 marks you lost are still open." Both survive the swap test
+(a competitor cannot show marks-lost or board preselect); the one element
+that swaps cleanly, the "Good morning" greeting, is kept deliberately and
+recorded as a waived reflex (one warmth line; the screen does not depend on
+it).
+
+Baseline scores (Appendix C): onboarding step 1 15/20, Today empty 17/20,
+Today mission 16/20. The named gaps, all code-verified first:
+
+1. The disabled primary button rendered at 0.4 opacity (le-studio.css
+   .btn:disabled) and onboarding's sticky footer floats over scrolling
+   content, so at 360/390 the disabled Continue was a translucent ghost with
+   the board cards' text bleeding through it. Fixed in globals.css (token
+   only: solid accent-soft surface, ink-3 text, no shadow) and the footer now
+   docks on a solid bar - the same grammar the diagnostic's sticky footer
+   already uses (QuickDiagnostic.tsx). No rebrand of the shared token file.
+2. Every board card subtitle said "United Kingdom" (constant metadata; the
+   registry carries only id/name/country, and Wales users never see the grid
+   because WJEC is preselected). Dropped; cards keep monogram + name.
+3. The Today lead card repeated its own title's topic in the subline
+   ("Recover 4 marks in Biological molecules" / "Biology · Biological
+   molecules") - the engine's titles always name the topic or the subject
+   (verified across revision-engine.ts), so the subline now renders only
+   what the title has not already said.
+4. The "Then:" line was a third always-visible prose line and leaked engine
+   labels into the page ("Then: repair: causes not yet classified later
+   today." - the mission stage title carries its own colon). The after-string
+   now lives where it belongs, as the first row of the "What comes after"
+   queue.
+
+After: 17/20, 18/20, 18/20. Squint: one blue-edged ledger card dominates
+both screens; everything else quiet. Dark mode checked at 390 - tokens flip
+cleanly, no fix needed. No new signature move by design (step 5 discipline):
+the marks-ledger voice with the --speak border echo already exists; two
+candidates considered and cut on the record - (a) promoting the
+evidence-strength line to a chip on every card (a second accent system
+competing with the echo), (b) surfacing "What will prove it worked" on the
+card face (duplicates the Why this? disclosure).
+
+Pinned copy respected: the page.tsx "Then:" prohibition holds (the string
+lived in BestNextStep.tsx); no test or e2e pinned the removed subtitle, the
+subline format, or the Then line's position; 67 targeted tests across 7
+suites green before the staged verify.
+
+Full verify on the frozen tree c035283: PASSED, exit 0, 18 Dec 10:13-10:33
+UTC (staged run, first attempt; artifacts/verify-round12-run1/): lint,
+site:ai-files check, type-check and type-check:strict, curriculum validate +
+freshness, content, docs integrity, WJEC authoring/trust/supply/review gates,
+4,553 tests passed (483 files passed, 1 skipped; 29 tests skipped; no flake,
+16.9 min), production build clean, perf budget passed (route /
+2,341,305 raw / 678,030 gzip, -34 bytes vs round 9).
+Nothing merged or pushed; round 12 stays on r12-design under the
+continuous-review brief.
