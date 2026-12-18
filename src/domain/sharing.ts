@@ -59,20 +59,22 @@ export function decodeDeckFromLink(encoded: string): DeckExport | null {
   try {
     const wire = JSON.parse(fromBase64Url(encoded)) as WireDeck;
     if (wire?.v !== 1 || !Array.isArray(wire.c) || !wire.c.length) return null;
+    const cards = wire.c
+      .filter((card) => typeof card?.f === "string" && typeof card?.b === "string")
+      .map((card) => ({
+        front: String(card.f).slice(0, 4000),
+        back: String(card.b).slice(0, 4000),
+        kind: normaliseKind(card.k),
+        tags: Array.isArray(card.t) ? card.t.map(String).slice(0, 10) : [],
+      }));
+    if (!cards.length) return null;
     return {
       formatVersion: 1,
       name: String(wire.n ?? "Shared deck").slice(0, 120),
       description: wire.d ? String(wire.d).slice(0, 500) : undefined,
       exportedAt: new Date().toISOString(),
       source: "shared-link",
-      cards: wire.c
-        .filter((card) => typeof card?.f === "string" && typeof card?.b === "string")
-        .map((card) => ({
-          front: String(card.f).slice(0, 4000),
-          back: String(card.b).slice(0, 4000),
-          kind: normaliseKind(card.k),
-          tags: Array.isArray(card.t) ? card.t.map(String).slice(0, 10) : [],
-        })),
+      cards,
     };
   } catch {
     return null;

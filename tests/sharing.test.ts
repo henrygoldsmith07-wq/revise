@@ -63,6 +63,11 @@ describe("deck links", () => {
     expect(decodeDeckFromLink(encoded)!.cards).toHaveLength(1);
   });
 
+  it("returns null when every row is invalid instead of a zero-card deck", () => {
+    const encoded = toBase64Url(JSON.stringify({ v: 1, n: "d", c: [{ f: "missing back" }, { b: "missing front" }] }));
+    expect(decodeDeckFromLink(encoded)).toBeNull();
+  });
+
   it("never carries scheduling, however the source card was reviewed", () => {
     const reviewed = gradeCard(card("a", "q", "a"), "easy", NOW);
     const shared = exportDeck([reviewed], { name: "Shared", includeScheduling: false });

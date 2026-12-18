@@ -1,15 +1,15 @@
 "use client";
 
 import { cardSpeechText, isTextCard } from "@/domain/card-display";
-import { useMemo, useState, useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { allTopics, topicsFor } from "@/domain/curriculum";
 import { materialiseDeck } from "@/domain/deck-io";
+import { countLabel } from "@/domain/plural";
 import { decodeDeckFromLink } from "@/domain/sharing";
 import type { DeckExport } from "@/domain/types";
 import { useStoreFields, useSubjects } from "@/state/store";
 import { RichText } from "@/components/RichText";
-import { Button, EmptyState, Field, Panel, Pill, SectionHeading } from "@/components/ui";
+import { Button, ButtonLink, EmptyState, Field, Panel, Pill, SectionHeading } from "@/components/ui";
 
 // The receiving end of a shared link. The deck lives in the URL fragment,
 // which the browser never sends to a server — so opening someone's link
@@ -23,7 +23,6 @@ const readFragment = () => window.location.hash;
 const noFragment = () => "";
 
 export default function SharedDeckPage() {
-  const router = useRouter();
   const store = useStoreFields("addCards", "cards", "userId");
   const subjects = useSubjects();
 
@@ -35,6 +34,9 @@ export default function SharedDeckPage() {
   const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? "");
   const [topicId, setTopicId] = useState(topicsFor(subjects[0]?.id ?? "")[0]?.id ?? "");
   const [saved, setSaved] = useState<number | null>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const pendingRef = useRef(false);
 
   const knownTopicIds = useMemo(() => new Set(allTopics().map((t) => t.id)), []);
   const existingFronts = useMemo(
@@ -56,11 +58,45 @@ export default function SharedDeckPage() {
   }, [deck, store.userId, subjectId, topicId, knownTopicIds, existingFronts]);
 
   async function keep() {
-    if (!preview?.cards.length) return;
-    await store.addCards(preview.cards);
-    setSaved(preview.cards.length);
-    // Clear the fragment so a refresh does not offer the same import again.
-    history.replaceState(null, "", "/shared");
+    if (!preview?.cards.length || pendingRef.current) return;
+    pendingRef.current = true;
+    setPending(true);
+    setError(null);
+    try {
+      await store.addCards(preview.cards);
+      setSaved(preview.cards.length);
+      // Clear the fragment so a refresh does not offer the same import again.
+      history.replaceState(null, "", "/shared");
+    } catch {
+      setError("Revise could not confirm the save. Check Library before trying again, so you do not add duplicates. Nothing has been deleted.");
+    } finally {
+      pendingRef.current = false;
+      setPending(false);
+    }
+  }
+
+  if (saved != null) {
+    const reviewHref = `/review?topic=${encodeURIComponent(topicId)}`;
+    const libraryHref = `/library?topic=${encodeURIComponent(topicId)}`;
+    return (
+      <div className="max-w-lg mx-auto space-y-4">
+        <Panel>
+          <p className="text-sm font-semibold text-success">{countLabel(saved, "card")} added.</p>
+          <p className="text-xs text-ink3 mt-1">
+            Tagged “shared”, and due immediately. They start with no scheduling history — whoever shared them
+            cannot tell you how well you know them.
+          </p>
+        </Panel>
+        <div className="flex gap-2">
+          <ButtonLink variant="primary" className="flex-1" href={reviewHref}>
+            Start reviewing
+          </ButtonLink>
+          <ButtonLink className="flex-1" href={libraryHref}>
+            See them in Library
+          </ButtonLink>
+        </div>
+      </div>
+    );
   }
 
   if (!deck) {
@@ -68,30 +104,8 @@ export default function SharedDeckPage() {
       <EmptyState
         title="Nothing to import"
         body="This link does not carry a deck. Ask whoever sent it to share the file instead — links have a size limit, so larger decks travel as files."
-        action={<Button onClick={() => router.push("/review")}>Go to my cards</Button>}
+        action={<ButtonLink href="/library">Go to my cards</ButtonLink>}
       />
-    );
-  }
-
-  if (saved != null) {
-    return (
-      <div className="max-w-lg mx-auto space-y-4">
-        <Panel>
-          <p className="text-sm font-semibold text-success">{saved} cards added.</p>
-          <p className="text-xs text-ink3 mt-1">
-            Tagged “shared”, and due immediately. They start with no scheduling history — whoever shared them
-            cannot tell you how well you know them.
-          </p>
-        </Panel>
-        <div className="flex gap-2">
-          <Button variant="primary" className="flex-1" onClick={() => router.push("/review")}>
-            Start reviewing
-          </Button>
-          <Button className="flex-1" onClick={() => router.push("/review")}>
-            See them
-          </Button>
-        </div>
-      </div>
     );
   }
 
@@ -100,13 +114,13 @@ export default function SharedDeckPage() {
       <header>
         <h1 className="text-xl font-semibold tracking-tight">{deck.name}</h1>
         <p className="text-sm text-ink3 mt-0.5">
-          Someone shared {deck.cards.length} cards with you. Nothing is saved until you choose to keep them.
+          Someone shared {countLabel(deck.cards.length, "card")} with you. Nothing is saved until you choose to keep them.
         </p>
       </header>
 
       <Panel className="space-y-3">
         <div className="flex flex-wrap gap-1.5">
-          <Pill>{deck.cards.length} cards</Pill>
+          <Pill>{countLabel(deck.cards.length, "card")}</Pill>
           {preview?.duplicates ? <Pill tone="review">{preview.duplicates} you already have</Pill> : null}
           <Pill>No scheduling history</Pill>
         </div>
@@ -139,13 +153,21 @@ export default function SharedDeckPage() {
           </Field>
         </div>
 
+        {error ? (
+          <div role="alert" className="rounded-lg border border-review/30 bg-reviewsoft px-3 py-2 text-xs text-ink2">
+            <p>{error}</p>
+            <ButtonLink href="/library" variant="ghost" size="sm" className="mt-1">
+              Check Library
+            </ButtonLink>
+          </div>
+        ) : null}
         <Button
           variant="primary"
           className="w-full min-h-[3rem]"
           onClick={() => void keep()}
-          disabled={!preview?.cards.length}
+          disabled={pending || !preview?.cards.length}
         >
-          Keep {preview?.cards.length ?? 0} cards
+          {pending ? "Saving…" : `Keep ${countLabel(preview?.cards.length ?? 0, "card")}`}
         </Button>
       </Panel>
 
