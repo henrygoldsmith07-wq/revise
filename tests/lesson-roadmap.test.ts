@@ -85,6 +85,11 @@ describe("learning roadmap", () => {
     expect(source).toContain("How it works");
     expect(source).toContain("Follow in order");
     expect(source).toContain("Process steps");
+    expect(source).toContain('done ? "Done" : current ? "Start" : "Later"');
+    expect(source).toContain("step.title !== lesson.title");
+    expect(source).not.toContain("Flawless");
+    expect(source.indexOf("startLesson(resumeIdx)")).toBeLessThan(source.indexOf("Your learning path"));
+    expect(source.indexOf('data-testid="lesson-practice-handoff"')).toBeLessThan(source.indexOf("Lesson recap"));
   });
 
   it("a taught lesson teaches from its first screen and gives each step one task", () => {

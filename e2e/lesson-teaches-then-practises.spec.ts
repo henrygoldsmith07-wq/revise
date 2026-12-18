@@ -7,6 +7,7 @@ import { completeOnboarding, todayOrOnboarding } from "./helpers";
 // on the next lesson. Nothing is mocked; the lesson records no evidence.
 test("a taught lesson teaches from the first screen and hands on to an exam question", async ({ page }) => {
   test.setTimeout(150_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 360, height: 760 });
   await page.goto("/");
   const main = page.locator("main#main");
@@ -16,6 +17,9 @@ test("a taught lesson teaches from the first screen and hands on to an exam ques
   }
   await page.goto("/lesson?subject=wjec-alevel-physics&topic=wjec-alevel-physics.kinematics-dynamics&checkpoint=wjec-alevel-physics.kinematics-dynamics.sp-01");
   await expect(main.getByText(/^Checkpoint 1 of \d+\./)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: "Learning roadmap", exact: true })).toHaveCount(0);
+  const firstIdeaBox = await main.getByText(/A scalar has size only/).first().boundingBox();
+  expect(firstIdeaBox?.y ?? 760).toBeLessThan(760);
 
   // Step 1 is the idea itself and a question on it: no orientation screen and
   // no typed "recall" of text that is still on the page.
@@ -32,6 +36,8 @@ test("a taught lesson teaches from the first screen and hands on to an exam ques
   // Step 2: the worked example is revealed a step at a time.
   const worked = main.getByTestId("worked-steps");
   await expect(worked).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect.poll(() => page.evaluate(() => document.activeElement?.textContent ?? "")).toContain("Worked example");
   await expect(worked.getByRole("listitem")).toHaveCount(1);
   await expect(main.getByRole("button", { name: "Show every step first" })).toBeDisabled();
   while (await worked.getByRole("button", { name: /Show the next step|Show the answer/ }).count()) {
@@ -61,6 +67,10 @@ test("a taught lesson teaches from the first screen and hands on to an exam ques
   await expect(handoff).toContainText("Practice, not proof.");
   const link = handoff.getByRole("link", { name: "Try an exam question on this" });
   await expect(link).toHaveAttribute("href", /\/practice\?topic=wjec-alevel-physics\.kinematics-dynamics&unaided=1&minutes=6&point=wjec-alevel-physics\.kinematics-dynamics\.sp-01&from=lesson$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe("H2");
+  const linkBox = await link.boundingBox();
+  expect((linkBox?.y ?? 700) + (linkBox?.height ?? 0)).toBeLessThan(700);
   await link.click();
   await expect(page.getByRole("heading", { level: 1, name: "Unaided exam question" })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("step-length-note")).toContainText("Opened from your lesson");

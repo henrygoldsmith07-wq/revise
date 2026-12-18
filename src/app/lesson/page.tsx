@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { LessonMode } from "@/components/LessonMode";
 import { SubjectPicker } from "@/components/SubjectPicker";
@@ -59,17 +59,39 @@ function LessonBrowserForRequest() {
   // (`checkpoint=<spec point id>`); LessonMode falls back to the topic's
   // first checkpoint when the id is not one of the topic's.
   const initialCheckpointId = initialTopicId ? params.get("checkpoint") ?? undefined : undefined;
+  const [lessonActive, setLessonActive] = useState(Boolean(initialTopicId));
+  const roadmapHeadingRef = useRef<HTMLHeadingElement>(null);
+  const wasLessonActive = useRef(lessonActive);
+
+  useEffect(() => {
+    if (wasLessonActive.current && !lessonActive) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+      roadmapHeadingRef.current?.focus({ preventScroll: true });
+    }
+    wasLessonActive.current = lessonActive;
+  }, [lessonActive]);
 
   const changeSubject = (value: string) => {
     setSubjectId(value);
     if (value) void store.updateSettings({ lastLessonSubject: value });
   };
 
+  const lessonMode = subjectId ? (
+    <LessonMode
+      key={`${subjectId}:${initialTopicId ?? ""}:${initialCheckpointId ?? ""}`}
+      topics={topics}
+      initialTopicId={initialTopicId}
+      initialCheckpointId={initialCheckpointId}
+      onActiveChange={setLessonActive}
+      onExit={() => setSubjectId("")}
+    />
+  ) : null;
+
   return (
-    <div className="max-w-3xl mx-auto space-y-5">
-      <header>
+    <div className={lessonActive ? "max-w-3xl mx-auto" : "max-w-3xl mx-auto space-y-5"}>
+      <header hidden={lessonActive} className={lessonActive ? "hidden" : undefined}>
         <p className="text-[11px] uppercase tracking-[0.13em] text-ink3 font-bold">Learn</p>
-        <h1 className="text-xl font-semibold tracking-tight mt-1">Learning roadmap</h1>
+        <h1 ref={roadmapHeadingRef} tabIndex={-1} className="text-xl font-semibold tracking-tight mt-1 focus:outline-none">Learning roadmap</h1>
         <p className="text-sm text-ink3 mt-0.5">
           Follow your subject from foundations to exam-ready ideas with detailed, step-by-step lessons.
         </p>
@@ -79,7 +101,7 @@ function LessonBrowserForRequest() {
         </nav>
       </header>
 
-      <section aria-label="Choose a lesson subject" className="card bg-surface2/40 p-3 sm:p-4">
+      <section aria-label="Choose a lesson subject" hidden={lessonActive} className={lessonActive ? "hidden" : "card bg-surface2/40 p-3 sm:p-4"}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-[11px] uppercase tracking-wide text-ink3 font-semibold">Choose a subject</p>
@@ -111,17 +133,11 @@ function LessonBrowserForRequest() {
       {subjectId ? (
         <>
           {returnHref ? (
-            <p className="text-[11px] text-ink3">
+            <p hidden={lessonActive} className={lessonActive ? "hidden" : "text-[11px] text-ink3"}>
               Opened from your session — <a className="underline hover:text-ink" href={returnHref}>go back to it</a> when you are ready.
             </p>
           ) : null}
-          <LessonMode
-            key={`${subjectId}:${initialTopicId ?? ""}:${initialCheckpointId ?? ""}`}
-            topics={topics}
-            initialTopicId={initialTopicId}
-            initialCheckpointId={initialCheckpointId}
-            onExit={() => setSubjectId("")}
-          />
+          {lessonMode}
         </>
       ) : null}
     </div>
