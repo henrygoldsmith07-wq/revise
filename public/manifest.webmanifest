@@ -1,7 +1,7 @@
 {
   "name": "Revise — exam revision that knows what to do next",
   "short_name": "Revise",
-  "description": "Evidence-based revision: spaced repetition, exam-style practice, AI marking and an adaptive plan that rebuilds itself.",
+  "description": "WJEC A-level revision: tells you the one thing to do next. Four subjects are authored to their specification; everything else is labelled reference material.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -12,7 +12,10 @@
   "categories": ["education", "productivity"],
   "icons": [
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
     { "name": "Review due cards", "url": "/review" },
