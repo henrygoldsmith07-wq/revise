@@ -1149,3 +1149,60 @@ freshness, content, docs integrity, WJEC authoring/trust/supply/review gates,
 2,341,305 raw / 678,030 gzip, -34 bytes vs round 9).
 Nothing merged or pushed; round 12 stays on r12-design under the
 continuous-review brief.
+
+## Round 13 (18 December 2026): the screens round 12 left uncovered
+
+Round 13 (commit f9a2ab0, 3 files + 1 new test, +83/-1) tore down /pricing,
+the 404, the profile-opening wait, and the review and practice session
+screens at 390/1440 plus dark (revise/artifacts/design-r13/, 12 captures),
+same discipline as round 12: every claim checked against code first.
+
+Scores (Appendix C): /pricing 19/20 (no fix; its Georgia serif headline is a
+recorded choice from the landing pass, not a leftover - design doc lines 62,
+157-161; the "What Plus does not change" block even carries the ledger
+echo), review session clean (topic truncation stays parked by design), 404
+~7/20 before, splash a bare text wait before.
+
+Fixed two leftovers:
+1. The 404 was Next.js's framework default rendered inside the app chrome -
+   "404 | This page could not be found." with no voice, no way back in the
+   page, and the "did I lose my work?" objection unanswered. New
+   src/app/not-found.tsx: the mark, "Page not found", "This link does not go
+   anywhere in Revise. Your revision is still on this device; nothing was
+   lost.", and one Back to Today action. It renders inside AppShell's main
+   landmark (no nested main), and the copy makes only claims the local-first
+   store can keep. After: ~17/20, verified live by capture.
+2. The profile-opening wait (src/state/account.tsx) was a bare text div on
+   every launch. It now carries the mark, the wordmark and the same honest
+   line in the app's tokens; the wording is unchanged (the reviewer-portal
+   e2e asserts its absence on portal paths). Live visual unchecked: the
+   window is too short to capture even at 20x CPU throttle (two attempts);
+   the markup is pinned by the new tests/not-found-splash.test.ts instead.
+
+Parked on record, not fixed: the practice page's QuickSessionPicker (six
+duration rows) sits above the question, so the first 390 viewport shows no
+question content. Reasons: the picker was deliberately redesigned once
+already (component comment), e2e/quick-session.spec.ts clicks its rows
+directly, and there is no funnel evidence on practice-entry intent.
+Promotion trigger: funnel data on /practice entry bounce, or the owner's
+call.
+
+Environment lesson recorded: after any production build in the same
+checkout, the dev server must be restarted with .next cleared - the round-12
+verify build contaminated dev mode and made onboarding clicks land on inert
+markup, which looked like an app regression but was stale artifacts.
+
+Pins: tests/not-found-splash.test.ts (new) guards both fixes; the lint gate
+is --max-warnings 0, so both img uses carry the same eslint-disable reason
+AppShell uses. Repo-wide lint:check, site:ai-files, both type-checks and 17
+targeted tests green before the staged verify.
+
+Full verify on the frozen tree f9a2ab0: PASSED, exit 0, 18 Dec 11:07-11:27
+UTC (staged run, first attempt; artifacts/verify-round13-run1/): lint,
+site:ai-files check, type-check and type-check:strict, curriculum validate +
+freshness, content, docs integrity, WJEC authoring/trust/supply/review gates,
+4,557 tests passed (484 files passed, 1 skipped; 29 tests skipped; no flake,
+16.2 min), production build clean, perf budget passed (route /
+2,341,621 raw / 678,079 gzip, +316 bytes vs round 12).
+Nothing merged or pushed; round 13 stays on r13-design under the
+continuous-review brief.
