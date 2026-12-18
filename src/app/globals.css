@@ -60,6 +60,17 @@
   }
 }
 
+/* A disabled primary button sits over scrolling content on onboarding's
+   sticky footer, and Le Studio's 0.4 opacity turns it into a translucent
+   ghost that the cards behind it bleed through. A disabled action should
+   read as "not yet", not as a scrim: solid muted surface, muted text. */
+.btn-primary:disabled {
+  opacity: 1;
+  background: var(--accent-soft);
+  color: var(--ink-3);
+  box-shadow: none;
+}
+
 /* Today offers one clear next step on a calm, monochrome base. The greeting
    is plain type on the canvas (no hero card, no gradient, no decorative
    shapes): the session card below is the only thing that should look like

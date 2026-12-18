@@ -742,7 +742,10 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
 
         {saveError ? <p className="text-sm text-danger" role="alert">{saveError}</p> : null}
         {onFinalPhase && !enteredDatesValid ? <p className="text-sm text-danger" role="alert">An exam date is invalid or has passed. Go back to Exam dates and update it, or clear it to add later.</p> : null}
-        <div className={cx("flex gap-2 sticky bottom-3 z-20", onFinalPhase && "flex-col sm:flex-row")}>
+        {/* The way on stays in reach on a phone as a solid docked bar (the same
+            grammar as the diagnostic's sticky footer), so content scrolls under
+            a deliberate surface instead of through a floating button. */}
+        <div className={cx("flex gap-2 sticky bottom-3 z-20 card card-2 p-2 bg-surface elev-nav", onFinalPhase && "flex-col sm:flex-row")}>
           {phase > 0 ? (
             <Button className="min-h-[3rem]" disabled={saving} onClick={() => { setSaveError(null); setPhase(phase - 1); }}>
               Back

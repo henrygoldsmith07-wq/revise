@@ -172,7 +172,6 @@ export function OnboardingSchoolStep(props: OnboardingSchoolStepProps) {
                       </span>
                       <span className="min-w-0">
                         <span className="block text-sm font-semibold text-ink">{option.name}</span>
-                        <span className="block text-[11px] text-ink3 truncate">{option.country}</span>
                       </span>
                       {on ? (
                         <span className="absolute right-3 top-3 grid h-5 w-5 place-items-center rounded-full bg-accent text-onaccent">
