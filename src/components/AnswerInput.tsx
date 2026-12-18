@@ -183,7 +183,7 @@ export function AnswerInput({
           type="button"
           onClick={toggleVoice}
           aria-pressed={listening}
-          className={cx("min-h-10", listening && "text-danger")}
+          className={cx("min-h-10 max-sm:min-h-11", listening && "text-danger")}
           title={speechAvailable ? "Dictate your answer" : "Speech recognition unavailable in this browser"}
         >
           {listening ? (
@@ -198,7 +198,7 @@ export function AnswerInput({
             </>
           )}
         </Button>
-        <Button size="sm" variant="ghost" type="button" onClick={() => fileInput.current?.click()} className="min-h-10">
+        <Button size="sm" variant="ghost" type="button" onClick={() => fileInput.current?.click()} className="min-h-10 max-sm:min-h-11">
           <PhotoIcon size={ICON_SIZE.sm} aria-hidden />
           Photo of working
         </Button>
@@ -223,7 +223,7 @@ export function AnswerInput({
             onClick={() => setMathOpen((open) => !open)}
             aria-expanded={mathOpen}
             aria-controls={id ? `${id}-math-tools` : undefined}
-            className="min-h-10"
+            className="min-h-10 max-sm:min-h-11"
           >
             Maths symbols
           </Button>
@@ -251,7 +251,7 @@ export function AnswerInput({
                 title={token.title}
                 aria-label={token.title}
                 onClick={() => insertMath(token.id)}
-                className="min-w-10 min-h-10 rounded-lg border border-line bg-surface px-2 text-sm font-medium text-ink hover:border-ink3 active:scale-[0.98]"
+                className="min-w-10 min-h-10 max-sm:min-w-11 max-sm:min-h-11 rounded-lg border border-line bg-surface px-2 text-sm font-medium text-ink hover:border-ink3 active:scale-[0.98]"
               >
                 {token.label}
               </button>

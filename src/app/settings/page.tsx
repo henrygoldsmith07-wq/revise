@@ -267,7 +267,7 @@ export default function SettingsPage() {
                   const on = settings.subjectIds.includes(subject.id);
                   const grades = gradesFor(subject.id).filter((grade) => grade !== "U");
                   return (
-                    <li key={subject.id} className="flex items-center justify-between gap-3">
+                    <li key={subject.id} className="flex items-center justify-between gap-3 max-sm:flex-wrap">
                       <div className="min-w-0">
                         <p className="text-sm text-ink">{subject.name}</p>
                         <p className="text-[11px] text-ink3 truncate">
@@ -275,7 +275,7 @@ export default function SettingsPage() {
                           {subject.specCode ? ` · ${subject.specCode}` : ""}
                         </p>
                       </div>
-                      <div className="flex shrink-0 items-center gap-2">
+                      <div className="flex shrink-0 items-center gap-2 max-sm:w-full max-sm:flex-wrap">
                         {on && grades.length ? (
                           <Segmented
                             ariaLabel={`Target grade for ${subject.name}`}
@@ -559,7 +559,7 @@ export default function SettingsPage() {
             for you only. This never affects shared trust, coverage or any other learner. Only
             switch this on if the WJEC terms permit your use of the paper.
           </p>
-          <label className="flex items-start gap-2 text-xs text-ink2">
+          <label className="flex items-start gap-2 text-xs text-ink2 max-sm:min-h-11">
             <input
               type="checkbox"
               checked={settings.officialPaperTermsConfirmed === true}
@@ -1122,7 +1122,7 @@ function DataControls() {
         <details>
           <summary className="cursor-pointer text-sm font-medium text-ink2">Pilot evidence export</summary>
           <p className="mt-2 text-sm text-ink2">For an agreed learner pilot. This saves a private local file with activity dates, marks and progress under a random ID. Answers, feedback and account details are excluded. Choose whether to share the file with your pilot organiser.</p>
-          <label className="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={pilotConsent} onChange={event => setPilotConsent(event.target.checked)} />I agree to export my pilot evidence</label>
+          <label className="mt-2 flex items-center gap-2 text-sm max-sm:min-h-11"><input type="checkbox" checked={pilotConsent} onChange={event => setPilotConsent(event.target.checked)} />I agree to export my pilot evidence</label>
           <Button className="mt-2" disabled={!pilotConsent} onClick={() => {
             void (async () => {
               let anonId = await readReviseUserMeta<string>("pilotParticipantId", store.userId);
@@ -1189,7 +1189,7 @@ function DataControls() {
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={() => { void exportDataPortable(store, filename).catch(error => setRestoreMessage(error instanceof Error ? error.message : "Export failed.")); }}>Export portable snapshot</Button>
           <Button onClick={() => exportDataLegacy(store)}>Export legacy JSON</Button>
-          <label className="inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-line px-3 text-sm font-medium text-ink hover:bg-surface2">
+          <label className="inline-flex min-h-9 max-sm:min-h-11 cursor-pointer items-center rounded-lg border border-line px-3 text-sm font-medium text-ink hover:bg-surface2">
             Choose snapshot to restore
             <input
               type="file"

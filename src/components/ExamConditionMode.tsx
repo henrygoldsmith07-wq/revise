@@ -339,7 +339,7 @@ export function ExamConditionMode({ paper, onExit }: { paper: Paper; onExit: () 
             <TimerIcon size={ICON_SIZE.sm} aria-hidden />
             <span aria-label={`${formatExamTime(remaining)} remaining`}>{formatExamTime(remaining)}</span>
           </Pill>
-          <Button size="sm" variant="ghost" className="min-h-10" disabled={submitting} onClick={() => setExitRequested(true)}>End session</Button>
+          <Button size="sm" variant="ghost" className="min-h-10 max-sm:min-h-11" disabled={submitting} onClick={() => setExitRequested(true)}>End session</Button>
         </div>
       </header>
 

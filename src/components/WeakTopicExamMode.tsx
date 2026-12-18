@@ -124,7 +124,7 @@ export function WeakTopicExamMode({ onExit }: { onExit: () => void }) {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <Pill tone="accent">{queue[index] ? getSubject(queue[index].subjectId)?.name : ""}</Pill>
-          <Button size="sm" variant="ghost" className="min-h-10" onClick={() => setExitRequested(true)}>
+          <Button size="sm" variant="ghost" className="min-h-10 max-sm:min-h-11" onClick={() => setExitRequested(true)}>
             End exam
           </Button>
         </div>

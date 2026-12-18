@@ -186,7 +186,7 @@ export function QuestionSetSession({
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {current ? <Pill tone="accent">{getSubject(current.subjectId)?.name}</Pill> : null}
-          <Button size="sm" variant="ghost" className="min-h-10" onClick={() => setExitRequested(true)}>End session</Button>
+          <Button size="sm" variant="ghost" className="min-h-10 max-sm:min-h-11" onClick={() => setExitRequested(true)}>End session</Button>
         </div>
       </header>
 

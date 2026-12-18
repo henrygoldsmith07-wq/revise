@@ -20,6 +20,26 @@
 .card.card-2[role="group"] { max-width: 100%; overflow-x: auto; }
 .card.card-2[role="group"] > button { flex: 0 0 auto; min-height: 2.25rem; }
 
+/* Phone targets are at least 44px without shrinking an explicit larger (or
+   smaller, individually reviewed) min-h-* choice. Paragraph-inline links keep
+   the recorded in-text exception; standalone links outside paragraphs do not.
+   Desktop keeps its existing dense control layout. */
+@media (max-width: 639px) {
+  :is(button, .btn, select, .field, summary, input[type="range"]):not([class*="min-h-"]):not(.sr-only),
+  .card.card-2[role="group"] > button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  a:not([class*="min-h-"]):not(p a):not(.skip):not(.skip-link):not(.sr-only) {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  a:not([class*="min-h-"]):not(p a):not(.skip):not(.skip-link):not(.sr-only):not([class*="block"]) {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
 /* Screen-reader only â visible to assistive tech, not sighted users. Used for
    form labels that would otherwise be visual-only placeholders. */
 .sr-only {

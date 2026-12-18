@@ -77,7 +77,7 @@ export function TestMode({ cards, onExit }: { cards: Card[]; onExit: () => void 
                 ["trueFalse", "True or false"],
               ] as const
             ).map(([key, label]) => (
-              <label key={key} className="flex items-center gap-2 text-sm cursor-pointer min-h-[2.25rem]">
+              <label key={key} className="flex items-center gap-2 text-sm cursor-pointer min-h-[2.25rem] max-sm:min-h-11">
                 <input
                   type="checkbox"
                   checked={spec[key]}

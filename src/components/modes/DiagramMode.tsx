@@ -111,7 +111,7 @@ function DiagramRound({
                   // Translated by half its own size so the marker's centre sits
                   // exactly on the stored coordinate at any image scale.
                   "absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 transition-all",
-                  "min-w-[1.75rem] min-h-[1.75rem] flex items-center justify-center text-[10px] font-semibold px-1.5",
+                  "min-w-[1.75rem] min-h-[1.75rem] max-sm:min-w-11 max-sm:min-h-11 flex items-center justify-center text-[10px] font-semibold px-1.5",
                   done
                     ? "bg-success text-white border-success"
                     : picked
@@ -154,7 +154,7 @@ function DiagramRound({
                 key={label}
                 onClick={() => setPicked(picked === label ? null : label)}
                 className={cx(
-                  "pill min-h-[2.25rem] transition-colors",
+                  "pill min-h-[2.25rem] max-sm:min-h-11 transition-colors",
                   picked === label ? "bg-accent text-onaccent border-transparent" : "hover:border-ink3",
                 )}
               >

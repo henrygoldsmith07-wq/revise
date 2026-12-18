@@ -63,6 +63,9 @@ const STYLE = `
   a { color: inherit; text-underline-offset: 3px; }
   a:hover { color: var(--accent); }
   a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  @media (max-width: 639px) {
+    a:not(p a):not(.skip) { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
+  }
   .skip { position: absolute; left: -9999px; }
   .skip:focus { position: fixed; left: 12px; top: 12px; z-index: 100; padding: 12px 16px; background: var(--ink); color: var(--bg); border-radius: 8px; font-weight: 700; font-size: 14px; text-decoration: none; }
   .table { overflow-x: auto; margin: .75rem 0; }

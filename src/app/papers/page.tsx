@@ -967,7 +967,7 @@ function PaperSession({
             <TimerIcon size={ICON_SIZE.sm} aria-hidden />
             {Math.floor(elapsedMs / 60_000)} min
           </Pill>
-          <Button size="sm" variant="ghost" className="min-h-10" onClick={onExit}>
+          <Button size="sm" variant="ghost" className="min-h-10 max-sm:min-h-11" onClick={onExit}>
             Exit
           </Button>
         </div>
