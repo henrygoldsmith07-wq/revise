@@ -91,6 +91,20 @@ export function AccountBoundary({ children }: { children: ReactNode }) {
       </section>
     </main>
   );
-  if (!profile) return <div className="min-h-dvh grid place-items-center" role="status">Opening your revision profile…</div>;
+  // The wait between launches should read as the app opening, not as an
+  // unstyled placeholder: the mark, the wordmark, and the honest line, in
+  // the same tokens every other screen uses. The wording stays identical
+  // (the reviewer-portal e2e asserts its absence there).
+  if (!profile)
+    return (
+      <div className="min-h-dvh grid place-items-center p-6" role="status">
+        <div className="flex flex-col items-center gap-3 text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element -- 30px static icon; next/image adds setup cost with no benefit here */}
+          <img src="/logo.svg" alt="" width={30} height={30} aria-hidden="true" />
+          <p className="text-base font-semibold tracking-tight">Revise</p>
+          <p className="text-sm text-ink3">Opening your revision profile…</p>
+        </div>
+      </div>
+    );
   return <AccountContext.Provider value={profile}><StoreProvider userId={profile.userId}>{children}</StoreProvider></AccountContext.Provider>;
 }
