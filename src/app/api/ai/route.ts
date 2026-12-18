@@ -15,6 +15,7 @@ import {
 import { enforceAiRateLimit, RateLimiterUnavailableError, type QuotaRpcCaller } from "@/lib/rate-limit-supabase";
 import { captureServerTelemetry, errorClass } from "@/lib/observability";
 import { AI_CONSENT_HEADER, decideAiConsent, type AiConsentDecision } from "@/domain/ai-consent";
+import { sameOriginRequest } from "@/domain/account-deletion";
 import { prepareAiEgress } from "@/ai/egress";
 import { classifierConfigured } from "@/ai/error-classifier";
 import { readBoundedText } from "@/lib/bounded-body";
@@ -28,7 +29,8 @@ import { PLUS_REQUIRED_CODE, PLUS_REQUIRED_MESSAGE, PLUS_UNAVAILABLE_CODE, PLUS_
 // this route never references a key and never serialises one.
 //
 // Privacy order for every POST, before any quota row is touched or any
-// provider is called:
+// provider is called. Explicit cross-site requests are refused before every
+// step below:
 //   1. authentication (401), or fail-closed configuration (503);
 //   2. the learner's AI consent (403 when absent, disabled or revoked; 503
 //      when it cannot be read) — re-read from public.ai_consent on every
@@ -166,6 +168,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (!sameOriginRequest(request.url, request.headers.get("origin"), request.headers.get("sec-fetch-site"))) {
+    return NextResponse.json({ error: "Cross-site request refused." }, { status: 403 });
+  }
   // Grounding reads any subject's topics; reference subjects load on demand.
   await loadAllSubjects();
   const auth = await requireAiUser(request);

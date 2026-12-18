@@ -34,6 +34,23 @@ import { AI_CONSENT_HEADER, AI_CONSENT_HEADER_VALUE } from "@/domain/ai-consent"
 describe("AI route unexpected task failure", () => {
   beforeEach(() => resetRateLimiterForTests());
 
+  it("refuses an explicit cross-site request before task dispatch", async () => {
+    const res = await aiPost(
+      new Request("https://x/api/ai", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          origin: "https://evil.example",
+          "sec-fetch-site": "cross-site",
+          [AI_CONSENT_HEADER]: AI_CONSENT_HEADER_VALUE,
+        },
+        body: JSON.stringify({ task: "explain", payload: { topicId: "t" } }),
+      }),
+    );
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "Cross-site request refused." });
+  });
+
   it("answers 500 without leaking the exception", async () => {
     const res = await aiPost(
       new Request("https://x/api/ai", {
