@@ -1206,3 +1206,52 @@ freshness, content, docs integrity, WJEC authoring/trust/supply/review gates,
 2,341,621 raw / 678,079 gzip, +316 bytes vs round 12).
 Nothing merged or pushed; round 13 stays on r13-design under the
 continuous-review brief.
+
+## Round 14 (18 December 2026): the last five hub screens - a no-fix round, on evidence
+
+Round 14 tore down the five primary-nav hubs round 13 left: Learn (/lesson),
+Progress (/readiness), Library (/library), Schedule (/schedule) and Settings
+(/settings), at 390/1440 plus dark (revise/artifacts/design-r14/, 12
+captures). inspicado.com was checked first per the brief: still 503 (seventh
+check, 18 Dec); fallbacks used and the restriction recorded.
+
+Outcome: NO CODE CHANGES. Every candidate finding was falsified against code
+or the live DOM before any edit, which is the round's real result:
+
+1. Blank topic rows in the Library capture - falsified: .cv-list uses
+   content-visibility:auto (le-studio.css:364, a deliberate battery
+   optimisation); off-screen rows render empty only in full-page captures.
+   The 1440 capture shows every row rendered.
+2. "Duplicate" subjects in Settings - falsified by DOM dump: each row is a
+   distinct board + level + spec code (WJEC A00-A60 vs AQA 7402 vs Edexcel
+   9MA0 ...), grouped Spec-checked / Reference, with Add/Taking toggles; the
+   student's AQA Biology correctly shows Taking with grade pills.
+3. "Wrong" weekly hours in Settings - falsified by DOM dump: seven per-day
+   sliders (90+60+60+60+60+45+120 = 495 min) correctly total the displayed
+   "8 hours a week".
+4. Odd card-form copy ("Left-trim between 5 works") - misread at capture
+   scale; the source string is "A question, not a heading. LaTeX between $
+   works."
+
+Scores (Appendix C): /readiness 19/20 (every empty state names what would
+fill it and why - the ledger voice at its best), /library 18/20, /settings
+18/20 (dark pass clean; destructive actions carry danger styling; arithmetic
+verified), /lesson 18/20 (the long topic index is the product promise "every
+topic in the specification", with search and a knowledge-map alternative),
+/schedule 17/20 (countdown, 7-day plan, topic plan; the tall capture limited
+small-text reading, so small copy on that page is marked partially checked).
+
+Observed and kept on record: the per-row "Not checked" pill repeats the
+tier notice down the Library list (honest per-row status, not spam); the
+Readiness "what should I work on next" card routes through a "Go to Today"
+button (honest routing, label kept).
+
+Method lesson recorded: tall 390px full-page captures are unreliable for
+small text - four candidate findings this round were screenshot misreadings,
+and DOM dumps settled each one. Screenshots claim layout; the DOM claims
+content.
+
+No verify was needed (no code changed). docs:integrity, site:ai-files and
+lint:check were re-run after this section was appended and pass. Nothing
+merged or pushed; the records commit stays on r14-design under the
+continuous-review brief.
