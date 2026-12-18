@@ -2,6 +2,7 @@
 
 import { NEW_CARDS_PER_DAY_OPTIONS, newCardsPerDay } from "@/domain/scheduling";
 import { DESIRED_RETENTION_OPTIONS, desiredRetention, retentionEffect, retentionLabel } from "@/domain/desired-retention";
+import { resolveBrowserNotificationOptIn } from "@/domain/exam-countdown";
 import { personalisedSchedulerParams } from "@/domain/fsrs-tuning";
 import { exportContinuityDeletions } from "@/data/learner-history";
 import { privatePilotExport } from "@/domain/pilot-export";
@@ -69,6 +70,7 @@ export default function SettingsPage() {
   const [keyFp, setKeyFp] = useState<string | null>(null);
   /** Fingerprint of a pasted key that would replace this device's own, awaiting a second click. */
   const [replaceFp, setReplaceFp] = useState<string | null>(null);
+  const [notificationMessage, setNotificationMessage] = useState<string | null>(null);
 
   useEffect(() => {
     // The fingerprint only renders inside the enabled block, so there is
@@ -118,6 +120,15 @@ export default function SettingsPage() {
     void aiStatus().then(setAi);
   }, []);
 
+  // A saved opt-in is honest only while the browser still grants it. Clear
+  // stale state without prompting on page load; the in-app banner is independent.
+  useEffect(() => {
+    if (typeof window === "undefined" || !settings.examNotifications) return;
+    if ("Notification" in window && window.Notification.permission === "granted") return;
+    queueMicrotask(() => setNotificationMessage("Browser notifications are not allowed right now. The Today banner still works."));
+    void updateSettings({ examNotifications: false });
+  }, [settings.examNotifications, updateSettings]);
+
   // U can describe an outcome, but it is not a useful target. Clear any
   // previously saved U target when the student opens these settings.
   useEffect(() => {
@@ -129,6 +140,18 @@ export default function SettingsPage() {
   }, [settings.targetGrades, updateSettings]);
 
   const totalWeeklyMinutes = settings.availability.reduce((a, row) => a + row.minutes, 0);
+
+  async function toggleExamNotifications() {
+    if (settings.examNotifications) {
+      setNotificationMessage(null);
+      await updateSettings({ examNotifications: false });
+      return;
+    }
+    const permission = typeof window !== "undefined" && "Notification" in window ? window.Notification.permission : "unsupported";
+    const choice = await resolveBrowserNotificationOptIn(permission, () => window.Notification.requestPermission());
+    setNotificationMessage(choice.message);
+    await updateSettings({ examNotifications: choice.enabled });
+  }
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -214,32 +237,22 @@ export default function SettingsPage() {
         <Panel>
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm text-ink">Notify me when a subject is 14 days from an exam</p>
+              <p className="text-sm text-ink">Send a browser notification when a subject is 14 days from an exam</p>
               <p className="text-[11px] text-ink3 mt-0.5">
-                A one-time banner on Today — timed papers and weak-topic retests now beat opening new topics — plus a
-                browser notification when your browser allows it. Never repeats for the same run-up.
+                Today always shows a one-time banner. Timed papers and weak-topic retests now beat opening new topics.
+                This optional browser alert appears only when your browser allows it. Neither repeats for the same run-up.
               </p>
             </div>
             <Button
               size="sm"
               variant={settings.examNotifications ? "primary" : "secondary"}
               aria-pressed={Boolean(settings.examNotifications)}
-              onClick={() => {
-                const next = !settings.examNotifications;
-                if (
-                  next &&
-                  typeof window !== "undefined" &&
-                  "Notification" in window &&
-                  window.Notification.permission === "default"
-                ) {
-                  void window.Notification.requestPermission().catch(() => {});
-                }
-                void store.updateSettings({ examNotifications: next });
-              }}
+              onClick={() => void toggleExamNotifications()}
             >
               {settings.examNotifications ? "On" : "Off"}
             </Button>
           </div>
+          {notificationMessage ? <p role="status" className="text-xs text-ink2 mt-3">{notificationMessage}</p> : null}
         </Panel>
       </section>
 

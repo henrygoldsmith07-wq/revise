@@ -91,3 +91,26 @@ export function countdownGuidance(days: number | null): CountdownGuidance {
     allowFirstPass: false,
   };
 }
+
+export type BrowserNotificationPermission = "default" | "granted" | "denied" | "unsupported";
+
+export interface BrowserNotificationOptIn {
+  enabled: boolean;
+  message: string | null;
+}
+
+/** Resolve the saved switch from the browser's actual permission, never from the click alone. */
+export async function resolveBrowserNotificationOptIn(
+  permission: BrowserNotificationPermission,
+  requestPermission: () => Promise<Exclude<BrowserNotificationPermission, "unsupported">>,
+): Promise<BrowserNotificationOptIn> {
+  if (permission === "unsupported") {
+    return { enabled: false, message: "This browser cannot show notifications. The Today banner still works." };
+  }
+  if (permission === "denied") {
+    return { enabled: false, message: "Browser notifications are blocked. The Today banner still works." };
+  }
+  const resolved = permission === "granted" ? "granted" : await requestPermission().catch(() => "denied" as const);
+  if (resolved === "granted") return { enabled: true, message: null };
+  return { enabled: false, message: "Browser notifications were not allowed. The Today banner still works." };
+}

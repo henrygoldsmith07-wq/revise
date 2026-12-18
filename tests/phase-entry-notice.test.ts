@@ -58,12 +58,14 @@ describe("Exam countdown — Settings wiring", () => {
     expect(source).toContain('title="Exam countdown"');
     expect(source).toContain("examNotifications");
     expect(source).toContain("14 days from an exam");
-    expect(source).toContain("Never repeats for the same run-up.");
+    expect(source).toContain("Neither repeats for the same run-up.");
   });
 
-  it("requests notification permission when the toggle is switched on", () => {
+  it("saves the switch from resolved permission and clears a stale opt-in", () => {
     const source = settings();
-    expect(source).toContain("Notification.permission === \"default\"");
+    expect(source).toContain("resolveBrowserNotificationOptIn");
     expect(source).toContain("window.Notification.requestPermission()");
+    expect(source).toContain("await updateSettings({ examNotifications: choice.enabled })");
+    expect(source).toContain("void updateSettings({ examNotifications: false })");
   });
 });
