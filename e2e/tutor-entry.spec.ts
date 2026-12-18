@@ -12,6 +12,7 @@ test("the tutor opening stays at the top and a student message can still scroll 
   await expect(log).toBeVisible({ timeout: 60_000 });
   await expect(log.locator(":scope > div").first()).toBeVisible({ timeout: 60_000 });
   await expect(log).toHaveAttribute("aria-busy", "false", { timeout: 60_000 });
+  await expect(page.getByRole("group", { name: "Quick prompts" })).toBeVisible();
   // Let any smooth scroll triggered by the opening reply finish.
   await page.waitForTimeout(500);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);

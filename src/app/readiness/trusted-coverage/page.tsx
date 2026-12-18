@@ -113,7 +113,7 @@ export default function TrustedCoveragePage() {
             <Button key={id} size="sm" variant={filter === id ? "primary" : "secondary"} onClick={() => setFilter(id)}>{label}</Button>
           ))}
         </div>
-        <div className="overflow-x-auto card">
+        <div className="overflow-x-auto card" tabIndex={0} role="region" aria-label="Trusted coverage statements">
           <table className="w-full text-xs">
             <thead className="text-left text-ink3">
               <tr>

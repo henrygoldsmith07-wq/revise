@@ -347,7 +347,7 @@ function TutorChat({ topic, mistakes }: { topic: Topic; mistakes: Mistake[] }) {
         <p className="rounded-lg border border-review/30 bg-reviewsoft px-3 py-2 text-xs text-ink2" role="status">{error}</p>
       ) : null}
 
-      <div className="flex flex-wrap gap-1.5" aria-label="Quick prompts">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick prompts">
         {QUICK_PROMPTS.map((prompt) => (
           <button
             key={prompt.label}

@@ -1,5 +1,33 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { completeOnboarding, todayOrOnboarding } from "./helpers";
+
+async function renderedColors(locator: Locator) {
+  return locator.evaluate((element) => {
+    let background = "rgba(0, 0, 0, 0)";
+    for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+      const candidate = getComputedStyle(node).backgroundColor;
+      if (candidate && candidate !== "transparent" && candidate !== "rgba(0, 0, 0, 0)") {
+        background = candidate;
+        break;
+      }
+    }
+    return { foreground: getComputedStyle(element).color, background };
+  });
+}
+
+function luminance(color: string): number {
+  const channels = (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number).map((value) => {
+    const channel = value / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
+}
+
+function contrastRatio(foreground: string, background: string): number {
+  const first = luminance(foreground);
+  const second = luminance(background);
+  return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+}
 
 // A fresh student with exam dates gets ONE plan: before the twenty-third
 // pass onboarding's rebuild and the dynamic replan both wrote, and Schedule
@@ -36,6 +64,10 @@ test("a fresh four-flagship plan has no overlapping blocks and one date format a
   const note = page.getByTestId("schedule-today-note");
   await expect(note).toBeVisible();
   await expect(note.getByRole("link", { name: "Today screen" })).toHaveAttribute("href", "/");
+  for (const element of [pick.locator("p").first(), note]) {
+    const colors = await renderedColors(element);
+    expect(contrastRatio(colors.foreground, colors.background), await element.innerText()).toBeGreaterThanOrEqual(4.5);
+  }
   const source = await pick.getAttribute("data-source");
   const scheduleStart = await pick.getByRole("link", { name: /^(Start|Resume on Today)$/ }).getAttribute("href");
   await pick.screenshot({ path: "artifacts/schedule-today-pick-360.png" });
