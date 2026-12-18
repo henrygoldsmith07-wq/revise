@@ -60,7 +60,8 @@ test("a learner builds a diagram card from their own image and labels it in Labe
 
   await page.goto(`/study?topic=${encodeURIComponent(topicId!)}`);
   await expect(main).toBeVisible({ timeout: 60_000 });
-  await page.getByRole("button", { name: /More ways to study/i }).click();
+  // A topic deep link opens the picker itself.
+  await expect(page.getByRole("button", { name: "Hide other ways to study" })).toHaveAttribute("aria-expanded", "true");
   await page.getByRole("button", { name: "Start label a diagram" }).click();
   await expect(main.getByRole("img", { name: "Unlabelled diagram for Label my sketch of the heart" })).toBeVisible();
   await expect(main.getByRole("button", { name: "Unlabelled point" })).toHaveCount(2);
