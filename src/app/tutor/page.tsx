@@ -211,8 +211,11 @@ function TutorChat({ topic, mistakes }: { topic: Topic; mistakes: Mistake[] }) {
   const [error, setError] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
+  // The automatic opening reply stays put; a student send arms scrolling.
+  const scrollOnActivityRef = useRef(false);
 
   useEffect(() => {
+    if (!scrollOnActivityRef.current) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("reduce-motion");
     endRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "end" });
   }, [messages.length, pending]);
@@ -222,7 +225,10 @@ function TutorChat({ topic, mistakes }: { topic: Topic; mistakes: Mistake[] }) {
       if (pending) return;
       setError(null);
       const history: TutorChatMessage[] = text ? [...messages, { role: "user" as const, content: text }] : messages;
-      if (text) setMessages(history);
+      if (text) {
+        scrollOnActivityRef.current = true;
+        setMessages(history);
+      }
       setPending(true);
       try {
         const envelope = await aiTutor({ topicId: topic.id, history, learner });
