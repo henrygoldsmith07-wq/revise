@@ -36,15 +36,28 @@ export function ImproveAnswer({
   const [rewrite, setRewrite] = useState(original);
   const [assessment, setAssessment] = useState<RewriteAssessment | null>(null);
   const cues = assessment?.remainingCues ?? improvementCues(marked.missedPoints);
+  const partLabel = part.label?.trim();
+  const partIndex = question.parts.findIndex((candidate) => candidate.id === part.id);
+  const partContext = partLabel || String(partIndex + 1);
+  const hasPartContext = question.parts.length > 1 || Boolean(partLabel);
+  const rewriteLabel = hasPartContext
+    ? `Your rewrite for part ${partContext}`
+    : "Your rewrite";
+  const promptId = `practice-${part.id}-prompt`;
 
   return (
     <div className="mt-3">
       {!open ? (
-        <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
+        <Button
+          size="sm"
+          variant="secondary"
+          aria-label={hasPartContext ? `Improve my answer for part ${partContext}` : undefined}
+          onClick={() => setOpen(true)}
+        >
           Improve my answer
         </Button>
       ) : (
-        <div className="card card-2 p-3 space-y-3" role="group" aria-label={`Improve your answer${part.label ? ` to part ${part.label}` : ""}`}>
+        <div className="card card-2 p-3 space-y-3" role="group" aria-label={`Improve your answer${hasPartContext ? ` to part ${partContext}` : ""}`}>
           <div>
             <p className="text-[11px] uppercase tracking-wide text-ink3 font-semibold">Improve my answer</p>
             <p className="text-xs text-ink3 mt-0.5">
@@ -60,6 +73,9 @@ export function ImproveAnswer({
           ) : null}
           <AnswerInput
             id={`${part.id}-rewrite`}
+            label={rewriteLabel}
+            describedBy={part.prompt.trim() ? promptId : undefined}
+            helperContext={hasPartContext ? `part ${partContext}` : undefined}
             value={rewrite}
             onChange={(value) => {
               setRewrite(value);

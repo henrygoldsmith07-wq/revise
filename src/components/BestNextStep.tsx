@@ -64,7 +64,19 @@ export function BestNextStep({ action, plan }: { action: RevisionAction; plan: R
           {isProof ? <Pill tone="review">Proof check</Pill> : null}
         </div>
         <h2 className="mt-2 text-xl font-semibold tracking-tight text-ink sm:mt-3 sm:text-3xl">{focus.title}</h2>
-        <p className="mt-1 text-base font-medium text-ink sm:mt-2 sm:text-lg">{topicTitle ? `${focus.subject} · ${topicTitle}` : focus.subject}</p>
+        {/* The engine's titles name the topic or the subject; the subline only
+            earns its line when it adds something the title has not said. */}
+        {(() => {
+          const titleLower = focus.title.toLowerCase();
+          const topicInTitle = topicTitle != null && titleLower.includes(topicTitle.toLowerCase());
+          const subjectInTitle = titleLower.includes(subject.toLowerCase());
+          if (subjectInTitle && (topicInTitle || topicTitle == null)) return null;
+          return (
+            <p className="mt-1 text-base font-medium text-ink sm:mt-2 sm:text-lg">
+              {topicTitle && !topicInTitle ? `${focus.subject} · ${topicTitle}` : focus.subject}
+            </p>
+          );
+        })()}
         <p className="mt-1 text-sm text-ink2">{focus.examLine} · {focus.stake}</p>
         {isProof ? (
           <p className="mt-2 max-w-2xl rounded-lg border border-review/40 bg-reviewsoft px-3 py-2 text-xs text-ink2">
@@ -102,7 +114,6 @@ export function BestNextStep({ action, plan }: { action: RevisionAction; plan: R
         ) : null}
         <p className="mt-3 max-w-2xl text-sm text-ink2">{focus.why}</p>
         {strength ? <p className="mt-1 max-w-2xl text-xs text-ink3">{strength}</p> : null}
-        <p className="mt-1 max-w-2xl text-sm text-ink2"><span className="font-medium text-ink">Then:</span> {focus.after.replace(/^After this: /, "")}</p>
         <details className="mt-4 max-w-2xl">
           <summary className="cursor-pointer select-none text-sm font-medium text-ink2 min-h-11 inline-flex items-center">Why this?</summary>
           <dl className="mt-2 space-y-2 text-sm leading-6 text-ink2" aria-label="Why this recommendation">
@@ -124,10 +135,14 @@ export function BestNextStep({ action, plan }: { action: RevisionAction; plan: R
             ) : null}
           </dl>
         </details>
-        {queued.length || waiting.length ? (
+        {/* What this buys next sits in the queue, not in a third always-visible
+            prose line: the engine's after-string (e.g. a mission stage title)
+            reads as a queue row, never as "Then: repair: …". */}
+        {focus.after || queued.length || waiting.length ? (
           <details className="mt-3 max-w-2xl">
             <summary className="cursor-pointer select-none text-sm font-medium text-ink2">What comes after</summary>
             <ul className="mt-2 space-y-1 text-sm text-ink2">
+              {focus.after ? <li>{focus.after.replace(/^After this: /, "")}</li> : null}
               {queued.map((q) => <li key={q.id}>{q.title} · {displayMinutes(q.minutes)} min</li>)}
               {waiting.map((w) => <li key={w.action.id}>{w.action.title}: {w.reason.replace(/^Waiting for the delay to pass: /, "")}</li>)}
             </ul>

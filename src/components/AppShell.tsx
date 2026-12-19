@@ -230,7 +230,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           {/* Collapsed unless the current page is one of the tools, so it never competes with Today. */}
           <details className="mt-4 group/tools" open={toolsActive || undefined}>
-            <summary className="list-none cursor-pointer select-none flex items-center gap-2 px-2.5 py-1.5 min-h-9 rounded-lg text-[10px] font-semibold uppercase tracking-[0.12em] text-ink3 hover:bg-surface2">
+            <summary className="list-none cursor-pointer select-none flex items-center gap-2 px-2.5 py-1.5 min-h-9 max-sm:min-h-11 rounded-lg text-[10px] font-semibold uppercase tracking-[0.12em] text-ink3 hover:bg-surface2">
               <span className="flex-1">Tools</span>
               <svg viewBox="0 0 12 12" aria-hidden="true" className="w-3 h-3 transition-transform group-open/tools:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 4.5l3 3 3-3" />

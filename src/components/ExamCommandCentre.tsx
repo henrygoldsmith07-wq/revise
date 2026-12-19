@@ -75,7 +75,7 @@ function SubjectCard({ subject }: { subject: CommandCentreSubject }) {
       <p className="text-sm text-ink2">
         {subject.exam
           ? subject.exam.days === 0 ? "Exam today" : `Exam in ${subject.exam.days} day${subject.exam.days === 1 ? "" : "s"} · ${formatExamDate(subject.exam.date)}`
-          : <Link href="/settings" className="underline underline-offset-2 hover:text-ink">Add your exam date</Link>}
+          : <Link href="/settings" className="underline underline-offset-2 hover:text-ink max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">Add your exam date</Link>}
       </p>
       <div>
         {p.kind === "band" ? (

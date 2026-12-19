@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  describeOfficialPaperMatch,
   findOfficialPaperMatch,
   officialPaperContextEnabled,
   officialPaperFirstAttempt,
@@ -106,6 +107,58 @@ describe("official-paper manifest", () => {
     expect(findOfficialPaperMatch(MANIFEST, "b".repeat(64))).toBeNull();
     expect(findOfficialPaperMatch(MANIFEST, "not-a-digest")).toBeNull();
     expect(findOfficialPaperMatch(EMPTY, "a".repeat(64))).toBeNull();
+  });
+});
+
+describe("official-paper recognition copy", () => {
+  const entry = MANIFEST.papers[0]!;
+
+  it("keeps an unmatched file practice-only", () => {
+    expect(describeOfficialPaperMatch({ entry: null, subjectId: entry.subjectId, enabled: true })).toBe(
+      "That file is not in the official-paper manifest, so everything from it stays practice-only.",
+    );
+  });
+
+  it("does not promise confirmation for a different subject", () => {
+    const message = describeOfficialPaperMatch({
+      entry,
+      subjectId: "wjec-alevel-maths",
+      enabled: true,
+    });
+
+    expect(message).toContain("different subject");
+    expect(message).toContain("Switch subjects");
+    expect(message).toContain("stays practice-only");
+    expect(message).not.toContain("can be confirmed");
+  });
+
+  it("does not promise confirmation while the tier is off", () => {
+    const message = describeOfficialPaperMatch({
+      entry,
+      subjectId: entry.subjectId,
+      enabled: false,
+    });
+
+    expect(message).toContain("confirmation is off");
+    expect(message).toContain("stays practice-only");
+    expect(message).not.toContain("can be confirmed");
+  });
+
+  it("names both requirements when the subject and tier do not match", () => {
+    const message = describeOfficialPaperMatch({
+      entry,
+      subjectId: "wjec-alevel-maths",
+      enabled: false,
+    });
+
+    expect(message).toContain("Switch subjects and switch on official-paper confirmation");
+    expect(message).not.toContain("can be confirmed");
+  });
+
+  it("keeps the confirmation promise only for an eligible match", () => {
+    expect(describeOfficialPaperMatch({ entry, subjectId: entry.subjectId, enabled: true })).toBe(
+      `Official paper recognised: ${entry.title}. Extracted questions can be confirmed against it below.`,
+    );
   });
 });
 

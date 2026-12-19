@@ -101,3 +101,83 @@ test("a deck too big for a link cannot be copied", async ({ page }) => {
   await expect(tools).toContainText("Too big for a link");
   await expect(tools.getByRole("button", { name: "Copy a link" })).toBeDisabled();
 });
+
+function sharedLink(deck: unknown): string {
+  return `/shared#${Buffer.from(JSON.stringify(deck), "utf8").toString("base64url")}`;
+}
+
+async function openSharedDeck(page: import("@playwright/test").Page, deck: unknown): Promise<void> {
+  await page.goto("/");
+  await page.getByText("Revision that knows what to do next").waitFor({ state: "visible", timeout: 60_000 });
+  await completeOnboarding(page, { subjectNames: ["Biology"], skipExamDates: true });
+  await page.goto(sharedLink(deck));
+}
+
+test("a shared link saves once after two presses and offers distinct next steps", async ({ page }) => {
+  const front = "Synthetic shared-link card";
+  await openSharedDeck(page, { v: 1, n: "Synthetic shared deck", c: [{ f: front, b: "The synthetic answer" }] });
+  await expect(page.getByRole("heading", { name: "Synthetic shared deck" })).toBeVisible({ timeout: 60_000 });
+
+  await page.evaluate((front) => {
+    const probe = window as unknown as { __sharedWrites: string[] };
+    probe.__sharedWrites = [];
+    const original = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (this.name === "cards" && value?.front === front) probe.__sharedWrites.push(value.id);
+      return original.call(this, value, key);
+    };
+  }, front);
+
+  await page.evaluate(() => {
+    const button = [...document.querySelectorAll("button")].find((candidate) =>
+      (candidate.textContent ?? "").startsWith("Keep 1 card"),
+    );
+    if (!(button instanceof HTMLButtonElement)) throw new Error("shared Keep button not found");
+    button.click();
+    button.click();
+  });
+
+  await expect(page.getByText("1 card added.", { exact: true })).toBeVisible({ timeout: 15_000 });
+  const writes = await page.evaluate(() => (window as unknown as { __sharedWrites: string[] }).__sharedWrites);
+  expect(writes).toHaveLength(1);
+
+  const review = page.getByRole("link", { name: "Start reviewing" });
+  const library = page.getByRole("link", { name: "See them in Library" });
+  await expect(review).toHaveAttribute("href", /\/review\?topic=/);
+  await expect(library).toHaveAttribute("href", /\/library\?topic=/);
+
+  await library.click();
+  await expect(page).toHaveURL(/\/library\?topic=/);
+  await expect(page.getByText("Cards in this deck", { exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator("main p").filter({ hasText: new RegExp(`^${front}$`) })).toHaveCount(1);
+});
+
+test("a failed shared-deck save explains the uncertainty and offers a way to check", async ({ page }) => {
+  const front = "Synthetic shared write failure";
+  await page.addInitScript((front) => {
+    const original = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (this.name === "cards" && value?.front === front) {
+        throw new DOMException("Synthetic write failure", "UnknownError");
+      }
+      return original.call(this, value, key);
+    };
+  }, front);
+  await openSharedDeck(page, { v: 1, n: "Synthetic failed deck", c: [{ f: front, b: "The synthetic answer" }] });
+  await expect(page.getByRole("heading", { name: "Synthetic failed deck" })).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Keep 1 card", exact: true }).click();
+
+  const alert = page.getByRole("alert").filter({ hasText: "could not confirm the save" });
+  await expect(alert).toContainText("could not confirm the save", { timeout: 15_000 });
+  await expect(alert).toContainText("Nothing has been deleted");
+  await expect(alert.getByRole("link", { name: "Check Library" })).toHaveAttribute("href", "/library");
+  await expect(page.getByRole("button", { name: "Keep 1 card", exact: true })).toBeEnabled();
+  await expect(page.getByText("1 card added.", { exact: true })).toHaveCount(0);
+});
+
+test("a link whose rows are all invalid shows the empty state, not a zero-card deck", async ({ page }) => {
+  await openSharedDeck(page, { v: 1, n: "Synthetic invalid deck", c: [{ f: "missing back" }] });
+  await expect(page.getByText("Nothing to import", { exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("link", { name: "Go to my cards" })).toHaveAttribute("href", "/library");
+  await expect(page.getByText(/0 cards/)).toHaveCount(0);
+});

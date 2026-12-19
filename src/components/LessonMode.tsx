@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { buildRoadmapLessons, roadmapLessonIndex } from "@/content/lessons";
 import { allTopics, getSubject, unitsFor } from "@/domain/curriculum";
@@ -51,9 +51,11 @@ export function LessonMode({
   onExit,
   initialTopicId,
   initialCheckpointId,
+  onActiveChange,
 }: {
   topics: Topic[];
   onExit: () => void;
+  onActiveChange?: (active: boolean) => void;
   /** Optional deep link used by mock preparation to open a tested topic. */
   initialTopicId?: string;
   /** Spec point id within `initialTopicId`: opens that checkpoint instead of the topic's first. */
@@ -84,6 +86,7 @@ export function LessonMode({
   );
   const run = useLessonRunner({ lessons, initialLessonIdx, completed, completeLesson });
   const {
+    activeIdx,
     lesson,
     step,
     stepIdx,
@@ -176,6 +179,24 @@ export function LessonMode({
     [advance, answer, checkAnswered, continueFromSummary, currentRecallDraft, exitLesson, goBack, isLast, lesson, recallDone, revealRecall, step, stepIdx, summary],
   );
 
+  const lessonHeadingRef = useRef<HTMLHeadingElement>(null);
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const summaryHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    onActiveChange?.(activeIdx !== null);
+  }, [activeIdx, onActiveChange]);
+
+  // Step changes replace the focused control and can leave a phone mid-page.
+  // Return to the new heading without animated scrolling or taking focus on answer reveals.
+  useEffect(() => {
+    if (activeIdx === null) return;
+    const heading = summary ? summaryHeadingRef.current : stepHeadingRef.current ?? lessonHeadingRef.current;
+    if (!heading) return;
+    window.scrollTo({ top: 0, behavior: "auto" });
+    heading.focus({ preventScroll: true });
+  }, [activeIdx, stepIdx, summary]);
+
   if (!lessons.length) {
     return (
       <div className="max-w-2xl mx-auto">
@@ -198,7 +219,7 @@ export function LessonMode({
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-[11px] uppercase tracking-wide text-ink3 font-semibold">Lesson complete</p>
-            <h2 className="text-lg font-semibold">{lesson.title}</h2>
+            <h2 ref={summaryHeadingRef} tabIndex={-1} className="text-lg font-semibold focus:outline-none">{lesson.title}</h2>
           </div>
           <Button size="sm" variant="ghost" onClick={exitLesson}>
             Exit
@@ -219,6 +240,19 @@ export function LessonMode({
               </p>
             ) : null}
           </div>
+
+          {practiceHref ? (
+            <div className="text-left rounded-lg border border-line bg-surface2 px-3 py-3" data-testid="lesson-practice-handoff">
+              <p className="text-[11px] uppercase tracking-wide text-ink3 font-semibold">Now try it in a question</p>
+              <p className="mt-1 text-sm text-ink2">
+                Finishing a lesson shows you have read it, not that you can do it. One exam question from this topic, with no hints, starting with this
+                point where Revise has one. Practice, not proof.
+              </p>
+              <ButtonLink href={practiceHref} variant="primary" size="md" className="mt-3 w-full sm:w-auto">
+                Try an exam question on this
+              </ButtonLink>
+            </div>
+          ) : null}
 
           {lesson.learningObjectives?.length ? (
             <div className="text-left rounded-lg border border-accent/30 bg-accentsoft/30 px-3 py-3">
@@ -251,7 +285,6 @@ export function LessonMode({
               <StreakIcon size={ICON_SIZE.sm} />
               {streak.count}-day streak
             </Pill>
-            {perfect ? <Pill tone="success">Flawless</Pill> : null}
           </div>
 
           {recap.length ? (
@@ -270,19 +303,6 @@ export function LessonMode({
                   </li>
                 ))}
               </ol>
-            </div>
-          ) : null}
-
-          {practiceHref ? (
-            <div className="text-left rounded-lg border border-line bg-surface2 px-3 py-3" data-testid="lesson-practice-handoff">
-              <p className="text-[11px] uppercase tracking-wide text-ink3 font-semibold">Now try it in a question</p>
-              <p className="mt-1 text-sm text-ink2">
-                Finishing a lesson shows you have read it, not that you can do it. One exam question from this topic, with no hints, starting with this
-                point where Revise has one. Practice, not proof.
-              </p>
-              <ButtonLink href={practiceHref} variant="primary" size="md" className="mt-3 w-full sm:w-auto">
-                Try an exam question on this
-              </ButtonLink>
             </div>
           ) : null}
 
@@ -339,7 +359,7 @@ export function LessonMode({
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[11px] uppercase tracking-wide text-ink3 font-semibold">Lesson</p>
-            <h2 className="text-lg font-semibold">{lesson.title}</h2>
+            <h2 ref={lessonHeadingRef} tabIndex={-1} className="text-lg font-semibold focus:outline-none">{lesson.title}</h2>
             {/* Said once, on the first step; after that the step itself comes first on a phone. */}
             {stepIdx === 0 ? <p className="text-xs text-ink3 mt-1 max-w-xl whitespace-pre-line">{lesson.intro}</p> : null}
           </div>
@@ -398,7 +418,9 @@ export function LessonMode({
                 : stepIdx === 0 ? "Orientation" : `Step ${stepIdx} of ${lesson.steps.length - 1}`}
             </span>
           </div>
-          <h3 className="text-base sm:text-lg font-semibold tracking-tight text-ink">{step.title}</h3>
+          {step.title !== lesson.title ? (
+            <h3 ref={stepHeadingRef} tabIndex={-1} className="text-base sm:text-lg font-semibold tracking-tight text-ink focus:outline-none">{step.title}</h3>
+          ) : null}
 
           {step.task === "worked" ? (
             <WorkedSteps worked={{ prompt: step.body, steps: step.explanationSteps, answer: step.workedAnswer ?? "" }} onDone={completeTask} />
@@ -705,6 +727,30 @@ export function LessonMode({
   const roadmapTitle = currentSubjectId ? `${getSubject(currentSubjectId)?.name ?? "Subject"} roadmap` : "Learning roadmap";
   return (
     <div className="max-w-4xl mx-auto space-y-5">
+      <button
+        type="button"
+        onClick={() => startLesson(resumeIdx)}
+        className="group w-full rounded-2xl border-2 border-accent/50 bg-surface2 px-4 py-4 text-left shadow-sm transition hover:border-accent hover:bg-surface sm:px-5"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-bold text-onaccent shadow-[0_3px_0_var(--accent)]" aria-hidden="true">
+              {firstIncomplete === -1 ? "↻" : "▶"}
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] uppercase tracking-wide text-ink3 font-bold">{resumeLabel}</p>
+              <p className="mt-0.5 truncate text-sm font-bold text-ink">{lessons[resumeIdx]?.lesson.title}</p>
+              <p className="mt-0.5 line-clamp-2 text-xs text-ink2">
+                {lessons[resumeIdx]?.topic.title} · {lessons[resumeIdx]?.lesson.focus}
+              </p>
+            </div>
+          </div>
+          <span className="shrink-0 text-sm font-bold text-ink transition-transform group-hover:translate-x-0.5">
+            {firstIncomplete === -1 ? "Review" : "Start"} <span aria-hidden="true">→</span>
+          </span>
+        </div>
+      </button>
+
       <section className="overflow-hidden rounded-2xl border border-line bg-surface2">
         {/* Tinted, not inverted: a full-bleed bg-accent header became a solid
             white slab in dark mode. */}
@@ -764,30 +810,6 @@ export function LessonMode({
           </Pill>
         </div>
       ) : null}
-
-      <button
-        type="button"
-        onClick={() => startLesson(resumeIdx)}
-        className="group w-full rounded-2xl border-2 border-accent/50 bg-surface2 px-4 py-4 text-left shadow-sm transition hover:border-accent hover:bg-surface sm:px-5"
-      >
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-bold text-onaccent shadow-[0_3px_0_var(--accent)]" aria-hidden="true">
-              {firstIncomplete === -1 ? "↻" : "▶"}
-            </span>
-            <div className="min-w-0">
-              <p className="text-[11px] uppercase tracking-wide text-ink3 font-bold">{resumeLabel}</p>
-              <p className="mt-0.5 truncate text-sm font-bold text-ink">{lessons[resumeIdx]?.lesson.title}</p>
-              <p className="mt-0.5 line-clamp-2 text-xs text-ink2">
-                {lessons[resumeIdx]?.topic.title} · {lessons[resumeIdx]?.lesson.focus}
-              </p>
-            </div>
-          </div>
-          <span className="shrink-0 text-sm font-bold text-ink transition-transform group-hover:translate-x-0.5">
-            {firstIncomplete === -1 ? "Review" : "Start"} <span aria-hidden="true">→</span>
-          </span>
-        </div>
-      </button>
 
       <ul className="space-y-6" aria-label="Learning roadmap units">
         {roadmapUnits.map(({ unit, entries }, unitIndex) => {
@@ -988,7 +1010,7 @@ export function LessonMode({
                             {done ? "✓" : lessonNumber + 1}
                           </button>
                           <span className="mt-1 text-[11px] font-bold uppercase tracking-wide text-ink3">
-                            {done ? "Done" : current ? "Start" : "Next"}
+                            {done ? "Done" : current ? "Start" : "Later"}
                           </span>
                         </div>
                       </li>

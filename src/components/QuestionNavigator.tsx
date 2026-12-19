@@ -5,6 +5,8 @@ export interface QuestionNavigationProps {
   total: number;
   answered: readonly boolean[];
   drafted?: readonly boolean[];
+  /** Practice drafts persist on the device; paper drafts last only for this mounted session. */
+  draftPersistence?: "device" | "session";
   onSelect: (index: number) => void;
   onPrevious: () => void;
   onNext: () => void;
@@ -19,6 +21,7 @@ export function QuestionNavigator({
   total,
   answered,
   drafted,
+  draftPersistence = "device",
   onSelect,
   onPrevious,
   onNext,
@@ -32,6 +35,10 @@ export function QuestionNavigator({
   const safeIndex = Math.min(Math.max(currentIndex, 0), total - 1);
   const answeredCount = answered.filter(Boolean).length;
   const draftCount = drafted?.filter(Boolean).length ?? 0;
+  const draftCountLabel = draftPersistence === "session"
+    ? `${draftCount} draft${draftCount === 1 ? "" : "s"} in this session`
+    : `${draftCount} draft saved`;
+  const draftStateLabel = draftPersistence === "session" ? "Draft in this session" : "Draft saved";
 
   return (
     <nav aria-label="Question navigation" className="card card-2 p-3 space-y-3 sticky top-[4.5rem] lg:top-4 z-10">
@@ -43,7 +50,7 @@ export function QuestionNavigator({
           </p>
         </div>
         <p className="text-xs text-ink3 tabular-nums text-right" aria-live="polite">
-          {answeredCount}/{total} answered{draftCount ? ` · ${draftCount} draft saved` : ""}
+          {answeredCount}/{total} answered{draftCount ? ` · ${draftCountLabel}` : ""}
         </p>
       </div>
 
@@ -52,7 +59,7 @@ export function QuestionNavigator({
           const isCurrent = index === safeIndex;
           const isAnswered = Boolean(answered[index]);
           const hasDraft = Boolean(drafted?.[index]) && !isAnswered;
-          const state = isCurrent ? "current" : isAnswered ? "answered" : hasDraft ? "Draft saved" : "not answered";
+          const state = isCurrent ? "current" : isAnswered ? "answered" : hasDraft ? draftStateLabel : "not answered";
           return (
             <li key={index}>
               <button

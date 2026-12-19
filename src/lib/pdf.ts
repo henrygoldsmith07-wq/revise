@@ -11,6 +11,8 @@
 export interface PdfExtraction {
   text: string;
   pages: number;
+  /** Pages actually read; capped at MAX_PAGES, so it can be less than pages. */
+  pagesRead: number;
   /** True when the PDF carries no extractable text — almost always a scan. */
   looksScanned: boolean;
 }
@@ -49,6 +51,7 @@ export async function extractPdfText(file: File | ArrayBuffer): Promise<PdfExtra
   return {
     text: joined,
     pages: doc.numPages,
+    pagesRead: pageCount,
     looksScanned: joined.length < SCAN_THRESHOLD * pageCount,
   };
 }

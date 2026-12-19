@@ -280,6 +280,17 @@ describe("site-level agent files", () => {
     expect(text).toContain("/reviewer");
   });
 
+  it("describes the free tier and paid Plus without calling the whole app free", () => {
+    expect(SITE.aiSummary).toMatch(/free tier/i);
+    expect(SITE.aiSummary).toMatch(/paid Plus/i);
+    expect(SITE.aiSummary).not.toMatch(/a free revision app/i);
+    const text = buildLlmsTxt();
+    expect(text).toMatch(/free tier/i);
+    expect(text).toMatch(/no account to start/i);
+    expect(text).toMatch(/Plus is the paid tier for cloud AI/i);
+    expect(text).not.toContain("Revise is free and needs no account");
+  });
+
   it("robots.txt lets every AI crawler in, keeps private paths closed and names the sitemap", () => {
     const text = buildAppRobotsTxt();
     for (const agent of [...AI_SEARCH_CRAWLERS, ...AI_TRAINING_CRAWLERS]) expect(text).toContain(`User-agent: ${agent}`);

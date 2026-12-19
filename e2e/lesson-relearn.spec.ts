@@ -41,5 +41,7 @@ test("a lost Physics mark links to the lesson for its point, labelled not yet te
 
   // The roadmap card carries the same label.
   await main.getByRole("button", { name: "Exit" }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe("H1");
   await expect(main.getByText("Not yet teacher-reviewed", { exact: true }).first()).toBeVisible();
 });

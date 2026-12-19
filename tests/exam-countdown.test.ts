@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countdownGuidance, FINAL_DAYS, TECHNIQUE_DAYS, APPLICATION_DAYS } from "../src/domain/exam-countdown";
+import { countdownGuidance, FINAL_DAYS, TECHNIQUE_DAYS, APPLICATION_DAYS, resolveBrowserNotificationOptIn } from "../src/domain/exam-countdown";
 
 describe("exam countdown phases", () => {
   it("names the phases at the exact day boundaries", () => {
@@ -41,6 +41,40 @@ describe("exam countdown phases", () => {
       expect(g.label.length).toBeGreaterThan(2);
       expect(g.strategy.length).toBeGreaterThan(40);
       expect(g.strategy.endsWith(".")).toBe(true);
+    }
+  });
+});
+
+describe("browser notification opt-in", () => {
+  it("enables only after the browser grants permission", async () => {
+    await expect(resolveBrowserNotificationOptIn("default", async () => "granted")).resolves.toEqual({ enabled: true, message: null });
+  });
+
+  it("does not ask again when permission is already granted", async () => {
+    let asked = false;
+    const result = await resolveBrowserNotificationOptIn("granted", async () => {
+      asked = true;
+      return "denied";
+    });
+    expect(asked).toBe(false);
+    expect(result).toEqual({ enabled: true, message: null });
+  });
+
+  it("stays off with an honest Today-banner message when permission is denied or unavailable", async () => {
+    for (const permission of ["denied", "unsupported"] as const) {
+      const result = await resolveBrowserNotificationOptIn(permission, async () => "granted");
+      expect(result.enabled).toBe(false);
+      expect(result.message).toContain("Today banner");
+    }
+  });
+
+  it("stays off when the request is dismissed, denied or fails", async () => {
+    const dismissed = await resolveBrowserNotificationOptIn("default", async () => "default");
+    const denied = await resolveBrowserNotificationOptIn("default", async () => "denied");
+    const failed = await resolveBrowserNotificationOptIn("default", async () => { throw new Error("unavailable"); });
+    for (const result of [dismissed, denied, failed]) {
+      expect(result.enabled).toBe(false);
+      expect(result.message).toContain("Today banner");
     }
   });
 });

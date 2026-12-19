@@ -109,6 +109,10 @@ export function QuestionRunner({
   // this every option is a separate tab stop and screen readers announce a
   // radio that does not behave like one.
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const repeatedStem = stemRepeatsOnlyPart(question);
+  const promptId = `practice-${question.id}-stem`;
+  const hasPrompt = question.stem.trim().length > 0;
+  const labelFromPrompt = !repeatedStem && hasPrompt;
   // The banner promises the answer "will count as evidence", so a far-transfer
   // check shows it only on a question that can carry learner evidence; on an
   // unreviewed one the check still runs unaided but is practice.
@@ -165,7 +169,11 @@ export function QuestionRunner({
           </div>
         ) : null}
 
-        {stemRepeatsOnlyPart(question) ? null : <RichText className="text-base leading-7 text-ink">{question.stem}</RichText>}
+        {repeatedStem ? null : isMcq ? (
+          <div id={promptId}>
+            <RichText className="text-base leading-7 text-ink">{question.stem}</RichText>
+          </div>
+        ) : <RichText className="text-base leading-7 text-ink">{question.stem}</RichText>}
 
         {guided && !result ? (
           <div className="rounded-lg border border-accent bg-accentsoft px-3 py-2.5 mt-4 space-y-2" data-testid="guided-steps" aria-live="polite">
@@ -186,7 +194,12 @@ export function QuestionRunner({
         ) : null}
 
         {isMcq ? (
-          <ul className="mt-4 space-y-1.5" role="radiogroup" aria-label="Choose one answer">
+          <ul
+            className="mt-4 space-y-1.5"
+            role="radiogroup"
+            aria-labelledby={labelFromPrompt ? promptId : undefined}
+            aria-label={labelFromPrompt ? undefined : "Choose one answer"}
+          >
             {question.options?.map((option, index) => {
               const correct = result && index === question.correctIndex;
               const wrongPick = result && index === choice && index !== question.correctIndex;
@@ -233,11 +246,11 @@ export function QuestionRunner({
           </ul>
         ) : (
           <div className="mt-4 space-y-5">
-            {question.parts.map((part) => (
+            {question.parts.map((part, partIndex) => (
               <div key={part.id}>
                 <div className="flex items-start gap-2 mb-1.5">
                   {part.label ? <span className="text-sm font-semibold text-ink">{part.label}</span> : null}
-                  <RichText className="text-sm leading-6 flex-1 min-w-0">{part.prompt}</RichText>
+                  <RichText id={`practice-${part.id}-prompt`} className="text-sm leading-6 flex-1 min-w-0">{part.prompt}</RichText>
                   <span className="text-xs text-ink3 shrink-0 pt-0.5">[{part.marks}]</span>
                 </div>
                 {/* A live check while writing. Once marked, the mark supersedes it:
@@ -250,6 +263,9 @@ export function QuestionRunner({
                 ) : (
                   <AnswerInput
                     id={part.id}
+                    label={question.parts.length > 1 || part.label ? `Your answer for part ${part.label?.trim() || partIndex + 1}` : undefined}
+                    describedBy={`practice-${part.id}-prompt`}
+                    helperContext={question.parts.length > 1 || part.label ? `part ${part.label?.trim() || partIndex + 1}` : undefined}
                     value={answers[part.id] ?? ""}
                     onChange={(value) => {
                       const nextAnswers = { ...answers, [part.id]: value };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { stemRepeatsOnlyPart } from "@/domain/question-display";
+import { radioMove, stemRepeatsOnlyPart } from "@/domain/question-display";
 import { aiMark } from "@/lib/optional-ai";
 import { getSubject, getTopic } from "@/domain/curriculum";
 import {
@@ -63,6 +63,7 @@ export function ExamConditionMode({ paper, onExit }: { paper: Paper; onExit: () 
   const [now, setNow] = useState(0);
   const [reviewing, setReviewing] = useState(false);
   const [exitRequested, setExitRequested] = useState(false);
+  const exitWasRequested = useRef(false);
   const [submitting, setSubmitting] = useState(false);
   const [markingIndex, setMarkingIndex] = useState(0);
   const [result, setResult] = useState<ExamResult | null>(null);
@@ -70,6 +71,8 @@ export function ExamConditionMode({ paper, onExit }: { paper: Paper; onExit: () 
   const [questionElapsed, setQuestionElapsed] = useState<Record<string, number>>({});
   const questionStartedAt = useRef<number | null>(null);
   const finishing = useRef(false);
+  const autoSubmitPaused = useRef(false);
+  const sessionErrorRef = useRef<HTMLParagraphElement>(null);
   const finishExamRef = useRef<(timedOut?: boolean) => Promise<void>>(async () => undefined);
 
   const questions = useMemo(
@@ -85,13 +88,14 @@ export function ExamConditionMode({ paper, onExit }: { paper: Paper; onExit: () 
   const remaining = startedAt ? secondsRemaining(startedAt, now, paperSpec.durationMinutes) : allowedSeconds;
   const clockState = examClockState(remaining);
   const unanswered = unansweredQuestionCount(questions, answers);
+  const hasUnsubmittedAnswers = unanswered < questions.length;
 
   useEffect(() => {
     if (!startedAt || result || submitting) return;
     const timer = window.setInterval(() => {
       const timestamp = Date.now();
       setNow(timestamp);
-      if (secondsRemaining(startedAt, timestamp, paperSpec.durationMinutes) <= 0) void finishExamRef.current(true);
+      if (!autoSubmitPaused.current && secondsRemaining(startedAt, timestamp, paperSpec.durationMinutes) <= 0) void finishExamRef.current(true);
     }, 1000);
     return () => window.clearInterval(timer);
   }, [paperSpec.durationMinutes, result, startedAt, submitting]);
@@ -107,7 +111,10 @@ export function ExamConditionMode({ paper, onExit }: { paper: Paper; onExit: () 
   }, [current, startedAt]);
 
   const finishExam = async (timedOut = false) => {
-      if (!startedAt || !questions.length || finishing.current) return;
+      if (!startedAt || !questions.length || finishing.current || (timedOut && autoSubmitPaused.current)) return;
+      // Only an explicit submit clears a failure pause. The clock keeps
+      // rendering while automatic retries are paused.
+      if (!timedOut) autoSubmitPaused.current = false;
       finishing.current = true;
       setSubmitting(true);
       setSessionError(null);
@@ -201,9 +208,12 @@ export function ExamConditionMode({ paper, onExit }: { paper: Paper; onExit: () 
           paperSpecName: paperSpec.name,
           durationMinutes: paperSpec.durationMinutes,
         });
-      } catch (error) {
+      } catch {
+        autoSubmitPaused.current = true;
         finishing.current = false;
-        setSessionError(error instanceof Error ? error.message : "The marked answers could not be saved. Try submitting again.");
+        setSessionError(
+          "Submitting could not be completed. Automatic submitting is paused and your answers are still here. Some answers may already be saved; check your review history before trying again so they are not counted twice.",
+        );
       } finally {
         setSubmitting(false);
       }
@@ -212,8 +222,24 @@ export function ExamConditionMode({ paper, onExit }: { paper: Paper; onExit: () 
     finishExamRef.current = finishExam;
   });
 
+  useEffect(() => {
+    if (sessionError) sessionErrorRef.current?.focus();
+  }, [sessionError]);
+
+  useEffect(() => {
+    if (exitRequested) document.getElementById("exam-exit-keep")?.focus();
+    else if (exitWasRequested.current) document.getElementById("exam-exit-button")?.focus();
+    exitWasRequested.current = exitRequested;
+  }, [exitRequested]);
+
+  function requestExit() {
+    if (hasUnsubmittedAnswers) setExitRequested(true);
+    else onExit();
+  }
+
   function startExam() {
     const timestamp = Date.now();
+    autoSubmitPaused.current = false;
     setSessionError(null);
     setStartedAt(timestamp);
     setNow(timestamp);
@@ -339,7 +365,18 @@ export function ExamConditionMode({ paper, onExit }: { paper: Paper; onExit: () 
             <TimerIcon size={ICON_SIZE.sm} aria-hidden />
             <span aria-label={`${formatExamTime(remaining)} remaining`}>{formatExamTime(remaining)}</span>
           </Pill>
-          <Button size="sm" variant="ghost" className="min-h-10" disabled={submitting} onClick={() => setExitRequested(true)}>End session</Button>
+          <Button
+            id="exam-exit-button"
+            size="sm"
+            variant="ghost"
+            className="min-h-10 max-sm:min-h-11"
+            disabled={submitting}
+            aria-expanded={exitRequested}
+            aria-controls="exam-exit-confirmation"
+            onClick={requestExit}
+          >
+            End session
+          </Button>
         </div>
       </header>
 
@@ -349,12 +386,24 @@ export function ExamConditionMode({ paper, onExit }: { paper: Paper; onExit: () 
 
       <ProgressBar value={examQuestionProgress(index, questions.length)} label={`Question ${index + 1} of ${questions.length}`} />
 
+      {sessionError ? (
+        <div className="card border-danger p-3 space-y-2">
+          <p ref={sessionErrorRef} tabIndex={-1} role="alert" className="text-sm text-danger">
+            {sessionError}
+          </p>
+          <Button size="sm" variant="primary" disabled={submitting} onClick={openReview}>
+            Review answers and retry
+          </Button>
+        </div>
+      ) : null}
+
       {reviewing ? (
         <ReviewAnswers
           questions={questions}
           answers={answers}
           unanswered={unanswered}
           submitting={submitting}
+          retryAvailable={Boolean(sessionError)}
           onSelect={goToQuestion}
           onBack={() => {
             setReviewing(false);
@@ -381,18 +430,32 @@ export function ExamConditionMode({ paper, onExit }: { paper: Paper; onExit: () 
         </>
       ) : null}
 
-      {sessionError ? <p className="text-sm text-danger" role="alert">{sessionError}</p> : null}
       {submitting ? <p className="text-xs text-ink3 text-center" role="status">Marking question {markingIndex + 1} of {questions.length}…</p> : null}
 
       {exitRequested ? (
         <Panel className="border-danger space-y-3">
-          <div>
-            <p className="text-sm font-semibold text-ink">End this exam without submitting?</p>
-            <p className="text-xs text-ink3 mt-1">Your answers will be discarded and this run will not be counted.</p>
-          </div>
-          <div className="flex flex-col-reverse sm:flex-row gap-2">
-            <Button className="w-full sm:w-auto" onClick={() => setExitRequested(false)}>Keep working</Button>
-            <Button variant="primary" className="w-full sm:w-auto" onClick={onExit}>End session</Button>
+          <div
+            id="exam-exit-confirmation"
+            role="group"
+            aria-labelledby="exam-exit-title"
+            className="space-y-3"
+          >
+            <div>
+              <p id="exam-exit-title" className="text-sm font-semibold text-ink">End this exam without submitting?</p>
+              <p className="text-xs text-ink3 mt-1">
+                {sessionError
+                  ? "Unsubmitted answers on this screen will be discarded. Any answers already saved stay in your review history."
+                  : "Your answers will be discarded and this run will not be counted."}
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Button id="exam-exit-keep" variant="primary" className="w-full sm:w-auto" onClick={() => setExitRequested(false)}>
+                Keep working
+              </Button>
+              <Button className="w-full sm:w-auto" onClick={onExit}>
+                End session
+              </Button>
+            </div>
           </div>
         </Panel>
       ) : null}
@@ -414,6 +477,13 @@ function ExamQuestion({
   onAnswer: (partId: string, value: string) => void;
 }) {
   const isMcq = question.kind === "mcq";
+  const repeatedStem = stemRepeatsOnlyPart(question);
+  const promptId = `exam-${question.id}-stem`;
+  const hasPrompt = question.stem.trim().length > 0;
+  const labelFromPrompt = !repeatedStem && hasPrompt;
+  // Keep the full-exam radiogroup on one tab stop, with the same keyboard
+  // behavior as practice: arrows move and wrap, while Home and End jump.
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const choice = answers[question.id] === undefined ? null : Number.parseInt(answers[question.id], 10);
   const topic = getTopic(question.topicIds[0] ?? "");
 
@@ -426,18 +496,37 @@ function ExamQuestion({
         {!question.calculatorAllowed ? <Pill tone="danger">No calculator</Pill> : null}
       </div>
 
-      {stemRepeatsOnlyPart(question) ? null : <RichText className="text-base leading-7 text-ink">{question.stem}</RichText>}
+      {repeatedStem ? null : isMcq ? (
+        <div id={promptId}>
+          <RichText className="text-base leading-7 text-ink">{question.stem}</RichText>
+        </div>
+      ) : <RichText className="text-base leading-7 text-ink">{question.stem}</RichText>}
 
       {isMcq ? (
-        <ul className="mt-4 space-y-1.5" role="radiogroup" aria-label="Choose one answer">
+        <ul
+          className="mt-4 space-y-1.5"
+          role="radiogroup"
+          aria-labelledby={labelFromPrompt ? promptId : undefined}
+          aria-label={labelFromPrompt ? undefined : "Choose one answer"}
+        >
           {question.options?.map((option, optionIndex) => (
             <li key={optionIndex}>
               <button
                 type="button"
+                ref={(el) => { optionRefs.current[optionIndex] = el; }}
                 role="radio"
                 aria-checked={choice === optionIndex}
+                tabIndex={choice === optionIndex || (choice === null && optionIndex === 0) ? 0 : -1}
                 disabled={disabled}
                 onClick={() => onChoice(optionIndex)}
+                onKeyDown={(e) => {
+                  if (disabled) return;
+                  const next = radioMove(e.key, optionIndex, question.options?.length ?? 0);
+                  if (next === null) return;
+                  e.preventDefault();
+                  onChoice(next);
+                  optionRefs.current[next]?.focus();
+                }}
                 className={cx(
                   "w-full min-h-12 sm:min-h-0 text-left card px-3 py-3 sm:py-2.5 flex gap-2.5 items-start transition-colors",
                   choice === optionIndex && "border-ink3 bg-surface2",
@@ -452,16 +541,21 @@ function ExamQuestion({
         </ul>
       ) : (
         <div className="mt-4 space-y-5">
-          {question.parts.map((part) => (
+          {question.parts.map((part, partIndex) => (
             <div key={part.id}>
               <div className="flex items-start gap-2 mb-1.5">
                 {part.label ? <span className="text-sm font-semibold text-ink">{part.label}</span> : null}
-                <RichText className="text-sm leading-6 flex-1 min-w-0">{part.prompt}</RichText>
+                <div id={`exam-${part.id}-prompt`} className="flex-1 min-w-0">
+                  <RichText className="text-sm leading-6">{part.prompt}</RichText>
+                </div>
                 <span className="text-xs text-ink3 shrink-0 pt-0.5">[{part.marks}]</span>
               </div>
-              <label htmlFor={`exam-${part.id}`} className="sr-only">{part.label ? `${part.label} answer` : "Your answer"}</label>
+              <label htmlFor={`exam-${part.id}`} className="sr-only">
+                {question.parts.length > 1 || part.label ? `Answer for part ${part.label?.trim() || partIndex + 1}` : "Your answer"}
+              </label>
               <textarea
                 id={`exam-${part.id}`}
+                aria-describedby={`exam-${part.id}-prompt`}
                 value={answers[part.id] ?? ""}
                 onChange={(event) => onAnswer(part.id, event.target.value)}
                 rows={Math.min(10, Math.max(3, part.marks + 1))}
@@ -484,6 +578,7 @@ function ReviewAnswers({
   answers,
   unanswered,
   submitting,
+  retryAvailable,
   onSelect,
   onBack,
   onSubmit,
@@ -492,6 +587,7 @@ function ReviewAnswers({
   answers: Record<string, string>;
   unanswered: number;
   submitting: boolean;
+  retryAvailable: boolean;
   onSelect: (index: number) => void;
   onBack: () => void;
   onSubmit: () => void;
@@ -501,7 +597,8 @@ function ReviewAnswers({
       <div>
         <p className="text-lg font-semibold text-ink">Ready to submit?</p>
         <p className="text-sm text-ink3 mt-1">
-          {unanswered ? `${unanswered} question${unanswered === 1 ? " is" : "s are"} blank.` : "Every question has an answer."} You cannot change answers after submitting.
+          {unanswered ? `${unanswered} question${unanswered === 1 ? " is" : "s are"} blank.` : "Every question has an answer."}{" "}
+          {retryAvailable ? "Your answers are still editable before an explicit retry." : "You cannot change answers after submitting."}
         </p>
       </div>
 
@@ -520,7 +617,7 @@ function ReviewAnswers({
       <div className="flex flex-col-reverse sm:flex-row gap-2">
         <Button className="w-full sm:w-auto" disabled={submitting} onClick={onBack}>Back to paper</Button>
         <Button variant="primary" disabled={submitting} onClick={onSubmit} className="w-full sm:flex-1 sm:min-w-48">
-          {submitting ? "Submitting…" : "Submit full paper"}
+          {submitting ? "Submitting…" : retryAvailable ? "Try submitting again" : "Submit full paper"}
         </Button>
       </div>
     </Panel>

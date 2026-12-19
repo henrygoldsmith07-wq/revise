@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { completeOnboarding } from "./helpers";
 
 test("Lessons presents a unit-by-unit learning roadmap with detailed outlines", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 760 });
   await page.goto("/");
   // This spec intentionally starts with a fresh profile, so wait for the
   // hydrated onboarding screen instead of racing the static SSR shell.
@@ -25,6 +26,11 @@ test("Lessons presents a unit-by-unit learning roadmap with detailed outlines", 
   await expect(main).toContainText("Your learning path");
   await expect(main).toContainText("Step 1");
   await expect(main).toContainText("Recommended next");
+  const resumeBox = await main.getByRole("button", { name: /Start your first lesson|Continue where you left off|Review from the start/ }).first().boundingBox();
+  expect(resumeBox?.y ?? 760).toBeLessThan(700);
+  await expect(main.getByText("Start", { exact: true })).toHaveCount(1);
+  await expect(main.getByText("Later", { exact: true }).first()).toBeVisible();
+  await expect(main.getByText("Next", { exact: true })).toHaveCount(0);
   await expect(main).not.toContainText(/video|commute pack/i);
 
   const outline = main.locator("summary").filter({ hasText: "See detailed lesson outline" }).first();

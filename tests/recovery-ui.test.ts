@@ -43,4 +43,35 @@ describe("marks recovery surfaces", () => {
     const improve = read("src/components/ImproveAnswer.tsx");
     expect(improve).not.toMatch(/recordAttempt|useStore/);
   });
+
+  it("keeps each guided rewrite attached to its part and prompt", () => {
+    const improve = read("src/components/ImproveAnswer.tsx");
+    expect(improve).toContain("Your rewrite for part");
+    expect(improve).toContain("question.parts.findIndex");
+    expect(improve).toContain("const promptId = `practice-${part.id}-prompt`");
+    expect(improve).toContain("label={rewriteLabel}");
+    expect(improve).toContain("describedBy={part.prompt.trim() ? promptId : undefined}");
+  });
+
+  it("names each guided rewrite helper with its part context and preserves defaults", () => {
+    const improve = read("src/components/ImproveAnswer.tsx");
+    const input = read("src/components/AnswerInput.tsx");
+    expect(improve).toContain("helperContext={hasPartContext ? `part ${partContext}` : undefined}");
+    expect(input).toContain("helperContext?: string");
+    expect(input).toContain('const helperSuffix = helperContext ? ` for ${helperContext}` : "";');
+    expect(input).toContain('aria-label={`${listening ? "Stop dictation" : "Dictate"}${helperSuffix}`}');
+    expect(input).toContain('aria-label={`Photo of working${helperSuffix}`}');
+    expect(input).toContain('aria-label={`Upload photo of handwritten working${helperSuffix}`}');
+    expect(input).toContain('aria-label={`Maths symbols${helperSuffix}`}');
+    expect(input).toContain('aria-label={`Handwriting transcription${helperSuffix}`}');
+    expect(input).toContain('aria-label={`${token.title}${helperSuffix}`}');
+  });
+
+  it("names each guided rewrite opener and panel with its part context", () => {
+    const improve = read("src/components/ImproveAnswer.tsx");
+    expect(improve).toContain("const partContext = partLabel || String(partIndex + 1)");
+    expect(improve).toContain("const hasPartContext = question.parts.length > 1 || Boolean(partLabel)");
+    expect(improve).toContain("aria-label={hasPartContext ? `Improve my answer for part ${partContext}` : undefined}");
+    expect(improve).toContain("aria-label={`Improve your answer${hasPartContext ? ` to part ${partContext}` : \"\"}`}");
+  });
 });

@@ -168,7 +168,7 @@ function SocraticExaminer({ focus, topicId }: { focus: SocraticFocus; topicId: s
           {guidance.explanation ? <p className="text-sm text-ink2 leading-relaxed">{guidance.explanation}</p> : null}
           {guidance.correction ? (
             <details className="text-sm">
-              <summary className="cursor-pointer select-none text-xs text-ink2 min-h-9 inline-flex items-center">
+              <summary className="cursor-pointer select-none text-xs text-ink2 min-h-9 max-sm:min-h-11 inline-flex items-center">
                 Show how to fix it
               </summary>
               <p className="text-ink2 mt-1 leading-relaxed">{guidance.correction}</p>

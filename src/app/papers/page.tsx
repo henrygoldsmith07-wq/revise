@@ -2,11 +2,11 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { aiExtractQuestions, aiOcr } from "@/lib/optional-ai";
 import { imageForAi } from "@/lib/file-data";
 import { gateGeneratedQuestions } from "@/domain/generated-question-quality";
-import { checkExtractionInput, markSchemeFromUpload, markSchemeSourceFor } from "@/domain/paper-extraction";
+import { checkExtractionInput, decidePdfReplacement, describePdfRead, describePdfReplacementFailure, markSchemeFromUpload, markSchemeSourceFor, readPhotoBatch } from "@/domain/paper-extraction";
 import { getSubject, getTopic, topicsFor } from "@/domain/curriculum";
 import { mapExtractedTopics, topicForExtracted } from "@/domain/paper-topic-mapping";
 import { buildPostSessionClosure } from "@/domain/post-session-closure";
@@ -35,6 +35,7 @@ import { PdfPageImage } from "@/components/PdfPageImage";
 import { extractPdfText } from "@/lib/pdf";
 import {
   BUNDLED_OFFICIAL_PAPER_MANIFEST,
+  describeOfficialPaperMatch,
   findOfficialPaperMatch,
   officialPaperContextEnabled,
   type OfficialPaperManifestEntry,
@@ -264,6 +265,14 @@ function Papers() {
                       {paper.totalMarks} marks
                       {possible ? ` · scored ${scored}/${possible}` : ""}
                     </p>
+                    <PaperSourceDetails paper={paper} />
+                    {!paper.questionIds.length ? (
+                      <p className="mt-1.5 text-xs leading-5 text-ink2">
+                        {paper.sourceText || paper.markSchemeText
+                          ? "This paper has no questions, so the preparation, practice and exam actions are unavailable. Use View original text above to copy the original, then paste it into Upload a paper and retry."
+                          : "This paper has no questions, so the preparation, practice and exam actions are unavailable. Paste the paper text into Upload a paper and retry."}
+                      </p>
+                    ) : null}
                     {recommended && candidate ? (
                       <p className="text-xs text-ink2 mt-1.5" role="status">
                         {candidate.reason}
@@ -364,6 +373,46 @@ function Papers() {
   );
 }
 
+function PaperSourceDetails({ paper }: { paper: Paper }) {
+  const [open, setOpen] = useState(false);
+  if (!paper.sourceText && !paper.markSchemeText) return null;
+
+  return (
+    <details className="mt-1 min-w-0 text-xs" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary
+        className="inline-flex min-h-11 cursor-pointer select-none items-center font-medium text-ink2"
+        aria-label={`View original text for ${paper.title}`}
+      >
+        View original text
+      </summary>
+      {open ? (
+        <div className="nice-scroll mt-1 max-h-72 max-w-full space-y-3 overflow-y-auto rounded-lg border border-line bg-surface2/40 p-3">
+          {paper.sourceText ? (
+            <div className="min-w-0">
+              <p className="font-semibold text-ink">Question paper</p>
+              <p className="mt-1 whitespace-pre-wrap break-words leading-5 text-ink2">{paper.sourceText}</p>
+            </div>
+          ) : null}
+          {paper.markSchemeText ? (
+            <div className="min-w-0">
+              <p className="font-semibold text-ink">Mark scheme</p>
+              <p className="mt-1 whitespace-pre-wrap break-words leading-5 text-ink2">{paper.markSchemeText}</p>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </details>
+  );
+}
+
+type SaveExtractedInput = {
+  paperId: string;
+  questions: Question[];
+  rejected: number;
+  match: { entry: OfficialPaperManifestEntry; digest: string } | null;
+  notice?: string;
+};
+
 function UploadPaper({ subjectId }: { subjectId: string }) {
   const store = useStoreFields("addPaper", "addQuestions", "questions", "userId", "settings");
   const [title, setTitle] = useState("");
@@ -381,21 +430,48 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
   const [pendingRejected, setPendingRejected] = useState(0);
   const [pendingPaperId, setPendingPaperId] = useState<string | null>(null);
   const [confirmPage, setConfirmPage] = useState(1);
+  const saveInFlight = useRef(false);
   const officialTierOn = officialPaperContextEnabled({
     officialPaperTrust: store.settings.officialPaperTrust,
     officialPaperTermsConfirmed: store.settings.officialPaperTermsConfirmed,
   });
+  const hasPendingConfirmation = Boolean(pendingConfirm || pendingMatch || pendingPaperId);
+  const uploadLocked = busy !== null || hasPendingConfirmation;
+  const confirmationSaving = busy === "save";
+  const uploadPickerClass = `btn btn-secondary text-sm ${uploadLocked ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`;
 
   async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
     const hash = await crypto.subtle.digest("SHA-256", bytes);
     return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
   }
 
+  function clearPdfReadState() {
+    setPdfBytes(null);
+    setPdfMatch(null);
+    setPdfPages(1);
+    setConfirmPage(1);
+  }
+
   async function uploadPdf(files: FileList) {
     const file = files[0];
     if (!file) return;
+    const hadMatch = pdfMatch !== null;
+    const replacement = decidePdfReplacement({
+      fileAttached: pdfBytes !== null,
+      matchAttached: hadMatch,
+      confirmationPending: hasPendingConfirmation,
+    });
+    if (!replacement.allowed) {
+      setStatus(replacement.status);
+      return;
+    }
+    if (replacement.clearCurrent) clearPdfReadState();
     if (file.size > 15 * 1024 * 1024) {
-      setStatus("That PDF is over 15 MB — extract the pages you need instead.");
+      setStatus(describePdfReplacementFailure({
+        reason: "too-large",
+        hadMatch,
+        hasDraft: Boolean(text.trim()),
+      }));
       return;
     }
     setBusy("pdf");
@@ -408,13 +484,24 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
       setPdfBytes(bytes);
       setPdfPages(Math.max(1, extracted.pages));
       setPdfMatch(entry ? { entry, digest } : { entry: null, digest });
-      if (extracted.text) setText((t) => `${t}\n${extracted.text}`.trim());
-      else setStatus("That PDF has no readable text (likely a scan) — photograph the pages or paste the text instead.");
-      if (entry && entry.subjectId !== subjectId) {
-        setStatus(`That file matches ${entry.title}, which belongs to a different subject — switch subjects to use the official-paper tier.`);
-      }
+      const textAdded = Boolean(extracted.text);
+      if (textAdded) setText((t) => `${t}\n${extracted.text}`.trim());
+      setStatus(
+        describePdfRead({
+          textAdded,
+          pagesRead: extracted.pagesRead,
+          totalPages: extracted.pages,
+          looksScanned: extracted.looksScanned,
+          matchedTitle: entry?.title ?? null,
+          wrongSubject: Boolean(entry && entry.subjectId !== subjectId),
+        }),
+      );
     } catch {
-      setStatus("That PDF could not be read. Paste the text instead.");
+      setStatus(describePdfReplacementFailure({
+        reason: "unreadable",
+        hadMatch,
+        hasDraft: Boolean(text.trim()),
+      }));
     } finally {
       setBusy(null);
     }
@@ -422,15 +509,15 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
 
   async function photograph(files: FileList, into: (value: string) => void) {
     setBusy("ocr");
+    setStatus(null);
     try {
-      const pages: string[] = [];
-      for (const file of Array.from(files).slice(0, 12)) {
+      const outcome = await readPhotoBatch(Array.from(files), async (file) => {
         const image = await imageForAi(file);
         const result = await aiOcr(image.base64, image.mediaType, "printed");
-        if (result.data.text) pages.push(result.data.text);
-        else setStatus(result.note ?? "Could not read that page.");
-      }
-      if (pages.length) into(pages.join("\n\n"));
+        return { text: result.data.text, note: result.note };
+      });
+      if (outcome.text) into(outcome.text);
+      setStatus(outcome.status);
     } catch {
       setStatus("Could not read those photos — try again or paste the text.");
     } finally {
@@ -460,8 +547,8 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
         result.tooLong
           ? result.note ?? null
           : result.note
-            ? `Extraction needs an AI provider — ${result.note}. The paper is saved, so you can extract it later.`
-            : "No questions could be extracted from that text.",
+            ? `Extraction needs an AI provider — ${result.note}. The original is saved in Your papers under View original text, so you can copy it and retry.`
+            : "No questions could be extracted from that text. The original is saved in Your papers under View original text.",
       );
     }
     // A model answer that had to cut the input says so; never drop that silently.
@@ -523,7 +610,7 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
     const questions = gated.accepted;
     if (!questions.length && gated.rejected.length) {
       setStatus(
-        `None of the ${gated.rejected.length} extracted questions passed the quality checks, so none were added. The paper is saved as text.`,
+        `None of the ${gated.rejected.length} extracted questions passed the quality checks, so none were added. The original is saved in Your papers under View original text.`,
       );
     }
 
@@ -549,19 +636,33 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
     await saveExtracted({ paperId, questions, rejected: gated.rejected.length, match: null, notice: `${cutNotice}${unmatchedNotice}` });
 
     } catch {
-      setStatus("Extraction failed — the paper is still saved as text, so try again.");
+      setStatus("Extraction could not be completed. Your pasted text is still here. Check Your papers before retrying so you do not save it twice.");
     } finally {
       setBusy(null);
     }
   }
 
-  async function saveExtracted(input: {
-    paperId: string;
-    questions: Question[];
-    rejected: number;
-    match: { entry: OfficialPaperManifestEntry; digest: string } | null;
-    notice?: string;
-  }) {
+  async function saveExtracted(input: SaveExtractedInput) {
+    if (saveInFlight.current) return;
+    if (busy !== null && busy !== "extract") return;
+    saveInFlight.current = true;
+    setBusy("save");
+    if (input.questions.length) setStatus("Saving your extracted paper…");
+    try {
+      await saveExtractedOnce(input);
+    } catch {
+      setStatus(
+        pendingConfirm
+          ? "Save could not be completed. Your extracted questions and references are still here. Check Your papers before retrying so you do not save them twice."
+          : "Save could not be completed. Your pasted text is still here. Check Your papers before retrying so you do not save it twice.",
+      );
+    } finally {
+      saveInFlight.current = false;
+      setBusy(null);
+    }
+  }
+
+  async function saveExtractedOnce(input: SaveExtractedInput) {
     const { questions } = input;
     const confirmedAt = new Date().toISOString();
     const withConfirmations = input.match
@@ -605,7 +706,7 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
       setStatus(
         `Extracted ${withConfirmations.length} questions worth ${paper.totalMarks} marks, mapped to topics${
           input.rejected ? ` (${input.rejected} failed the quality checks and ${input.rejected === 1 ? "was" : "were"} left out)` : ""
-        }. Extracted questions are not checked by a person — compare them with the original paper.${
+        }. Extracted questions are not checked by a person — open View original text in Your papers to compare them.${
           modelWritten
             ? ` ${modelWritten} ${modelWritten === 1 ? "has a mark scheme" : "have mark schemes"} written by the AI rather than taken from your uploaded mark scheme — check ${modelWritten === 1 ? "it" : "them"} against the real one${input.match ? "; these can never count toward proof" : ""}.`
             : ""
@@ -631,12 +732,13 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
         hint="Paste the text, or photograph the pages and let OCR read them."
       />
       <Field label="Title" hint="For example: Summer 2024 Unit 3">
-        <input value={title} onChange={(e) => setTitle(e.target.value)} className="field text-sm" />
+        <input value={title} onChange={(e) => setTitle(e.target.value)} readOnly={uploadLocked} className="field text-sm" />
       </Field>
       <Field label="Question paper text">
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
+          readOnly={uploadLocked}
           rows={6}
           placeholder="Paste the paper here…"
           className="field nice-scroll text-sm"
@@ -646,6 +748,7 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
         <textarea
           value={markScheme}
           onChange={(e) => setMarkScheme(e.target.value)}
+          readOnly={uploadLocked}
           rows={4}
           placeholder="Paste the mark scheme here…"
           className="field nice-scroll text-sm"
@@ -653,11 +756,12 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
       </Field>
 
       <div className="flex flex-wrap gap-2 items-center">
-        <label className="btn btn-secondary text-sm cursor-pointer">
+        <label className={uploadPickerClass} aria-disabled={uploadLocked}>
           <PhotoIcon size={ICON_SIZE.md} aria-hidden />
           Photograph paper
           <input
             type="file"
+            disabled={uploadLocked}
             accept="image/*"
             multiple
             className="sr-only"
@@ -667,11 +771,12 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
             }}
           />
         </label>
-        <label className="btn btn-secondary text-sm cursor-pointer" title="Upload the official PDF to check it against the WJEC manifest">
+        <label className={uploadPickerClass} aria-disabled={uploadLocked} title="Upload the official PDF to check it against the WJEC manifest">
           <PhotoIcon size={ICON_SIZE.md} aria-hidden />
           Upload official PDF
           <input
             type="file"
+            disabled={uploadLocked}
             accept="application/pdf,.pdf"
             className="sr-only"
             onChange={(e) => {
@@ -680,11 +785,12 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
             }}
           />
         </label>
-        <label className="btn btn-secondary text-sm cursor-pointer">
+        <label className={uploadPickerClass} aria-disabled={uploadLocked}>
           <PhotoIcon size={ICON_SIZE.md} aria-hidden />
           Photograph mark scheme
           <input
             type="file"
+            disabled={uploadLocked}
             accept="image/*"
             multiple
             className="sr-only"
@@ -695,19 +801,21 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
             }}
           />
         </label>
-        <Button variant="primary" onClick={() => void extract()} disabled={busy !== null || !text.trim()}>
-          {busy === "extract" ? "Extracting…" : busy === "ocr" ? "Reading pages…" : busy === "pdf" ? "Reading PDF…" : "Extract questions"}
+        <Button variant="primary" onClick={() => void extract()} disabled={uploadLocked || !text.trim()}>
+          {busy === "extract" ? "Extracting…" : busy === "ocr" ? "Reading pages…" : busy === "pdf" ? "Reading PDF…" : busy === "save" ? "Saving…" : "Extract questions"}
         </Button>
       </div>
       {pdfMatch ? (
         <p className="text-xs text-ink2" role="status">
-          {pdfMatch.entry
-            ? `Official paper recognised: ${pdfMatch.entry.title}. Extracted questions can be confirmed against it below.`
-            : "That file is not in the official-paper manifest, so everything from it stays practice-only."}
+          {describeOfficialPaperMatch({
+            entry: pdfMatch.entry,
+            subjectId,
+            enabled: officialTierOn,
+          })}
         </p>
       ) : null}
       {pendingConfirm && pendingMatch && pendingPaperId ? (
-        <div className="rounded-xl border border-line bg-surface2/40 p-3 space-y-3" aria-label="Confirm extracted questions against the official paper">
+        <div className="rounded-xl border border-line bg-surface2/40 p-3 space-y-3" aria-label="Confirm extracted questions against the official paper" aria-busy={confirmationSaving}>
           <p className="text-sm font-semibold text-ink">Confirm against {pendingMatch.entry.title}</p>
           <p className="text-xs text-ink2">
             Tick each question you have checked against the paper, with its question number. Only
@@ -746,6 +854,7 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
                     <input
                       type="checkbox"
                       checked={row.confirmed}
+                      disabled={confirmationSaving}
                       onChange={(e) => setPendingConfirm((prev) => prev ? prev.map((r, i) => i === index ? { ...r, confirmed: e.target.checked } : r) : prev)}
                     />
                     This matches the paper
@@ -754,6 +863,7 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
                     Question ref
                     <input
                       value={row.ref}
+                      readOnly={confirmationSaving}
                       onChange={(e) => setPendingConfirm((prev) => prev ? prev.map((r, i) => i === index ? { ...r, ref: e.target.value } : r) : prev)}
                       placeholder="Q3(a)"
                       maxLength={40}
@@ -768,17 +878,20 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
           <div className="flex flex-wrap gap-2">
             <Button
               variant="primary"
+              disabled={confirmationSaving}
               onClick={() => {
                 if (!pendingPaperId) return;
                 const rows = pendingConfirm.filter((r) => r.confirmed && r.ref.trim());
                 void saveExtracted({ paperId: pendingPaperId, questions: pendingConfirm.map((r) => r.question), rejected: pendingRejected, match: rows.length ? pendingMatch : null });
               }}
             >
-              Save {pendingConfirm.filter((r) => r.confirmed && r.ref.trim()).length} confirmed of {pendingConfirm.length}
+              {confirmationSaving ? "Saving…" : `Save ${pendingConfirm.filter((r) => r.confirmed && r.ref.trim()).length} confirmed of ${pendingConfirm.length}`}
             </Button>
             <Button
               variant="ghost"
+              disabled={confirmationSaving}
               onClick={() => {
+                if (saveInFlight.current) return;
                 setPendingConfirm(null);
                 setPendingMatch(null);
                 setPendingPaperId(null);
@@ -794,7 +907,7 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
           </div>
         </div>
       ) : null}
-      {status ? <p className="text-xs text-ink3">{status}</p> : null}
+      {status ? <p className="text-xs text-ink3" role="status" aria-live="polite" aria-atomic="true">{status}</p> : null}
     </Panel>
   );
 }
@@ -832,7 +945,12 @@ function PaperSession({
   const [elapsedMs, setElapsedMs] = useState(0);
   const [scores, setScores] = useState<{ questionId: string; awarded: number; max: number }[]>([]);
   const [questionDrafts, setQuestionDrafts] = useState<Record<string, QuestionDraft>>({});
+  const [exitRequested, setExitRequested] = useState(false);
+  const exitWasRequested = useRef(false);
   const [finishing, setFinishing] = useState(false);
+  const [finishError, setFinishError] = useState<string | null>(null);
+  const finishInFlight = useRef(false);
+  const paperSaveCompleted = useRef(false);
 
   // A paper is sat under timed conditions, so the clock has to advance on its
   // own rather than only when something else re-renders.
@@ -866,14 +984,22 @@ function PaperSession({
   const answered = questions.map((question) =>
     scores.some((score) => score.questionId === question.id) || paperAttempts.some((attempt) => attempt.questionId === question.id),
   );
+  // Opened help is unsubmitted work too, so the navigator and Exit guard use
+  // one predicate rather than showing no draft while Exit warns about loss.
   const drafted = questions.map((question) => {
     const draft = questionDrafts[question.id];
-    return Boolean(draft && (draft.choice !== null || Object.values(draft.answers).some((answer) => answer.trim())));
+    return Boolean(draft && (
+      draft.choice !== null ||
+      Object.values(draft.answers).some((answer) => answer.trim()) ||
+      draft.hintTier ||
+      draft.repairTeachingSeen
+    ));
   });
+  const hasUnsubmittedWork = drafted.some(Boolean);
 
   useEffect(() => {
     if (!questions.length || !current) {
-      if (questions.length) void clearRevisionCheckpoint();
+      if (!questions.length) void clearRevisionCheckpoint();
       return;
     }
     void saveRevisionCheckpoint({
@@ -888,13 +1014,40 @@ function PaperSession({
     });
   }, [clearRevisionCheckpoint, current, index, paper, paperRunId, questions.length, saveRevisionCheckpoint]);
 
-  async function finish(nextHref?: string) {
-    if (finishing) return;
-    setFinishing(true);
-    await clearRevisionCheckpoint();
-    await store.addPaper({ ...paper, status: "practised" });
-    if (nextHref) router.push(nextHref);
+  useEffect(() => {
+    if (exitRequested) document.getElementById("paper-exit-keep")?.focus();
+    else if (exitWasRequested.current) document.getElementById("paper-exit-button")?.focus();
+    exitWasRequested.current = exitRequested;
+  }, [exitRequested]);
+
+  function requestExit() {
+    if (hasUnsubmittedWork) setExitRequested(true);
     else onExit();
+  }
+
+  async function finish(nextHref?: string) {
+    if (finishInFlight.current) return;
+    finishInFlight.current = true;
+    setFinishing(true);
+    setFinishError(null);
+    try {
+      if (!paperSaveCompleted.current) {
+        await store.addPaper({ ...paper, status: "practised" });
+        paperSaveCompleted.current = true;
+      }
+      await clearRevisionCheckpoint();
+      if (nextHref) router.push(nextHref);
+      else onExit();
+    } catch {
+      setFinishError(
+        paperSaveCompleted.current
+          ? "The paper was saved, but the resume point could not be cleared. Try again so it does not reopen."
+          : "Finish could not be saved. This paper is still open and your answers are still here. Try again.",
+      );
+    } finally {
+      finishInFlight.current = false;
+      setFinishing(false);
+    }
   }
 
   if (!current) {
@@ -934,18 +1087,21 @@ function PaperSession({
           </div>
         }
         actions={
-          <div className="flex gap-2">
-            <Button
-              variant="primary"
-              className="flex-1"
-              disabled={finishing}
-              onClick={() => void finish(closure.recommended?.href ?? (closure.nextAction === "mistakes" ? "/review?mode=mistakes" : undefined))}
-            >
-              {finishing ? "Saving…" : closure.recommended ? "Finish and continue" : closure.nextAction === "mistakes" ? "Finish and review mistakes" : "Finish paper"}
-            </Button>
-            <Button className="flex-1" disabled={finishing} onClick={() => void finish()}>
-              Back to papers
-            </Button>
+          <div className="space-y-2" aria-busy={finishing}>
+            {finishError ? <p role="alert" className="text-sm text-danger">{finishError}</p> : null}
+            <div className="flex gap-2">
+              <Button
+                variant="primary"
+                className="flex-1"
+                disabled={finishing}
+                onClick={() => void finish(closure.recommended?.href ?? (closure.nextAction === "mistakes" ? "/review?mode=mistakes" : undefined))}
+              >
+                {finishing ? "Saving…" : closure.recommended ? "Finish and continue" : closure.nextAction === "mistakes" ? "Finish and review mistakes" : "Finish paper"}
+              </Button>
+              <Button className="flex-1" disabled={finishing} onClick={() => void finish()}>
+                Back to papers
+              </Button>
+            </div>
           </div>
         }
       />
@@ -967,17 +1123,50 @@ function PaperSession({
             <TimerIcon size={ICON_SIZE.sm} aria-hidden />
             {Math.floor(elapsedMs / 60_000)} min
           </Pill>
-          <Button size="sm" variant="ghost" className="min-h-10" onClick={onExit}>
+          <Button
+            id="paper-exit-button"
+            size="sm"
+            variant="ghost"
+            className="min-h-10 max-sm:min-h-11"
+            aria-expanded={exitRequested}
+            aria-controls="paper-exit-confirmation"
+            onClick={requestExit}
+          >
             Exit
           </Button>
         </div>
       </header>
+
+      {exitRequested ? (
+        <Panel className="border-danger space-y-3">
+          <div
+            id="paper-exit-confirmation"
+            role="group"
+            aria-labelledby="paper-exit-title"
+            className="space-y-3"
+          >
+            <div>
+              <p id="paper-exit-title" className="text-sm font-semibold text-ink">Leave this paper without submitting?</p>
+              <p className="text-xs text-ink3 mt-1">Your unsubmitted answers and opened help will be discarded. Submitted answers stay saved.</p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Button id="paper-exit-keep" variant="primary" className="w-full sm:w-auto" onClick={() => setExitRequested(false)}>
+                Keep working
+              </Button>
+              <Button className="w-full sm:w-auto" onClick={onExit}>
+                Exit paper
+              </Button>
+            </div>
+          </div>
+        </Panel>
+      ) : null}
 
       <QuestionNavigator
         currentIndex={index}
         total={questions.length}
         answered={answered}
         drafted={drafted}
+        draftPersistence="session"
         onSelect={setIndex}
         onPrevious={() => setIndex((i) => Math.max(0, i - 1))}
         onNext={() => {

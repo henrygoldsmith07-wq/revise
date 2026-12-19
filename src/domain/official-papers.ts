@@ -123,6 +123,32 @@ export function findOfficialPaperMatch(
 }
 
 /**
+ * Describe what the current file can do without promising a confirmation path
+ * that the selected subject or settings would refuse. This is copy only; the
+ * extraction and proof gates remain the authority for eligibility.
+ */
+export function describeOfficialPaperMatch(input: {
+  entry: OfficialPaperManifestEntry | null;
+  subjectId: Id;
+  enabled: boolean;
+}): string {
+  const { entry, subjectId, enabled } = input;
+  if (!entry) {
+    return "That file is not in the official-paper manifest, so everything from it stays practice-only.";
+  }
+  if (entry.subjectId !== subjectId) {
+    const nextStep = enabled
+      ? "Switch subjects to use official-paper confirmation"
+      : "Switch subjects and switch on official-paper confirmation to use that tier";
+    return `Official paper recognised: ${entry.title}, but it belongs to a different subject. ${nextStep}; this upload stays practice-only.`;
+  }
+  if (!enabled) {
+    return `Official paper recognised: ${entry.title}. Official-paper confirmation is off, so this upload stays practice-only.`;
+  }
+  return `Official paper recognised: ${entry.title}. Extracted questions can be confirmed against it below.`;
+}
+
+/**
  * A stored per-question confirmation is valid only against the manifest, and
  * only for a question whose every part's mark scheme came from the learner's
  * uploaded scheme. The learner confirms the question against the paper; a

@@ -5,9 +5,10 @@ import { readFileSync } from "fs";
 import { join } from "path";
 
 // Accessibility testing — structural invariants that must hold for every
-// component to pass WCAG. Full axe-core coverage runs in e2e (offline.spec.ts
-// + visual.spec.ts); these light tests ensure the scaffolding never regresses
-// even when Playwright is not installed (see .github/workflows/revise.yml).
+// component to pass WCAG. Browser journeys cover keyboard structure; axe
+// audits are recorded separately and are not a declared test dependency.
+// These light tests keep the scaffolding checked when Playwright is not
+// installed (see .github/workflows/revise.yml).
 describe("a11y scaffolding", () => {
   it("every topic summary is short enough for screen-reader prose", () => {
     for (const t of allTopics()) {

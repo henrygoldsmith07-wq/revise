@@ -315,7 +315,7 @@ function Study() {
               aria-pressed={query === saved.query}
               onClick={() => setQuery((current) => (current === saved.query ? "" : saved.query))}
               className={cx(
-                "rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors min-h-[2rem]",
+                "rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors min-h-[2rem] max-sm:min-h-11",
                 query === saved.query
                   ? "border-accent bg-accent text-onaccent"
                   : "border-line text-ink3 hover:text-ink hover:border-ink3",

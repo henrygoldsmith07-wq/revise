@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { SITE } from "../src/lib/site";
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
 const layout = read("src/app/layout.tsx");
@@ -97,6 +98,38 @@ describe("metadata honesty", () => {
     expect(layout).toContain('manifest: "/manifest.webmanifest"');
     expect(layout).toContain("THEME_BOOTSTRAP");
     expect(layout).toMatch(/viewportFit: "cover"/);
+  });
+
+  it("keeps the install description identical to the canonical short description", () => {
+    const manifest = JSON.parse(read("public/manifest.webmanifest"));
+    expect(manifest.description).toBe(SITE.shortDescription);
+  });
+
+  it("ships real sized PNG install icons and precaches every referenced brand asset", () => {
+    const manifest = JSON.parse(read("public/manifest.webmanifest"));
+    const expected = [
+      { src: "/icon-192.png", size: 192, purpose: "any" },
+      { src: "/icon-512.png", size: 512, purpose: "any" },
+      { src: "/icon-maskable-512.png", size: 512, purpose: "maskable" },
+      { src: "/apple-touch-icon.png", size: 180, purpose: "apple" },
+    ];
+    for (const icon of expected) {
+      const png = readFileSync(resolve(process.cwd(), "public", icon.src.slice(1)));
+      expect(png.subarray(1, 4).toString("ascii"), icon.src).toBe("PNG");
+      expect(png.readUInt32BE(16), `${icon.src} width`).toBe(icon.size);
+      expect(png.readUInt32BE(20), `${icon.src} height`).toBe(icon.size);
+      expect(sw).toContain(`"${icon.src}"`);
+      if (icon.purpose === "apple") continue;
+      expect(manifest.icons).toContainEqual({
+        src: icon.src,
+        sizes: `${icon.size}x${icon.size}`,
+        type: "image/png",
+        purpose: icon.purpose,
+      });
+    }
+    expect(layout).toContain('apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }]');
+    // The JSON-LD logo and the not-found/splash screens still reference this.
+    expect(sw).toContain('"/logo.svg"');
   });
 
   it("uses a deploy-time origin rather than a request header for canonicals", () => {

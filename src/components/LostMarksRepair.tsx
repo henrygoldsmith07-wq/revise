@@ -17,16 +17,17 @@
 // answer above is already marked.
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { AnswerGapRepair, PartAnswerGap } from "@/domain/answer-gap";
 import { teachingLinesFor } from "@/domain/hints";
 import type { RelearnCheckpoint } from "@/domain/practice-next-step";
+import { radioMove } from "@/domain/question-display";
 import type { Question } from "@/domain/types";
 import type { CheckpointTeaching } from "@/content/teaching/types";
 import { RichText } from "./RichText";
 import { CreditedIcon, ICON_SIZE, MissedIcon } from "./icons";
 import { WorkedSteps } from "./WorkedSteps";
-import { cx } from "./ui";
+import { Button, cx } from "./ui";
 
 export function WhyMarksWent({ gaps, multiPart }: { gaps: readonly PartAnswerGap[]; multiPart: boolean }) {
   const lead = gaps[0];
@@ -142,11 +143,25 @@ function Fold({ title, hint, open, onToggle, children }: { title: string; hint: 
 
 function QuickCheck({ check }: { check: CheckpointTeaching["check"] }) {
   const [picked, setPicked] = useState<number | null>(null);
-  const answered = picked !== null;
+  const [answered, setAnswered] = useState(false);
+  const promptId = useId();
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const hasPrompt = check.question.trim().length > 0;
+  useEffect(() => {
+    if (answered) feedbackRef.current?.focus();
+  }, [answered]);
   return (
     <div className="space-y-2">
-      <RichText className="text-sm text-ink">{check.question}</RichText>
-      <ul className="space-y-1.5" role="radiogroup" aria-label="Choose one answer">
+      <div id={promptId}>
+        <RichText className="text-sm text-ink">{check.question}</RichText>
+      </div>
+      <ul
+        className="space-y-1.5"
+        role="radiogroup"
+        aria-labelledby={hasPrompt ? promptId : undefined}
+        aria-label={hasPrompt ? undefined : "Choose one answer"}
+      >
         {check.options.map((option, index) => {
           const correct = answered && index === check.correctIndex;
           const wrongPick = answered && index === picked && index !== check.correctIndex;
@@ -154,12 +169,23 @@ function QuickCheck({ check }: { check: CheckpointTeaching["check"] }) {
             <li key={option}>
               <button
                 type="button"
+                ref={(el) => { optionRefs.current[index] = el; }}
                 role="radio"
                 aria-checked={picked === index}
+                tabIndex={picked === index || (picked === null && index === 0) ? 0 : -1}
                 disabled={answered}
                 onClick={() => setPicked(index)}
+                onKeyDown={(e) => {
+                  if (answered) return;
+                  const next = radioMove(e.key, index, check.options.length);
+                  if (next === null) return;
+                  e.preventDefault();
+                  setPicked(next);
+                  optionRefs.current[next]?.focus();
+                }}
                 className={cx(
                   "card flex min-h-11 w-full items-start gap-2 px-3 py-2 text-left text-sm transition-colors",
+                  picked === index && !answered && "border-ink3 bg-surface2",
                   correct && "border-success bg-successsoft",
                   wrongPick && "border-danger bg-dangersoft",
                 )}
@@ -172,8 +198,13 @@ function QuickCheck({ check }: { check: CheckpointTeaching["check"] }) {
           );
         })}
       </ul>
+      {!answered ? (
+        <Button variant="primary" className="min-h-11" disabled={picked === null} onClick={() => setAnswered(true)}>
+          Check answer
+        </Button>
+      ) : null}
       {answered ? (
-        <div role="status">
+        <div ref={feedbackRef} role="status" tabIndex={-1} className="rounded-lg">
           <p className="text-sm font-medium text-ink">{picked === check.correctIndex ? "Right." : "Not this time."}</p>
           <RichText className="text-sm text-ink2">{check.explanation}</RichText>
           <p className="mt-1 text-[11px] text-ink3">Not recorded. The question in your next step is the one that counts.</p>

@@ -45,6 +45,11 @@ const APP_SHELL = [
   "/manifest.webmanifest",
   "/icon.svg",
   "/icon-maskable.svg",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/icon-maskable-512.png",
+  "/apple-touch-icon.png",
+  "/logo.svg",
   "/fonts/inter-latin-wght-normal.woff2",
   "/fonts/inter-latin-ext-wght-normal.woff2",
   // Authored Label a diagram assets: precache them so the first diagram round

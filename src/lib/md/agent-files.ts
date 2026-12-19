@@ -46,7 +46,7 @@ export function buildLlmsTxt(): string {
     "",
     `> ${SITE.aiSummary}`,
     "",
-    `${SITE.trustPosition} Revise is free and needs no account; a learner's revision history stays in their own browser and is never published. Every page below has a markdown version; the revision screens themselves have none, because their content is the learner's own.`,
+    `${SITE.trustPosition} Revise has a free tier and needs no account to start; Plus is the paid tier for cloud AI. A learner's revision history stays in their own browser and is never published. Every page below has a markdown version; the revision screens themselves have none, because their content is the learner's own.`,
     "",
     "## Core pages",
     mdList(of("core").map(line)),

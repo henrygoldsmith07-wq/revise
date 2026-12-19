@@ -424,7 +424,7 @@ function TodayLeadRow({ lead, hasBlocks }: { lead: TodayLead; hasBlocks: boolean
   const topic = pick.topicIds.length === 1 ? getTopic(pick.topicIds[0]!)?.title : undefined;
   return (
     <div className="mx-4 mb-2 rounded-lg border border-accent bg-accentsoft px-3 py-2.5" data-testid="schedule-today-pick" data-source={pick.source}>
-      <p className="text-[11px] uppercase tracking-wide text-ink3 font-semibold">Do this first · About {displayMinutes(pick.minutes)} min</p>
+      <p className="text-[11px] uppercase tracking-wide text-ink2 font-semibold">Do this first · About {displayMinutes(pick.minutes)} min</p>
       <p className="text-sm font-semibold text-ink mt-0.5">{pick.title}</p>
       <p className="text-xs text-ink2">{topic ? `${subject} · ${topic}` : subject}</p>
       <ButtonLink href={pick.href} size="sm" variant="primary" className="mt-2">Start</ButtonLink>
@@ -435,7 +435,7 @@ function TodayLeadRow({ lead, hasBlocks }: { lead: TodayLead; hasBlocks: boolean
 
 function TodayBlocksNote({ resume = false }: { resume?: boolean }) {
   return (
-    <p className="text-[11px] text-ink3 leading-snug mt-2" data-testid="schedule-today-note">
+    <p className="text-[11px] text-ink2 leading-snug mt-2" data-testid="schedule-today-note">
       {resume ? "Your " : "This is the same next step as your "}
       <Link href="/" className="underline underline-offset-4 text-ink2 hover:text-ink">Today screen</Link>
       {resume ? " shows this first." : ", chosen from your latest answers."} The blocks below are your long-range plan for

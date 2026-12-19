@@ -9,6 +9,8 @@ describe("question navigation", () => {
     expect(navigator).toContain('aria-label="Question navigation"');
     expect(navigator).toContain('"step"');
     expect(navigator).toContain("Draft saved");
+    expect(navigator).toContain("Draft in this session");
+    expect(navigator).toContain('draftPersistence = "device"');
     expect(navigator).toContain("answered");
     expect(navigator).toContain("onSelect");
   });
@@ -24,5 +26,6 @@ describe("question navigation", () => {
     expect(practice).toContain("questionDrafts");
     expect(papers).toContain("QuestionNavigator");
     expect(papers).toContain("questionDrafts");
+    expect(papers).toContain('draftPersistence="session"');
   });
 });
