@@ -449,21 +449,20 @@ function physicsResultMatches(point: string, answer: string): boolean | undefine
   // pipeline unless the point actually states an explicit equality result.
   if (!/=\s*[+-]?(?:\d|\.)/.test(point)) return undefined;
   const value = "([+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:(?:[eE][+-]?\\d+)|(?:\\s*[x×*]\\s*10\\s*\\^?\\s*[+-]?\\d+))?)";
-  // A unit said in words ("+3600 joules") states the same result as its
-  // symbol; canonicalised below, so the comparison never depends on spelling.
-  const units = "([kmunpµμM]?)(J|V|F|C|N|W|Pa|Hz|ohm|s|m|kg|joules?|volts?|farads?|coulombs?|newtons?|watts?|pascals?|hertz|ohms?|seconds?|metres?|meters?|kilograms?)";
+  const units = "([kmunpµμM]?)(J|V|F|C|N|W|Pa|Hz|ohm|s|m|kg)";
   // This guard handles simple units only. Never truncate a compound unit
   // (m/s, m s^-1, J kg^-1) into a different physical quantity.
   const unitEnd = "(?![a-zA-Zµμ]|\\s*(?:[/·^]|[a-zA-Z]+\\s*\\^))(?=\\b|[.;,)]|$)";
-  const unitSymbol: Record<string, string> = {
-    joule: "J", joules: "J", volt: "V", volts: "V", farad: "F", farads: "F",
-    coulomb: "C", coulombs: "C", newton: "N", newtons: "N", watt: "W", watts: "W",
-    pascal: "Pa", pascals: "Pa", hertz: "Hz", ohm: "ohm", ohms: "ohm",
-    second: "s", seconds: "s", metre: "m", metres: "m", meter: "m", meters: "m",
-    kilogram: "kg", kilograms: "kg",
+  // A unit said in words ("+3600 joules") states the same result as its
+  // symbol: expand() canonicalises word units to symbols, so the comparison
+  // never depends on spelling. Singular keys, since a trailing s goes first.
+  const WORD_UNIT: Record<string, string> = {
+    joule: "J", volt: "V", farad: "F", coulomb: "C", newton: "N", watt: "W",
+    pascal: "Pa", hertz: "Hz", ohm: "ohm", second: "s", metre: "m", meter: "m", kilogram: "kg",
   };
-  const canonUnit = (unit: string) => unitSymbol[unit] ?? unit;
-  const expand = (s: string) => s.replace(/[−–]/g, "-").replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, r => "^" + [...r].map(c => ({ "⁻": "-", "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9" }[c] ?? c)).join(""));
+  const expand = (s: string) => s.replace(/[−–]/g, "-")
+    .replace(/\b(joule|volt|farad|coulomb|newton|watt|pascal|hertz|ohm|second|metre|meter|kilogram)s?\b/g, w => WORD_UNIT[w.replace(/s$/, "")] ?? w)
+    .replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, r => "^" + [...r].map(c => ({ "⁻": "-", "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9" }[c] ?? c)).join(""));
   const expected = [...expand(point).matchAll(new RegExp("=\\s*" + value + "\\s*" + units + unitEnd, "g"))].at(-1);
   if (!expected) return undefined;
   const read = (raw: string) => {
@@ -475,7 +474,7 @@ function physicsResultMatches(point: string, answer: string): boolean | undefine
   if (!Number.isFinite(target)) return undefined;
   return [...expand(answer).matchAll(new RegExp(value + "\\s*" + units + unitEnd, "g"))].some(hit => {
     const actual = read(hit[1]!) * scales[hit[2]!]!;
-    return canonUnit(hit[3]!) === canonUnit(expected[3]!) && Number.isFinite(actual) &&
+    return hit[3] === expected[3] && Number.isFinite(actual) &&
       (Math.abs(actual - target) <= Math.max(Number.MIN_VALUE, Math.abs(target) * 0.015) ||
         /two significant figures/i.test(point) && sameToTwoSigFigs(actual, target));
   });
@@ -556,10 +555,6 @@ function proseEmbeddedPoint(point: string): boolean {
 const ANSWER_LEAD_IN =
   /^(?:(?:my|the)\s+answer\s+(?:is|would\s+be)|i\s+(?:think|believe|would\s+say|reckon)(?:\s+that)?|in\s+my\s+opinion,?)\s+/i;
 
-function stripAnswerLeadIn(answer: string): string {
-  return answer.replace(ANSWER_LEAD_IN, "");
-}
-
 export function markPart(part: QuestionPart, answer: string, calibration?: PartialCreditCalibration): MarkedPart {
   const calculation = markCalculationWorking(part, answer);
   if (calculation) return calculation;
@@ -567,7 +562,7 @@ export function markPart(part: QuestionPart, answer: string, calibration?: Parti
   // it must not defeat the very-short-answer gates, the working reader's
   // first line, or the self-retraction tail ("My answer is Reversing …"
   // reads "answer" as a self-reference and caps a correct script).
-  const trimmed = stripAnswerLeadIn((answer ?? "").trim());
+  const trimmed = ((answer ?? "").trim()).replace(ANSWER_LEAD_IN, "");
   // The authored complete answer must remain reachable. Its wording is not
   // evidence of cheating or support; the runner records actual hint exposure.
   // Limit this contract to explicitly skill-mapped content with one point per mark.

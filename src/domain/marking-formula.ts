@@ -492,55 +492,35 @@ function isNumeric(node: Node): boolean {
 
 /** Rearranged or identical: both equations hold for exactly the same values. */
 /**
- * Variable names of two equations name the same quantities. Case is compared
- * insensitively ("i₀ = I_rms/√2" for "I₀ = I_rms/√2", "p(A)" for "P(A)") —
- * unless the point itself uses two names that differ only by case ("m" and
- * "M" in one formula), where case is the only thing telling them apart.
+ * Variable names compare case-insensitively ("i₀ = I_rms/√2" for
+ * "I₀ = I_rms/√2", "p(A)" for "P(A)") — unless the point itself uses two names
+ * that differ only by case ("m" and "M" in one formula), where case is the
+ * only thing telling them apart and both sides keep their spelling. When
+ * comparable, both sides are folded to lower case so the name sets and the
+ * evaluation envs see one quantity.
  */
-function sameVariableNames(wanted: Set<string>, given: Set<string>): boolean {
-  if (wanted.size !== given.size) return false;
-  const fold = (names: Iterable<string>) => [...names].map((name) => name.toLowerCase()).sort();
-  const w = fold(wanted);
-  if (new Set(w).size !== w.length) return [...wanted].every((name) => given.has(name));
-  const g = fold(given);
-  return w.every((name, i) => name === g[i]);
+function caseFoldable(equation: Equation): boolean {
+  const names = [...variables(equation.left), ...variables(equation.right)];
+  return new Set(names.map((name) => name.toLowerCase())).size === names.length;
 }
 
-/**
- * An answer's variables renamed to the scheme's spelling when case is the
- * only difference ("g = H − TS" for "G = H − TS"): evaluation and the
- * variable-set comparison then see one quantity. Null mapping when the point
- * itself uses two names that differ only by case ("m" and "M"), where case is
- * load-bearing and the answer's spelling is kept.
- */
-function pointVariableMapping(equation: Equation): Map<string, string> | null {
-  const mapping = new Map<string, string>();
-  for (const name of [...variables(equation.left), ...variables(equation.right)]) {
-    const key = name.toLowerCase();
-    if (mapping.has(key)) return null;
-    mapping.set(key, name);
-  }
-  return mapping;
-}
-
-function alignVariables(node: Node, mapping: Map<string, string>): Node {
+function foldVars(node: Node): Node {
+  if (node.t === "var") return { ...node, name: node.name.toLowerCase() };
   if (node.t === "num") return node;
-  if (node.t === "var") return { ...node, name: mapping.get(node.name.toLowerCase()) ?? node.name };
-  if (node.t === "neg" || node.t === "sqrt") return { ...node, a: alignVariables(node.a, mapping) };
-  if (node.t === "fn") return { ...node, a: alignVariables(node.a, mapping) };
-  return { ...node, a: alignVariables(node.a, mapping), b: alignVariables(node.b, mapping) };
+  if (node.t === "neg" || node.t === "sqrt" || node.t === "fn") return { ...node, a: foldVars(node.a) };
+  return { ...node, a: foldVars(node.a), b: foldVars(node.b) };
 }
 
-function parseAnswerMemberAligned(member: string, mode: Mode, mapping: Map<string, string> | null): Node | null {
+function parseAnswerMemberFolded(member: string, mode: Mode, fold: boolean): Node | null {
   const node = parseAnswerMember(member, mode);
-  return node && mapping ? alignVariables(node, mapping) : node;
+  return node && fold ? foldVars(node) : node;
 }
 
 function sameEquation(a: Equation, left: Node, right: Node): boolean {
   const names = [...variables(a.left), ...variables(a.right)];
   const wanted = new Set(names);
   const given = new Set([...variables(left), ...variables(right)]);
-  if (wanted.size < 2 || !sameVariableNames(wanted, given)) return false;
+  if (wanted.size < 2 || wanted.size !== given.size || [...wanted].some((name) => !given.has(name))) return false;
   const all = [...wanted].sort();
   const holds = (eqLeft: Node, eqRight: Node, env: Map<string, number>) => exact(evaluate(eqLeft, env), evaluate(eqRight, env));
   // Solve one equation for a quantity it isolates, then test the other there.
@@ -585,18 +565,19 @@ export function formulaContradicted(point: string, answer: string): boolean {
   for (const mode of ["split", "whole"] as const) {
     for (const equation of pointEquations(point, mode)) {
       if (isNumeric(equation.right) || isNumeric(equation.left)) continue;
-      const wanted = new Set([...variables(equation.left), ...variables(equation.right)]);
+      const fold = caseFoldable(equation);
+      const eq = fold ? { ...equation, left: foldVars(equation.left), right: foldVars(equation.right) } : equation;
+      const wanted = new Set([...variables(eq.left), ...variables(eq.right)]);
       if (wanted.size < 2) continue;
-      const mapping = pointVariableMapping(equation);
       for (const members of chains) {
-        const parsed = members.map((member) => parseAnswerMemberAligned(member, mode, mapping));
+        const parsed = members.map((member) => parseAnswerMemberFolded(member, mode, fold));
         for (let i = 0; i + 1 < parsed.length; i++) {
           const left = parsed[i];
           const right = parsed[i + 1];
           if (!left || !right || isNumeric(left) || isNumeric(right)) continue;
           const given = new Set([...variables(left), ...variables(right)]);
-          if (!sameVariableNames(wanted, given)) continue;
-          if (sameEquation(equation, left, right)) return false;
+          if (given.size !== wanted.size || [...given].some((name) => !wanted.has(name))) continue;
+          if (sameEquation(eq, left, right)) return false;
           differs = true;
         }
       }
@@ -619,16 +600,17 @@ export function formulaEvidence(point: string, answer: string, expected: () => n
   if (!chains.length) return false;
   for (const mode of ["split", "whole"] as const) {
     for (const equation of pointEquations(point, mode)) {
-      const mapping = pointVariableMapping(equation);
+      const fold = caseFoldable(equation);
+      const eq = fold ? { ...equation, left: foldVars(equation.left), right: foldVars(equation.right) } : equation;
       const symbolic = !isNumeric(equation.right);
       for (const members of chains) {
         if (symbolic) {
           // 1. The equation itself, possibly rearranged.
-          const parsed = members.map((member) => parseAnswerMemberAligned(member, mode, mapping));
+          const parsed = members.map((member) => parseAnswerMemberFolded(member, mode, fold));
           for (let i = 0; i + 1 < parsed.length; i++) {
             const left = parsed[i];
             const right = parsed[i + 1];
-            if (left && right && !isNumeric(left) && !isNumeric(right) && sameEquation(equation, left, right) &&
+            if (left && right && !isNumeric(left) && !isNumeric(right) && sameEquation(eq, left, right) &&
               // A point that also works the formula out needs that working too:
               // the right formula with the wrong numbers is half of it.
               equation.worked.every((value) => answerValues(chains, mode).some((given) => close(given, value)))) return true;

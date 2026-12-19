@@ -84,15 +84,6 @@ function tokens(text: string): Token[] {
 
 type PhraseStep = { word: string } | { gap: true };
 
-/** Between which neighbouring tokens a sentence ends ('.', '!', '?' or a line break). */
-function sentenceBreaks(text: string, run: Token[]): boolean[] {
-  const breaks: boolean[] = [];
-  for (let i = 0; i + 1 < run.length; i++) {
-    breaks.push(/[.!?]|\n/.test(text.slice(run[i]!.end, run[i + 1]!.start)));
-  }
-  return breaks;
-}
-
 function compile(phrase: string): PhraseStep[] {
   const steps: PhraseStep[] = [];
   for (const piece of phrase.replace(/\.\.\./g, GAP).split(GAP)) {
@@ -118,7 +109,7 @@ interface PhraseHit {
 }
 
 /** Every place the phrase occurs in the token run, with whether it is negated. */
-function phraseHits(steps: PhraseStep[], run: Token[], breaks: boolean[]): PhraseHit[] {
+function phraseHits(steps: PhraseStep[], run: Token[], text: string): PhraseHit[] {
   const hits: PhraseHit[] = [];
   if (!steps.length) return hits;
   const walk = (stepIndex: number, at: number, gapNegated: boolean, first: number): void => {
@@ -136,9 +127,7 @@ function phraseHits(steps: PhraseStep[], run: Token[], breaks: boolean[]): Phras
           // A gap skips connective words, never a sentence: "stationary, then
           // death. Growth is fastest in the log phase" does not state
           // "stationary … log", while the listing "stationary, log" does.
-          let crossed = false;
-          for (let k = Math.max(0, at - 1); k < at + skip && !crossed; k++) crossed ||= breaks[k] ?? false;
-          if (crossed) break;
+          if (/[.!?]|\n/.test(text.slice(run[at - 1]!.end, run[at + skip]!.start))) break;
           let skipped = false;
           for (let k = at; k < at + skip; k++) skipped ||= negatorAt(run, k);
           walk(stepIndex + 2, at + skip + 1, gapNegated || skipped, first);
@@ -194,14 +183,13 @@ export function ruleHit(rule: MarkSchemeReject, answer: string): RejectedStateme
   const text = (answer ?? "").trim();
   if (!text) return null;
   const whole = tokens(text);
-  if ((rule.except ?? []).some((phrase) => phraseHits(compile(phrase), whole, sentenceBreaks(text, whole)).some((h) => !h.negated))) return null;
+  if ((rule.except ?? []).some((phrase) => phraseHits(compile(phrase), whole, text).some((h) => !h.negated))) return null;
   const runs = rule.scope === "answer" ? [whole] : clauseRuns(text);
   let contrast: RejectedStatement | null = null;
   for (const phrase of rule.phrases) {
     const steps = compile(phrase);
     for (const run of runs) {
-      const breaks = sentenceBreaks(text, run);
-      for (const hit of phraseHits(steps, run, breaks)) {
+      for (const hit of phraseHits(steps, run, text)) {
         const statement = { said: originalSlice(text, hit.start, hit.end), reason: rule.reason, contrastOnly: hit.negated };
         if (!hit.negated) return statement;
         contrast ??= statement;
