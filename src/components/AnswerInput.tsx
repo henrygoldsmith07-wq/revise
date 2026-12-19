@@ -48,6 +48,9 @@ export function AnswerInput({
   placeholder,
   rows = 5,
   id,
+  label = "Your answer",
+  describedBy,
+  helperContext,
   mathMode = false,
 }: {
   value: string;
@@ -55,6 +58,9 @@ export function AnswerInput({
   placeholder?: string;
   rows?: number;
   id?: string;
+  label?: string;
+  describedBy?: string;
+  helperContext?: string;
   /** Show a compact maths-symbol palette for algebra/calculation answers. */
   mathMode?: boolean;
 }) {
@@ -66,6 +72,7 @@ export function AnswerInput({
   const recognition = useRef<SpeechRecognitionLike | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const helperSuffix = helperContext ? ` for ${helperContext}` : "";
 
   // Dictation results arrive asynchronously, long after the render that
   // started them, so the callback needs the latest value rather than the one
@@ -151,20 +158,20 @@ export function AnswerInput({
       {photoDraft !== null ? (
         <div className="mb-3 space-y-2 rounded-lg border border-line p-3">
           <label className="text-sm font-medium">Check your handwritten working
-            <textarea className="field mt-2" aria-label="Handwriting transcription" rows={5} value={photoDraft} onChange={(e) => setPhotoDraft(e.target.value)} />
+            <textarea className="field mt-2" aria-label={`Handwriting transcription${helperSuffix}`} rows={5} value={photoDraft} onChange={(e) => setPhotoDraft(e.target.value)} />
           </label>
           <div className="flex gap-2">
-            <Button type="button" size="sm" onClick={() => {
+            <Button type="button" size="sm" aria-label={`Use this transcription${helperSuffix}`} onClick={() => {
               emitChange(valueRef.current ? `${valueRef.current}\n${photoDraft}` : photoDraft);
               setPhotoDraft(null);
               setStatus("Your checked transcription has been added to the answer.");
             }}>Use this transcription</Button>
-            <Button type="button" size="sm" variant="ghost" onClick={() => setPhotoDraft(null)}>Discard</Button>
+            <Button type="button" size="sm" variant="ghost" aria-label={`Discard${helperSuffix}`} onClick={() => setPhotoDraft(null)}>Discard</Button>
           </div>
         </div>
       ) : null}
       <label htmlFor={id} className="sr-only">
-        Your answer
+        {label}
       </label>
       <textarea
         ref={textareaRef}
@@ -174,7 +181,8 @@ export function AnswerInput({
         rows={rows}
         placeholder={placeholder ?? "Write your answer as you would in the exam…"}
         className="field nice-scroll resize-y font-normal text-base leading-6"
-        aria-label={id ? undefined : "Your answer"}
+        aria-label={id ? undefined : label}
+        aria-describedby={describedBy}
       />
       <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
         <Button
@@ -183,6 +191,7 @@ export function AnswerInput({
           type="button"
           onClick={toggleVoice}
           aria-pressed={listening}
+          aria-label={`${listening ? "Stop dictation" : "Dictate"}${helperSuffix}`}
           className={cx("min-h-10 max-sm:min-h-11", listening && "text-danger")}
           title={speechAvailable ? "Dictate your answer" : "Speech recognition unavailable in this browser"}
         >
@@ -198,7 +207,7 @@ export function AnswerInput({
             </>
           )}
         </Button>
-        <Button size="sm" variant="ghost" type="button" onClick={() => fileInput.current?.click()} className="min-h-10 max-sm:min-h-11">
+        <Button size="sm" variant="ghost" type="button" aria-label={`Photo of working${helperSuffix}`} onClick={() => fileInput.current?.click()} className="min-h-10 max-sm:min-h-11">
           <PhotoIcon size={ICON_SIZE.sm} aria-hidden />
           Photo of working
         </Button>
@@ -208,7 +217,7 @@ export function AnswerInput({
           accept="image/*"
           capture="environment"
           className="sr-only"
-          aria-label="Upload photo of handwritten working"
+          aria-label={`Upload photo of handwritten working${helperSuffix}`}
           onChange={(e) => {
             const file = e.target.files?.[0];
             if (file) void onPhoto(file);
@@ -223,6 +232,7 @@ export function AnswerInput({
             onClick={() => setMathOpen((open) => !open)}
             aria-expanded={mathOpen}
             aria-controls={id ? `${id}-math-tools` : undefined}
+            aria-label={`Maths symbols${helperSuffix}`}
             className="min-h-10 max-sm:min-h-11"
           >
             Maths symbols
@@ -238,7 +248,8 @@ export function AnswerInput({
         <div
           id={id ? `${id}-math-tools` : undefined}
           className="mt-2 rounded-lg border border-line bg-surface2 p-2"
-          aria-label="Maths symbols"
+          role="group"
+          aria-label={`Maths symbols${helperSuffix}`}
         >
           <p className="text-[10px] uppercase tracking-wide text-ink3 font-semibold mb-1.5">
             Insert at cursor
@@ -249,7 +260,7 @@ export function AnswerInput({
                 key={token.id}
                 type="button"
                 title={token.title}
-                aria-label={token.title}
+                aria-label={`${token.title}${helperSuffix}`}
                 onClick={() => insertMath(token.id)}
                 className="min-w-10 min-h-10 max-sm:min-w-11 max-sm:min-h-11 rounded-lg border border-line bg-surface px-2 text-sm font-medium text-ink hover:border-ink3 active:scale-[0.98]"
               >

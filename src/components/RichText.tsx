@@ -124,10 +124,11 @@ export function toHtml(markdown: string): string {
     .join("");
 }
 
-export function RichText({ children, className }: { children: string; className?: string }) {
+export function RichText({ children, className, id }: { children: string; className?: string; id?: string }) {
   const html = useMemo(() => toHtml(children ?? ""), [children]);
   return (
     <div
+      id={id}
       className={`text-sm leading-relaxed text-ink2 space-y-3 [&_h3]:text-sm [&_h4]:text-sm ${className ?? ""}`}
       // Safe by construction: every path through toHtml escapes its input
       // before adding markup, and KaTeX output is generated, not user text.

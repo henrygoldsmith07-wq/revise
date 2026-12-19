@@ -22,9 +22,12 @@ import { prepareAiEgress } from "@/ai/egress";
 import {
   EXTRACTION_LIMITS,
   LEGACY_MARK_SCHEME_DIVIDER,
+  PHOTO_BATCH_LIMIT,
   checkExtractionInput,
+  describePdfRead,
   markSchemeFromUpload,
   markSchemeSourceFor,
+  readPhotoBatch,
   splitLegacyExtractionText,
 } from "@/domain/paper-extraction";
 
@@ -196,5 +199,174 @@ describe("provider error text never reaches the browser", () => {
     expect(failure).toBeInstanceOf(actual.ProviderHttpError);
     expect(String((failure as Error).message)).toBe("anthropic 400");
     expect(String((failure as Error).message)).not.toMatch(/Anna|acct_42/);
+  });
+});
+
+describe("paper photo batches preserve readable pages and report the outcome", () => {
+  it("keeps successful pages when another photo fails, without exposing thrown details", async () => {
+    const outcome = await readPhotoBatch(["one", "two", "three"], async (file) => {
+      if (file === "two") throw new Error("secret provider detail");
+      return file === "three" ? { text: "", note: "unclear image" } : { text: `text ${file}` };
+    });
+
+    expect(outcome.text).toBe("text one");
+    expect(outcome.status).toContain("1 photo read and added");
+    expect(outcome.status).toContain("Could not read photos 2 and 3");
+    expect(outcome.status).toContain("unclear image");
+    expect(outcome.status).not.toContain("secret provider detail");
+  });
+
+  it("treats whitespace-only OCR as unreadable without dropping readable pages", async () => {
+    const outcome = await readPhotoBatch(["blank", "readable"], async (file) =>
+      file === "blank"
+        ? { text: " \n\t ", note: "blank page" }
+        : { text: "  readable text\n" },
+    );
+
+    expect(outcome.text).toBe("  readable text\n");
+    expect(outcome.status).toContain("1 photo read and added");
+    expect(outcome.status).toContain("Could not read photo 1");
+    expect(outcome.status).toContain("blank page");
+  });
+
+  it("keeps the 12-photo cap and says how many photos remain", async () => {
+    const files = Array.from({ length: PHOTO_BATCH_LIMIT + 2 }, (_, index) => `photo-${index + 1}`);
+    const read: string[] = [];
+    const outcome = await readPhotoBatch(files, async (file) => {
+      read.push(file);
+      return { text: `text ${file}` };
+    });
+
+    expect(read).toHaveLength(PHOTO_BATCH_LIMIT);
+    expect(read).not.toContain(`photo-${PHOTO_BATCH_LIMIT + 1}`);
+    expect(outcome.text.split("\n\n")).toHaveLength(PHOTO_BATCH_LIMIT);
+    expect(outcome.status).toContain(`${PHOTO_BATCH_LIMIT} photos read and added`);
+    expect(outcome.status).toContain("remaining 2 photos");
+  });
+
+  it("leaves text empty when every photo fails and deduplicates the provider note", async () => {
+    const outcome = await readPhotoBatch(["one", "two"], async () => ({ text: "", note: "AI features are off" }));
+
+    expect(outcome.text).toBe("");
+    expect(outcome.status).toContain("Could not read photos 1 and 2");
+    expect(outcome.status.match(/AI features are off/g)).toHaveLength(1);
+  });
+
+  it("asks for a photo when the selection is empty", async () => {
+    const outcome = await readPhotoBatch([], async () => ({ text: "unexpected" }));
+
+    expect(outcome).toEqual({ text: "", status: "Choose at least one photo." });
+  });
+});
+
+describe("PDF reads report one honest combined outcome", () => {
+  it("separates pages read from readable text added to the draft", () => {
+    const status = describePdfRead({
+      textAdded: true,
+      pagesRead: 3,
+      totalPages: 3,
+      looksScanned: false,
+      matchedTitle: null,
+      wrongSubject: false,
+    });
+
+    expect(status).toContain("3 pages read; readable text was added to your draft");
+    expect(status).not.toContain("3 pages read and added");
+    expect(status).not.toContain("no readable text");
+  });
+
+  it("uses the singular page word for one page", () => {
+    const status = describePdfRead({
+      textAdded: true,
+      pagesRead: 1,
+      totalPages: 1,
+      looksScanned: false,
+      matchedTitle: null,
+      wrongSubject: false,
+    });
+
+    expect(status).toContain("1 page read; readable text was added to your draft");
+  });
+
+  it("keeps the no-readable-text guidance when nothing could be read", () => {
+    const status = describePdfRead({
+      textAdded: false,
+      pagesRead: 2,
+      totalPages: 2,
+      looksScanned: true,
+      matchedTitle: null,
+      wrongSubject: false,
+    });
+
+    expect(status).toContain("That PDF has no readable text (likely a scan) — photograph the pages or paste the text instead.");
+  });
+
+  it("discloses the page cap instead of silently reading only the first pages", () => {
+    const status = describePdfRead({
+      textAdded: true,
+      pagesRead: 60,
+      totalPages: 100,
+      looksScanned: false,
+      matchedTitle: null,
+      wrongSubject: false,
+    });
+
+    expect(status).toContain("60 pages read; readable text was added to your draft");
+    expect(status).not.toContain("60 pages read and added");
+    expect(status).toContain("Only the first 60 of 100 pages were read");
+    expect(status).toContain("remaining 40 pages");
+  });
+
+  it("does not claim a capped unreadable PDF was fully checked", () => {
+    const status = describePdfRead({
+      textAdded: false,
+      pagesRead: 60,
+      totalPages: 100,
+      looksScanned: true,
+      matchedTitle: null,
+      wrongSubject: false,
+    });
+
+    expect(status).toContain("No readable text was found in the first 60 of 100 pages read");
+    expect(status).toContain("remaining 40 pages");
+    expect(status).not.toContain("That PDF has no readable text");
+  });
+
+  it("warns when a sparse text layer looks like a scan", () => {
+    const status = describePdfRead({
+      textAdded: true,
+      pagesRead: 4,
+      totalPages: 4,
+      looksScanned: true,
+      matchedTitle: null,
+      wrongSubject: false,
+    });
+
+    expect(status).toContain("looks like a scan");
+    expect(status).toContain("check the added text before extracting");
+  });
+
+  it("combines the wrong-subject warning instead of overwriting the read outcome", () => {
+    const status = describePdfRead({
+      textAdded: false,
+      pagesRead: 1,
+      totalPages: 1,
+      looksScanned: true,
+      matchedTitle: "Biology Unit 3",
+      wrongSubject: false,
+    });
+    expect(status).not.toContain("Biology Unit 3");
+
+    const combined = describePdfRead({
+      textAdded: false,
+      pagesRead: 1,
+      totalPages: 1,
+      looksScanned: true,
+      matchedTitle: "Biology Unit 3",
+      wrongSubject: true,
+    });
+
+    expect(combined).toContain("no readable text");
+    expect(combined).toContain("That file matches Biology Unit 3, which belongs to a different subject");
   });
 });

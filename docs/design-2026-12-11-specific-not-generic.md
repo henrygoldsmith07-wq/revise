@@ -1527,3 +1527,1653 @@ teacher-class states were not visually proven without an authorised account or
 fixture. Onboarding has no real analytics baseline, so no conversion-lift claim
 is made. A fresh verify of this later docs-only records commit is not claimed.
 Round 11's budget and every merge/push remain Henry's decisions.
+
+## Round 17 (18 December 2026): honest past-paper failure recovery
+
+The routine pinned skill revision 34, but the installed, enabled skill is
+revision 35. Both were read; the current installed revision was used. This was
+a small app-screen fix, so the swarm, new-direction, paywall, SEO, store and
+motion-library routes were deliberately skipped. No theme, signature move or
+storage/AI behaviour changed.
+
+**Evidence and idea.** `UploadPaper` in `src/app/papers/page.tsx` catches an
+exception around extraction and saving. Its old message said "the paper is
+still saved as text", but an exception can happen before `saveExtracted` runs.
+The idea sentence stays the existing one: Revise feels like an examiner's mark
+scheme because it tells the truth about what happened. The user benefit is a
+learner who can retry without believing an unsaved upload exists or accidentally
+saving it twice.
+
+**Change.** The catch now says that extraction could not be completed, the
+pasted text is still in the form, and the learner should check **Your papers**
+before retrying so it is not saved twice. The existing status paragraph is now
+`role="status"` with `aria-live="polite"` and `aria-atomic="true"`. No extraction,
+quality-gate, IndexedDB or network code changed. The existing mobile UI suite
+gains a source contract, and new `e2e/paper-upload-error.spec.ts` injects a
+UUID failure before `saveExtracted` to exercise the real rendered catch path.
+
+**Research actually inspected.** Inspicado's tenth check at 22:06 UTC returned
+HTTP 503, so no Inspicado product screen is claimed. Public official material
+read at about 22:09 UTC:
+
+- [Save My Exams Smart Mark](https://www.savemyexams.com/study-tools/smart-mark/):
+  hints, typed/handwritten submission, feedback and an improve-answer step.
+  Public page only; no logged-in marking flow or vendor accuracy claim verified.
+- [Anki filtered decks](https://docs.ankiweb.net/filtered-decks.html), resolved
+  to `https://docs.ankiweb.net/manual/filtered-decks`: filtered/custom study,
+  previewing, cramming and failed-card review.
+- [Quizlet flashcards help](https://help.quizlet.com/hc/en-ca/articles/360030988091-Studying-with-Flashcards):
+  flipping, arrow navigation and Still learning/Know sorting. Help only.
+- [Knowt Practice Test help](https://help.knowt.com/en/articles/10714642-how-do-i-use-practice-test-mode):
+  options, feedback, retaking missed questions and previous-session history.
+  Help only; no account flow exercised.
+
+These references support the existing feedback/retry patterns; no new
+competitor mechanic, wording, branding or assets were copied. The broader
+existing review remains `Revise-competitor-review.md`; coverage is not claimed
+to be exhaustive.
+
+**Verification.** Final focused Vitest: 6/6 in `mobile-exam-ui.test.ts`; related
+AI-egress, paper-topic-mapping and official-papers suites: 36/36. Both
+`type-check` and `type-check:strict` pass. ESLint on the three changed code/test
+files passes with the repository as working directory. Chromium fault-injection
+passed on desktop and again in the final 390x844 phone run: the new status is
+visible, the draft value is unchanged, Extract is enabled, no paper is saved,
+and body `scrollWidth` is 390. The successful phone image was inspected; the
+desktop failure capture was also inspected. The first browser attempt failed
+only because the exact wrapping-label locator stopped matching after the
+textarea gained a value; the stable placeholder locator fixed the test, not the
+product.
+
+**Not confirmed.** Full `npm run verify`, production build and performance
+budget were not run. Final full-repo `lint:check` attempts timed out on the
+loaded machine; an earlier full lint passed before the new e2e file was added,
+but that is not claimed as a final-tree pass. Real screen reader, physical
+device, blind review, CI, staging and live security checks remain unchecked.
+No Notion write, commit, push, merge, deploy or publish was made. Files changed:
+`src/app/papers/page.tsx`, `tests/mobile-exam-ui.test.ts`,
+`e2e/paper-upload-error.spec.ts`, this design log and `BACKLOG.md`. Next parked
+item: a quiet-machine full verify and Henry's existing integration decisions.
+
+## Round 18 (18 December 2026): saved paper originals stay reachable
+
+**Done.** One small local improvement is implemented on top of round 17's
+uncommitted work. Focused checks pass; final production verification is not
+confirmed.
+
+**Scope, idea and design check.** The routine requested skill revision 34;
+`read_agent` shows revision 35 installed. Revision 34 was read and its small-fix
+route used: steps 1, 3 and 7, the relevant step 6 state and form guidance, and
+the step 15 checks touching this change. The idea sentence is: "This paper list
+feels like an examiner's source folder because the learner can reopen the exact
+uploaded words beside the extracted questions, and the useful moment is checking
+or copying the original rather than trusting a vague saved message." No new
+signature move, theme, font, accent, radius or motion was added. The closest
+default is the existing dense dashboard list; only a native disclosure was
+extended. The disclosure mechanics would swap to another revision app, but the
+content and recovery job are this learner's own Revise paper. This is a usability
+fix, not a new brand idea. Self-review only; no blind review.
+
+**Evidence.** `Paper.sourceText` and `markSchemeText` were written by
+`UploadPaper`, but a repository-wide search found no interface that read them.
+Questionless rows had no re-extraction action and their paper actions were
+disabled. The no-provider message nevertheless said the saved paper could be
+extracted later, while successful extraction cleared the form and asked the
+learner to compare against an original that was no longer visible. The smallest
+safe fix was to expose the existing local text, not to change saving or add a new
+AI path.
+
+**Research actually inspected.** Inspicado's eleventh check at about 23:00 UTC
+returned HTTP 503, so no Inspicado product screen is claimed. Public official
+pages read in this round:
+
+- [Quizlet document scanning](https://help.quizlet.com/hc/en-us/articles/360030936511-Creating-a-set-by-scanning-a-document):
+  platform, subscription and age-consent limits; website import remains available.
+- [Quizlet importing content](https://help.quizlet.com/hc/en-us/articles/360029977151-Creating-sets-by-importing-content):
+  structured rows and an explicit save/publish step.
+- [Plumi](https://tryplumi.app/): source mark schemes beside feedback and an
+  explicit warning that AI marking can make mistakes.
+- [cookie](https://cookie.education/): PDFs become a question list, sample output
+  can be checked before saving, and original notes remain available.
+- [AI Marking](https://aimarking.ai/): paper and mark-scheme upload plus visible
+  marking states. Vendor accuracy and privacy claims were not verified.
+- [MarkMe](https://markme.com/): provisional mark wording, per-mark feedback and
+  a visible marking state. Vendor counts and outcomes were not verified.
+- [Save My Exams past papers](https://www.savemyexams.com/study-tools/past-papers/):
+  exam conditions, result analysis and technique refinement.
+- [StudySmarter notes](https://www.studysmarter.co.uk/features/notes/): original
+  notes stay as written and suggested cards can be kept selectively.
+
+These are public pages, not logged-in flows, and coverage is not exhaustive. The
+adapted idea is to keep the source available while generated output is checked.
+No branding, assets, vendor claims or wording were copied.
+
+**Change.** `PaperSourceDetails` adds a native disclosure to each source-bearing
+paper in **Your papers**. Its accessible name includes the paper title, its phone
+target is at least 44px, and long content is added to the page only while open.
+The question paper and optional mark scheme wrap inside a contained vertical
+scroll area. Source-less papers render no empty control. Recovery, no-question,
+quality-rejection and success copy now points to **View original text** instead
+of implying a direct re-extraction route. The learner can copy the original and
+retry. No save, AI, storage-schema, network or analytics behaviour changed.
+
+**Verification.** The two new source-contract unit tests failed before the page
+fix and pass after it. The first browser baseline was invalid because the fixture
+used the first seeded card's Biology subject while onboarding had selected
+Physics; the fixture now reads the enrolled subject from settings. No valid
+pre-fix browser baseline is claimed. Final focused Vitest: 66/66 tests across 9
+files. Both `type-check` and `type-check:strict` pass. Changed-file ESLint passes
+from the repository root on the final files. Final Chromium run: both
+`paper-source-text.spec.ts` and round 17's `paper-upload-error.spec.ts` pass.
+The source journey covers keyboard open/close, mouse reopen, conditional content
+removal, the source-less empty case, optional mark-scheme text, a 240-character
+unbroken string, and body `scrollWidth` at 390 and 1440 pixels. Phone and desktop
+images were inspected. A script-like upload renders as text: no image element is
+created and the injected marker stays undefined.
+
+**Not confirmed.** A final production-build attempt hit Playwright's 300,000ms
+webServer timeout before the tests ran. The earlier completed build was on the
+pre-fix tree and is not final-tree evidence. Full `npm run verify`, the final
+production build, performance budget, full-repository lint and slow-network
+checks were not completed. Real screen readers, physical devices, blind review,
+CI, staging and live security checks remain unchecked. No motion or haptics
+changed, and no-script behaviour was not checked.
+
+**Security and loop scope.** The new output path has a local XSS regression check;
+the existing AI-egress suite also passes, and no new upload or network path was
+added. The other security rows were not re-audited in this small round. The work
+ran solo with no helpers. The routine schedule, permissions and skill were not
+changed. `BACKLOG.md` was read at the start and updated at the end: 1 attempt,
+1 accepted, 0 rejected, 0 escalated; cost not measured and no accepted-rate
+threshold is set. OpenBot reported 117 skipped runs because the previous run had
+not finished; the schedule was left unchanged as the routine instructed.
+
+**Skipped and parked.** Swarm and helper tiers were unnecessary for one contained
+screen. New brand directions, SEO, paywall, store and motion-library work were
+not touched. A one-click restore into the upload form remains parked because it
+must not overwrite a learner's current draft or create duplicates; the new
+copyable original is the complete small slice. Next parked item: a quiet-machine
+full verify and Henry's existing integration decisions. No Notion write, commit,
+push, merge, deploy or publish was made. Files changed in this round:
+`src/app/papers/page.tsx`, new `tests/paper-source-text.test.ts`, new
+`e2e/paper-source-text.spec.ts`, this design log and `BACKLOG.md`. Round 17's
+other uncommitted files were preserved.
+
+## Round 19 (18-19 December 2026): photo batches keep every readable page
+
+**Done.** One small local improvement is implemented on top of rounds 17-18's
+uncommitted work. Focused checks pass; full production verification is not confirmed.
+
+**Idea sentence.** This upload panel feels like an examiner's paper tray because
+each readable page stays with the learner's draft and the panel says exactly
+what still needs attention; the useful moment is finishing a mixed batch without
+reselecting or wondering what happened.
+
+**Feature card.**
+
+- **Job and labelled evidence.** A learner photographing several paper or mark-
+  scheme pages needs every readable page kept and an honest batch outcome.
+  Evidence is **proven in code**: `photograph` silently slices the selection to
+  12 and wraps the whole loop in one `try`, so one thrown file prevents all
+  previously read pages from reaching the draft. No learner complaint or usage
+  count is claimed.
+- **Entry and happy path.** The existing **Photograph paper** and **Photograph
+  mark scheme** inputs keep their labels and 12-photo cap. Selected files go
+  through the existing `imageForAi` and `aiOcr` path; readable text is appended
+  once to the existing draft and a polite status reports the result.
+- **Inputs and states.** Empty selection, all readable, mixed readable/
+  unreadable, all unreadable, and over 12 photos have explicit outcomes. A
+  thrown file is contained to that photo; provider notes are deduplicated and
+  thrown error details are not displayed. Existing typed text is never cleared.
+- **Data and dependency.** The only new persistent behaviour is none: the helper
+  returns text and status to the same React draft, with no new stored field,
+  account, integration, permission, payment, tracker or AI send. The existing AI
+  consent and egress gates remain the only route. If AI is unavailable, the
+  failure says so and paste/type remains available. No new setting or off route
+  is needed; Settings → AI already turns the existing sender off.
+- **Cut line and conflicts.** The smallest slice keeps the cap and current OCR
+  provider, adds no retry button, upload server, schema or analytics event, and
+  changes no PDF or question-extraction behaviour. It shares the existing status
+  region rather than adding a second notification job. Upkeep is one pure batch
+  helper, its unit contract and the existing component journey.
+- **Data life and retirement.** Files remain learner-managed and are not newly
+  retained; only the already-existing editable draft receives successful OCR
+  text. There is no new user-data store to export or delete and no new retirement
+  route. No launch baseline, success event, guardrail window or keep/change/
+  remove date is set; Henry owns any live rollout and measurement decision.
+- **Pass check.** Focused unit tests prove call count, preserved text, empty
+  input, partial/all failure, deduplicated notes and the 12-photo boundary.
+  Chromium must exercise loading, mixed success/error, over-limit success and
+  all-failure preservation at 390 and 1440 pixels with no sideways scroll.
+- **Security scope.** No file validation, consent, egress, provider or storage
+  rule changes. Re-run the existing AI-egress/path tests and the affected
+  prompt-injection, XSS and upload rows; unchanged rows from the earlier audit
+  are not claimed as a fresh full security review.
+
+**Research actually inspected.** Inspicado's twelfth check at about 23:48 UTC
+returned HTTP 503, so no Inspicado product screen is claimed. Broad official-
+product searches covered direct revision, past-paper marking and adjacent study
+apps. Public pages read one by one were [Quizlet study-guide upload](https://quizlet.com/study-guides/upload),
+which shows a visible `0/100,000 characters` input counter; [Knowt](https://knowt.com/),
+whose public PDF/image study-tool claims were not verified; [MarkScheme](https://markscheme.app/),
+which presents papers beside mark schemes and feedback; and [MasteryMind past
+papers](https://masterymind.co.uk/features/past-papers), which tells learners to
+review extracted text, keep originals and expect extraction or marking to fail.
+These are public pages, not logged-in flows; coverage is not exhaustive and no
+branding, assets, vendor claims or wording were copied. The adapted idea is
+visible batch limits and preservation of readable source material.
+
+**Design check.** The closest default is the existing dense upload panel; only
+its batch outcome changes. No theme, signature move, font, accent, radius or
+motion is added. The status mechanic would swap to another revision app, but the
+pages, mark scheme and draft are this learner's own Revise material. Self-review
+only; no blind review.
+
+**Change.** `readPhotoBatch` in `src/domain/paper-extraction.ts` keeps the
+sequential OCR path and 12-photo cap, contains a failure to its own file, and
+returns the successful text beside one honest status. `UploadPaper.photograph`
+appends only non-empty returned text and clears the previous status when a new
+batch starts. The status counts readable photos, numbers unread photos, says how
+many were left out by the cap and deduplicates provider notes. Thrown error
+details are not displayed. No provider, consent, egress, file-validation,
+storage-schema, permission or network rule changed.
+
+**Verification.** Before the implementation, all four new unit tests failed
+because `readPhotoBatch` did not exist; the other 12 hardening tests passed. After
+it, `ai-path-hardening.test.ts` passed 16/16. The final related run passed 102/102
+tests in seven files: AI path hardening, AI egress, API route behaviour, mobile
+exam UI, saved paper source, paper topic mapping and official papers. Both type
+checks and changed-file ESLint passed again after the final test edit. The
+tracked-file `git diff --check` passed; the new untracked browser spec was
+covered by ESLint and both type checks.
+
+**Browser evidence.** The first final-code Chromium run passed all three
+journeys: the new photo-batch flow, round 18's source-text flow and round 17's
+failed-extraction flow. The new journey exercised the loading label, a mixed
+batch with two readable pages and one failure, a 13-photo selection capped at 12,
+and an all-failed batch that left the draft byte-for-byte unchanged. OCR call
+counts of 3, 15 and 17 prove the expected work and cap. The AI route was mocked;
+no provider or real learner record was used. The first phone captures did not
+include the status below the fold, so they were not used as visual evidence. A
+capture-only edit scrolled each status into view and the new journey passed again.
+The corrected 390px partial, limit and error images and the 1440px partial image
+were inspected: the messages wrap readably and the body has no sideways scroll.
+
+**Security and scope.** The 102-test run includes 24 AI-egress, 42 API-route and
+16 path-hardening tests. A dedicated case proves a thrown secret-like detail is
+not copied into the status. Existing prompt fencing, output encoding, image
+metadata handling, consent and server payload checks were not changed. A fresh
+full 14-row security audit, real provider test and live staging review were not
+performed and are not claimed.
+
+**Not confirmed.** Full `npm run verify`, a production build, performance budget,
+full-repository lint, slow-network checks, real screen readers, physical devices,
+no-script behaviour, independent blind review, CI and staging remain unrun. The
+browser evidence comes from a local Next.js dev server, not a production build.
+
+**Observation and parked work.** The status sits below the initial phone
+viewport. The existing polite live region announces it, and the corrected images
+prove it is readable after scrolling; no automatic scroll or focus change was
+added without evidence that it helps. Automatic focus/scroll is parked until
+missed outcomes are measured or Henry calls for it. One-click restoration into
+the upload form also remains parked because it must preserve current drafts and
+prevent duplicates. Next parked item: a quiet-machine final production verify
+and Henry's integration decisions.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated;
+cost not measured and no accepted-rate threshold is set. OpenBot reported 16
+skipped runs at the start because the last run had not finished; the routine was
+not changed. No Notion write, commit, push, merge, deploy or publish was made.
+Files changed in this round: `src/domain/paper-extraction.ts`,
+`src/app/papers/page.tsx`, `tests/ai-path-hardening.test.ts`, new
+`e2e/paper-photo-batch.spec.ts`, this design log and `BACKLOG.md`. Round 17-18's
+other uncommitted files were preserved.
+
+## Round 20 (19 December 2026): questionless papers explain the next safe step
+
+**Done.** One small local copy and empty-state improvement is implemented on top
+of rounds 17-19's uncommitted work. Focused unit, type, lint and Chromium checks
+pass. Full production verification is not confirmed.
+
+**Idea sentence.** This paper card feels like an examiner's paper tray because
+the learner's original and the next safe action stay beside the paper, and the
+learner can tell why its actions are unavailable without hunting back through
+the upload form.
+
+**Evidence and cut line.** Code inspection proved that a paper with no
+`questionIds` renders Plan prep, Practise paper and Full exam conditions as
+disabled, while the recovery instruction existed only in the upload panel's
+transient status. This was a code-backed empty-state finding, not a learner
+complaint or usage count. The smallest slice adds explanatory text only. It does
+not add one-click restoration, change saving or extraction, or alter any trust,
+AI, storage, schema, network or permission rule. No feature card is required for
+a copy tweak that changes no behaviour; the state and accessibility checks are
+recorded below.
+
+**Inputs and states.** The card reads the existing `questionIds`, `sourceText`
+and `markSchemeText` fields. A source-bearing questionless paper says to use View
+original text above, copy the original and paste it into Upload a paper to retry.
+A source-less questionless paper says to paste the paper text into Upload a paper
+and retry. Papers with questions are unchanged. Existing disabled actions stay
+disabled, existing drafts and saved rows are not written, and no new loading or
+error control is introduced. The copy says only that the paper currently has no
+questions; it does not invent why they are absent.
+
+**Research actually inspected.** Inspicado's thirteenth check at about 00:14 UTC
+on 19 December returned HTTP 503 and its temporary-offline page, so no Inspicado
+product screen is claimed. Broad public searches covered direct past-paper
+marking, OCR/upload and adjacent revision apps. Pages opened and read one by one
+were [PaperStack](https://paperstack.cc/), whose public landing page exposes product
+navigation and AI-grading claims but no complete logged-in flow;
+[Open Past Paper](https://openpastpaper.com/), whose public page describes topic
+filters, flipping between a question and its full mark scheme, an exam builder and
+a photo answer checker; and [Save My Exams Smart Mark](https://www.savemyexams.com/study-tools/smart-mark/),
+whose public page describes typed or handwritten answers and mark-scheme-aligned
+feedback. Save My Exams returned a signed-out account-endpoint 401; no sign-in was
+attempted. Vendor claims were not independently verified, no logged-in flows were
+inspected, and coverage is not exhaustive. The adapted idea is keeping the source
+and next action visible at the moment of need. No branding, assets, screens or
+wording were copied.
+
+**Design check.** The closest default is the existing dense paper card with three
+disabled buttons. Only its explanation changes. No theme, signature move, font,
+accent, radius or motion is added. Self-review and the swap check find the copy
+tied to this learner's own paper, saved original and Revise upload route. No blind
+review was performed.
+
+**Change.** `src/app/papers/page.tsx` renders a plain, wrapping explanation beside
+the disabled actions only when `paper.questionIds.length` is zero. The two copy
+variants use the existing source fields and leave every action and data path
+unchanged. `tests/paper-source-text.test.ts` pins the source-aware contract.
+`e2e/paper-source-text.spec.ts` now checks both variants, all three disabled
+actions, keyboard source disclosure, XSS-safe text rendering and 390/1440 px
+overflow, and captures the recovery state at both widths.
+
+**Verification.** Before the UI edit, the new unit contract failed for the
+intended reason: the questionless conditional and recovery copy were absent; the
+two existing source tests passed. After the edit, the focused run passed 71/71
+tests in seven files: source text, mobile exam UI, AI path hardening, official
+papers, paper topic mapping, exam paper selection and past-paper coverage. Both
+`npm run type-check` and `npm run type-check:strict` passed. The repository's full
+`npm run lint:check` passed. An initial changed-file ESLint invocation was
+mis-invoked from the wrong working directory and found no files; it was not a
+code failure, and the full repository lint was run instead. `git diff --check`
+passed.
+
+**Browser evidence.** The final local Next.js development-server run passed all
+three Chromium journeys: the new source/recovery spec, round 19's photo-batch
+spec and round 17's failed-extraction spec. The source journey exercised both
+questionless variants, disabled actions, keyboard opening and closing, lazy long
+text, script-like text and phone/desktop overflow. The final 390 px and 1440 px
+recovery images were inspected: the explanation wraps readably, the disabled
+actions remain visible, and the body has no sideways scroll. This is development-
+server evidence, not a production-build result.
+
+**Not confirmed.** Full `npm run verify`, a production build, performance budget,
+slow-network checks, real screen readers, physical devices, no-script behaviour,
+independent blind review, CI and staging remain unrun. No fresh full security
+audit or real provider test was performed. No new data, AI send, integration or
+permission was added, so those paths were not changed by this round.
+
+**Parked work.** One-click restoration into the upload form remains parked because
+it must preserve current drafts and prevent duplicates. The official-paper
+confirmation button's zero-confirmed semantics also remain parked for Henry: the
+current call can save all extracted questions as ordinary practice-only when no
+rows are confirmed, and the intended contract is not documented clearly enough to
+change safely in this design round. No trust gate is bypassed by the existing
+question-level confirmation checks. Next parked item: a quiet-machine final
+production verify and Henry's integration decisions.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated;
+cost not measured and no accepted-rate threshold is set. OpenBot reported 8
+skipped runs at the start because the last run had not finished; the routine was
+not changed. No Notion write, commit, push, merge, deploy or publish was made.
+Files changed in this round: `src/app/papers/page.tsx`,
+`tests/paper-source-text.test.ts`, `e2e/paper-source-text.spec.ts`, this design
+log and `BACKLOG.md`. Round 17-19's other uncommitted files were preserved.
+
+## Round 21 (19 December 2026): blank photo pages stay out of the draft
+
+**Done.** One small local improvement is implemented on top of rounds 17-20's
+uncommitted work. Focused unit, type, lint and Chromium checks pass. Full
+production verification is not confirmed.
+
+**Idea sentence.** This upload panel feels like an examiner's paper tray because
+only pages with readable text join the learner's draft, and every blank or failed
+page is named honestly.
+
+**Feature card.**
+
+- **Job and labelled evidence.** A learner photographing paper or mark-scheme
+  pages needs blank OCR output to stay out of the draft and be reported as
+  unreadable. Code inspection proved that `readPhotoBatch` checked only
+  truthiness, so whitespace-only text was counted as read. This is **proven in
+  code**, not a learner complaint or usage count.
+- **Entry and states.** The existing **Photograph paper** and **Photograph mark
+  scheme** inputs keep their labels, sequential OCR path and 12-photo cap.
+  Nonblank text is appended once; whitespace-only output follows the existing
+  numbered failure path. Empty selections, thrown errors, mixed batches,
+  all-failed batches and the cap retain their existing outcomes. Existing typed
+  text is not cleared by this helper.
+- **Data and cut line.** No new persistent field, account, integration,
+  permission, payment, tracker or AI send is added. The only production change
+  is the blank-text predicate in `src/domain/paper-extraction.ts`; provider,
+  consent, egress, storage, schema, network, save and trust behaviour stay
+  unchanged. No new data life or retirement route is needed.
+- **Pass and security check.** The new unit contract was red before the fix and
+  green afterward. The existing browser journey now includes a whitespace-only
+  response beside a thrown HTTP failure and readable pages. Thrown details stay
+  out of the status, and the existing AI consent and egress gates are unchanged.
+
+**Research actually inspected.** Inspicado's fourteenth check at about 00:33 UTC
+on 19 December returned HTTP 503 and its temporary-offline page, so no Inspicado
+product screen is claimed. Broad public searches covered direct past-paper
+marking, photo upload and adjacent revision apps. Pages opened and read one by
+one were [Apollo](https://apollolearn.app/), whose public page presents photo-
+based paper marking and point-by-point scheme feedback; [ExamMark](https://www.exammark.com/mock-papers),
+whose public page describes uploading completed work and photographed pages;
+[Momentum Studies](https://www.momentumstudies.com/), whose public page presents
+topical papers, mark schemes and review tools; and [Save My Exams past papers](https://www.savemyexams.com/study-tools/past-papers/),
+whose public page organises papers and mark schemes by year and difficulty.
+No logged-in flows were inspected, vendor claims were not independently
+verified, and coverage is not exhaustive. The adapted idea is honest handling
+of source pages, not branding, assets, screens or wording.
+
+**Design check.** The closest default is the existing dense upload panel; only
+its batch outcome changes. No theme, signature move, font, accent, radius or
+motion is added. Self-review and the swap check find the behaviour tied to this
+learner's own photos, readable text and Revise draft. No blind review was
+performed.
+
+**Change.** `readPhotoBatch` now requires `result.text?.trim()` before counting
+a page as read. It pushes the original nonblank string unchanged, while blank
+output receives the existing failure index and provider note. The focused unit
+test covers a blank page beside a readable page, including preservation of the
+readable string's surrounding whitespace. `e2e/paper-photo-batch.spec.ts` now
+mocks one blank OCR response in its mixed batch and checks the status, draft,
+call count, cap and all-failed preservation in the real panel.
+
+**Verification.** Before the production edit, the new unit test failed for the
+intended reason: whitespace was appended and counted as readable. After it, the
+AI-path file passed 17/17 tests. The final related run passed 72/72 tests in
+seven files: AI path hardening, saved paper source, mobile exam UI, official
+papers, paper topic mapping, exam paper selection and past-paper coverage. Both
+`npm run type-check` and `npm run type-check:strict` passed after the final test
+edit. Full `npm run lint:check`, changed-file ESLint and `git diff --check`
+passed.
+
+**Browser evidence.** The local Next.js development-server Chromium spec passed
+one journey (34.8 seconds test time). Its mocked route returned a readable page,
+an HTTP failure, a whitespace-only page and another readable page; the panel
+reported two readable pages and photos 2 and 3 as unreadable, retained the
+existing draft and made four OCR calls. The subsequent 13-photo selection made
+12 calls and reported one remaining photo; the final all-failed selection left
+the draft byte-for-byte unchanged and brought the total to 18 calls. The 390px
+partial, limit and error captures and the 1440px partial capture were inspected
+as images: status text wraps readably and the body has no sideways scroll. This
+is development-server evidence with a mocked AI route, not a real provider or
+production-build result.
+
+**Not confirmed.** Full `npm run verify`, a production build, performance budget,
+slow-network checks, real screen readers, physical devices, no-script behaviour,
+independent blind review, CI, staging and a fresh full security audit remain
+unrun. No real provider test was performed. No new data, AI send, integration or
+permission was added, so those paths were not changed by this round.
+
+**Parked work.** One-click restoration into the upload form remains parked because
+it must preserve current drafts and prevent duplicates. The official-paper
+zero-confirmed save semantics remain parked for Henry's product decision. Next
+parked item: a quiet-machine final production verify and Henry's integration
+decisions.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated;
+cost not measured and no accepted-rate threshold is set. OpenBot reported 5
+skipped runs at the start because the last run had not finished; the routine was
+not changed. No Notion write, commit, push, merge, deploy or publish was made.
+Files changed in this round: `src/domain/paper-extraction.ts`,
+`tests/ai-path-hardening.test.ts`, `e2e/paper-photo-batch.spec.ts`, this design
+log and `BACKLOG.md`. Round 17-20's other uncommitted files were preserved.
+
+## Round 22 (19 December 2026): PDF upload outcomes stay complete and honest
+
+**Done.** One small local improvement is implemented on top of rounds 17-21's
+uncommitted work. Focused unit, type, lint and Chromium checks pass. Full
+production verification is not confirmed.
+
+**Idea sentence.** This upload panel feels like an examiner's receipt because it
+states what was read, what was left out and what the learner should do next.
+
+**Feature card.**
+
+- **Job and labelled evidence.** A learner uploading a PDF needs to know whether
+  its text joined the draft, whether a page cap left pages unread, and whether a
+  scan or subject mismatch needs attention. Code inspection proved that the old
+  panel used sequential status writes, so a wrong-subject warning could erase
+  the no-readable-text guidance. The parser also capped reading at 60 pages
+  without exposing that count to the panel. This is **proven in code**, not a
+  learner complaint or usage count.
+- **Entry and states.** The existing **Upload official PDF** input keeps its
+  label and local pdf.js path. Readable, sparse, unreadable, capped and
+  wrong-subject outcomes now share one status. A read failure keeps the existing
+  fixed error copy. Existing typed text is preserved when a later PDF has no
+  readable text. The existing polite live region announces the outcome.
+- **Data and cut line.** `PdfExtraction` gains only the `pagesRead` metadata
+  needed to describe the existing cap. A pure domain helper combines the
+  learner-facing messages. No provider, consent, egress, save, storage, schema,
+  network or trust behaviour changes. No new persistent field, account,
+  integration, permission, payment or tracker is added.
+- **Pass and security check.** Unit cases cover singular and plural pages,
+  readable and unreadable files, sparse text, the 60-of-100-page cap, a capped
+  file with no readable text, and a combined wrong-subject warning. The browser
+  journey uses generated PDFs through the real in-browser parser. No thrown
+  provider detail or new data path is introduced.
+
+**Research actually inspected.** Inspicado's sixteenth check at about 00:54 UTC
+on 19 December returned HTTP 503 and its temporary-offline page, so no Inspicado
+product screen is claimed. Broad public searches covered direct past-paper,
+PDF-upload, OCR and adjacent revision apps. Pages opened and read one by one
+were [StudyFetch](https://www.studyfetch.com/), whose public page presents its
+AI study workflow;
+[StudyFetch upload documentation](https://www.studyfetch.com/docs/docs/getting-started/upload-study-materials),
+which states that free accounts have two uploads total and deleting an upload
+does not free a slot; and
+[Quizgecko PDF to Quiz](https://quizgecko.com/pdf-to-quiz), whose public page
+describes signing up before uploading a PDF and making a quiz from it. No
+logged-in flows were inspected, vendor claims were not independently verified,
+and coverage is not exhaustive. The adapted idea is making limits and outcomes
+visible at the moment of upload. No branding, assets, screens or wording were
+copied.
+
+**Design check.** The closest default is the existing dense upload panel; only
+its outcome metadata and copy change. No theme, signature move, font, accent,
+radius or motion is added. Self-review and the swap check find the behaviour
+tied to this learner's own PDF, draft and Revise upload route. No blind review
+was performed.
+
+**Change.** `src/lib/pdf.ts` returns `pagesRead` alongside the existing total
+page count. `describePdfRead` in `src/domain/paper-extraction.ts` combines the
+read result, cap, scan guidance and subject warning; its capped-unreadable
+wording says only that the first pages were checked. `src/app/papers/page.tsx`
+uses that single result instead of sequential status writes. Unit and source
+contracts were extended, and `e2e/paper-pdf-read.spec.ts` adds a real-parser
+journey with phone and desktop captures.
+
+**Verification.** The final related run passed 80/80 tests in seven files: AI
+path hardening, saved paper source, mobile exam UI, official papers, paper topic
+mapping, exam paper selection and past-paper coverage. Both `npm run type-check`
+and `npm run type-check:strict` passed after the final code edit. Full
+`npm run lint:check` and `git diff --check` passed after the final test edit. An
+exploratory invocation for the PDF and optional-PDF test files found that
+neither file exists; no existing test failed, and the new browser spec exercises
+the real parser instead.
+
+**Browser evidence.** The final local Next.js development-server run passed all
+four Chromium journeys in 58.6 seconds: the new PDF read spec, photo batches,
+saved source text and failed extraction. The PDF journey confirmed that readable
+text joins the draft, a scan keeps the existing draft and guidance, the official
+manifest message remains visible, and the body has no sideways scroll at 390px
+or 1440px. The status was scrolled into view before both captures; the final
+images were inspected and the message wraps readably. This is development-server
+evidence with generated local PDFs, not a production-build or real-provider
+result.
+
+**Not confirmed.** Full `npm run verify`, a production build, performance budget,
+slow-network checks, real screen readers, physical devices, no-script behaviour,
+independent blind review, CI, staging and a fresh full security audit remain
+unrun. No real AI provider test was performed. No new data, AI send, integration
+or permission was added, so those paths were not changed by this round.
+
+**Parked work.** One-click restoration into the upload form remains parked because
+it must preserve current drafts and prevent duplicates. The official-paper
+zero-confirmed save semantics remain parked for Henry's product decision. Next
+parked item: a quiet-machine final production verify and Henry's integration
+decisions.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated;
+cost not measured and no accepted-rate threshold is set. OpenBot reported 2
+skipped runs at the start because the last run had not finished; the routine was
+not changed. No Notion write, commit, push, merge, deploy or publish was made.
+Files changed in this round: `src/lib/pdf.ts`,
+`src/domain/paper-extraction.ts`, `src/app/papers/page.tsx`,
+`tests/ai-path-hardening.test.ts`, `tests/mobile-exam-ui.test.ts`,
+`e2e/paper-pdf-read.spec.ts`, this design log and the agent `BACKLOG.md`.
+Earlier R17-R21 work remains uncommitted and was preserved.
+
+## Round 23 (19 December 2026): PDF receipts separate reading from adding
+
+**Done.** One small copy-and-contract fix is implemented on top of R17-R22's
+uncommitted work. Focused unit, type, lint and Chromium checks pass. Full
+production verification is not confirmed.
+
+**Idea sentence.** This upload panel feels like an examiner's receipt because it
+says which pages were read and separately says that readable text joined the
+learner's draft.
+
+**Evidence and cut line.** Code inspection proved that `pagesRead` counts pages
+inspected, while `extractPdfText` adds only nonempty trimmed page text to
+`chunks`. The R22 success sentence said "N pages read and added", which could
+claim that blank pages contributed text. This is proven in code, not a learner
+complaint or usage count. The smallest safe slice is wording plus its contract
+and browser expectation; no parser, save, provider, storage, schema, network or
+trust change is needed. This is a tweak, so no new feature card or design
+direction is required.
+
+**Research actually inspected.** A fresh Inspicado check at 01:07 UTC on 19
+December returned HTTP 503 and the temporary-offline page; no product screen is
+claimed. Broad public search covered direct past-paper marking, PDF upload and
+adjacent study tools. Pages opened and read one by one were
+[MasteryMind past papers](https://masterymind.co.uk/features/past-papers), whose
+public page asks learners to check extracted text and keep the original paper
+and official mark scheme, and
+[Perplexity file uploads](https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads),
+whose official documentation describes partial extraction for long files and
+plan upload allowances. No logged-in flows were inspected, vendor claims were
+not independently verified, and coverage is not exhaustive. Only the principle
+of honest source and limit feedback was adapted; no branding, assets, screens or
+wording were copied.
+
+**Design check.** The closest default is the existing dense upload panel; only
+its success sentence changes. No theme, signature move, font, accent, radius or
+motion is added. The swap check leaves the behaviour tied to this learner's own
+PDF and Revise draft. No blind review was performed.
+
+**Change.** `describePdfRead` now returns "N pages read; readable text was added
+to your draft." instead of "N pages read and added." The existing cap, scan,
+wrong-subject and error messages are unchanged. Unit expectations pin singular,
+plural and capped outcomes and reject the old ambiguous phrase.
+`e2e/paper-pdf-read.spec.ts` checks the new success sentence and captures it at
+390px alongside the existing scan captures.
+
+**Verification.** Before the production edit, the changed contract failed in
+three intended assertions (3 failed, 21 passed). After it, 34/34 focused tests
+in three files passed, both type checks passed, full `npm run lint:check`
+passed, and `git diff --check` passed. The local development-server Chromium
+journey passed twice, most recently in 9.4 seconds test time, using generated
+local PDFs and the real in-browser parser. The revised success capture and the
+390px/1440px scan captures were inspected as images; text wraps and the body
+has no sideways scroll. An initial Windows `cmd /c` invocation did not execute
+the tests, and an initial `npm exec` lint call used the wrong working directory;
+both were corrected and are not counted as product results.
+
+**Not confirmed.** Full `npm run verify`, production build, performance budget,
+real-provider, slow-network, no-script, screen-reader, physical-device, CI and
+staging checks remain unrun. No real AI provider test was performed. No new
+data, AI send, integration or permission was added.
+
+**Parked work.** One-click restoration and zero-confirmed official-paper save
+semantics remain parked. Next parked item: a quiet-machine final production
+verify and Henry's integration decisions.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated;
+cost not measured and no accepted-rate threshold is set. OpenBot reported 4
+skipped runs at the start because the last run had not finished; the routine
+was not changed. No Notion write, commit, push, merge, deploy or publish was
+made. Files changed in this round: `src/domain/paper-extraction.ts`,
+`tests/ai-path-hardening.test.ts`, `e2e/paper-pdf-read.spec.ts`, this design log
+and the agent `BACKLOG.md`. Earlier R17-R22 work remains uncommitted and was
+preserved. The temporary server was stopped.
+
+## Round 24 (19 December 2026): official-paper recognition tells the truth about eligibility
+
+**Done.** One small copy-and-contract fix is implemented on top of R17-R23's
+uncommitted work. Focused unit, type, lint and Chromium checks pass. Full
+production verification is not confirmed.
+
+**Idea sentence.** This upload panel feels like an examiner's receipt because it
+names the file's actual tier before extraction, and the learner can trust that
+the next step matches the selected subject and settings.
+
+**Evidence and cut line.** Code inspection proved that `extract()` holds an
+official-paper match for confirmation only when `officialTierOn` is true and the
+manifest entry's `subjectId` equals the selected subject. The separate recognition
+line nevertheless promised that extracted questions could be confirmed for every
+manifest match, including a different subject or a switched-off tier. This is a
+code-proven copy mismatch, not a learner complaint or usage count. The smallest
+safe slice is a pure message helper and its existing status region; no parser,
+save, confirmation, provider, storage, schema, network or trust rule changes.
+
+**Research actually inspected.** A fresh Inspicado check at about 01:20 UTC on 19
+December returned HTTP 503 and the temporary-offline page, so no Inspicado product
+screen is claimed. Broad public searches covered direct past-paper marking, PDF
+upload, adjacent study tools and upload troubleshooting. Pages opened and read one
+by one were [PaperLords AI](https://ai.paperlords.org/), whose public page describes
+PDF/photo script marking and offers sign-in or start-free links;
+[StudyAI features](https://my-study-ai.com/features), whose public page lists past
+papers and account creation; and
+[StudySim upload troubleshooting](https://www.studysim.ai/support/articles/troubleshoot-file-uploads),
+whose public support page asks learners to check file type and size, wait for the
+current upload and split large documents. An
+[AI Examiner](https://www.aiexaminer.co.uk/) attempt did not yield a reliable
+snapshot after the tab unloaded during navigation, so its content is not claimed.
+No logged-in flows were inspected, vendor claims were not independently verified,
+and coverage is not exhaustive. Only the principle of making the next step match
+the current file and eligibility was adapted; no branding, assets, screens or
+wording were copied.
+
+**Design check.** The skill route was a small fix: real material, idea sentence,
+swap check, the relevant feature/state guidance and step-15 checks. Branding, SEO,
+paywall, swarm and motion sections were skipped as irrelevant. The closest default
+is the existing dense upload panel; no theme, signature move, font, accent, radius
+or motion changes. The swap check leaves the behavior tied to this learner's own
+file digest, selected subject and Revise settings. The existing polite, atomic
+status region is retained. No blind review was performed.
+
+**Change.** `describeOfficialPaperMatch` in `src/domain/official-papers.ts` now
+returns distinct copy for an unmatched file, a wrong-subject match, a disabled
+tier and an eligible match. `src/app/papers/page.tsx` passes `pdfMatch.entry`,
+`subjectId` and `officialTierOn` to that helper instead of hardcoding the
+confirmation promise. Extraction still uses its original eligibility check, and
+all save and proof behavior is unchanged. Unit cases cover all four states and
+the combined wrong-subject/disabled case; a source contract keeps the page wired
+to the helper.
+
+**Verification.** Before the production edit, the new source contract was
+intentionally red: 1 failed and 7 passed in `tests/mobile-exam-ui.test.ts`. An
+initial Windows `cmd /c` invocation opened a prompt without running Vitest; the
+corrected `cmd //c` invocation produced that result, and the setup error is not
+counted as a product failure. After the edit, 45/45 focused tests passed in three
+files: official papers, mobile exam UI and AI-path hardening. Both `npm run
+type-check` and `npm run type-check:strict` passed, full `npm run lint:check`
+passed, and `git diff --check` passed. The first docs-integrity run found four
+stale R22 references to two absent PDF test files; the note was corrected without
+recreating tests, and the rerun passed (58 files, 48 routes, 64 scripts). The
+existing real-parser Chromium PDF journey passed once in 34.0 seconds against a
+temporary development server. Its
+390px and 1440px captures were inspected as images; the status wraps readably and
+the body has no sideways scroll. The temporary server was stopped.
+
+**Not confirmed.** The bundled official-paper manifest is empty, so the new
+recognised, wrong-subject and disabled branches are unit-tested with synthetic
+fixtures but were not exercised in the browser. Full `npm run verify`, production
+build, performance budget, real-provider, slow-network, no-script, screen-reader,
+physical-device, CI and staging checks remain unrun. No real AI provider test was
+performed. No new data, AI send, integration or permission was added.
+
+**Parked work.** Code inspection also found that a failed replacement PDF may
+leave the previous file's match metadata; this was not changed because pending
+confirmation shares the same PDF bytes and needs a separate state-machine journey
+and regression test. One-click restoration and zero-confirmed official-paper save
+semantics remain parked. Next parked item: a quiet-machine final production verify
+and Henry's integration decisions.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated;
+cost not measured and no accepted-rate threshold is set. OpenBot reported 3
+skipped runs at the start because the last run had not finished; the routine was
+not changed. No Notion write, commit, push, merge, deploy or publish was made.
+Files changed in this round: `src/domain/official-papers.ts`,
+`src/app/papers/page.tsx`, `tests/official-papers.test.ts`,
+`tests/mobile-exam-ui.test.ts`, this design log and the agent `BACKLOG.md`.
+Earlier R17-R23 work remains uncommitted and was preserved.
+
+## Round 25 (19 December 2026): a failed PDF replacement cannot inherit the old file
+
+**Done.** One small state-and-receipt fix is implemented on top of R17-R24's
+uncommitted work. A new PDF attempt now clears the previous PDF selection and
+match state, while an open question-confirmation flow keeps its own bytes and
+unsaved references. Focused unit, type, lint and Chromium checks pass. Full
+production verification is not confirmed.
+
+**Idea sentence.** This upload panel feels like an examiner's receipt because
+the file named on screen is always the file the next action will use, and a
+failed replacement never borrows the previous file's official-paper status.
+
+**Evidence and cut line.** Code inspection proved that `uploadPdf` previously
+left `pdfBytes` and `pdfMatch` untouched when a replacement was oversize or
+threw during reading. A successful replacement could also change those values
+while `pendingConfirm` still held questions and `pendingMatch` for the earlier
+file. This is a code-proven state mismatch, not a learner complaint or usage
+count. The smallest safe slice is the existing upload panel and its polite
+status region; no parser, save, confirmation, provider, storage, schema,
+network or proof rule changes.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/)
+check at about 01:32 UTC on 19 December returned HTTP 503 and the
+temporary-offline page, so no Inspicado product screen is claimed. Broad public
+searches covered direct past-paper marking, PDF question extraction and
+adjacent study tools. Pages opened and read one by one were
+[MarkBot](https://www.markbot.org/), whose public page describes PDF/photo
+upload followed by AI marking and results;
+[TopScore AI](https://topscoreapp.ai/), whose public page describes an in-PDF
+reader for past papers and uploaded documents; and
+[Classark Exam Builder](https://classark.com/exam-builder), whose public page
+says learners add their own papers and mark schemes and that its question bank
+stays on the computer. An [Exam-Mate](https://www.exam-mate.com/exam-marker)
+attempt returned a title but no reliable readable page text, so its content is
+not claimed. No logged-in flows were inspected, vendor claims were not
+independently verified, and coverage is not exhaustive. Only the principle of
+keeping the current file, its status and unsaved work aligned was adapted; no
+branding, assets, screens or wording were copied.
+
+**Design check.** The installed skill was read at revision 34. The route was a
+small feature/state fix: real material, idea sentence, swap check, feature and
+app-state guidance, and the relevant step-15 checks. Branding, SEO, paywall,
+swarm and motion sections were skipped as irrelevant. The closest default is
+the existing dense upload panel; no theme, signature move, font, accent, radius
+or motion changes. The swap check leaves the behavior tied to this learner's
+own current file, selected subject and Revise settings. The existing polite,
+atomic status region is retained. No blind review was performed.
+
+**Change.** `decidePdfReplacement` in `src/domain/paper-extraction.ts` blocks a
+replacement while any confirmation state is pending and otherwise requests
+clearing the current file/match. `clearPdfReadState` in
+`src/app/papers/page.tsx` resets the bytes, match, page count and confirmation
+page before a new attempt, including the oversize and unreadable paths.
+`describePdfReplacementFailure` says why the replacement failed, whether the
+previous selection was cleared, and whether a nonempty draft was preserved.
+The learner's typed text, mark scheme and title are not cleared. An open
+confirmation is asked to Save or Discard first, so its extracted questions,
+references and PDF preview cannot be silently replaced. Save, confirmation,
+provider, storage, schema, network and trust behavior is unchanged.
+
+**Verification.** Before the production edit, the new contracts were
+intentionally red: 7 failed and 8 passed across the new state suite and the
+mobile source contract. After the edit, 52/52 focused tests passed in four
+files: PDF replacement, mobile exam UI, official papers and AI-path hardening.
+Both `npm run type-check` and `npm run type-check:strict` passed, full
+`npm run lint:check` passed, and `git diff --check` passed. Four related
+Chromium journeys passed in 1.4 minutes against a temporary development server:
+real-parser PDF read/replacement/scan, photo batches, saved source text and
+failed extraction. The PDF journey proved that a corrupt replacement removes
+the earlier recognition, preserves the draft and shows the new error receipt.
+The 390px error/success/scan captures and 1440px capture were inspected as
+images; wrapping is readable and the body has no sideways scroll. The temporary
+server was stopped.
+
+**Not confirmed.** The bundled official-paper manifest is empty, so a recognised
+official match and the open-confirmation replacement guard were exercised only
+through synthetic pure state tests, not a browser fixture. Full `npm run
+verify`, production build, performance budget, real-provider, slow-network,
+no-script, screen-reader, physical-device, CI and staging checks remain unrun.
+No real AI provider test was performed. No new data, AI send, integration or
+permission was added.
+
+**Parked work.** One-click restoration and zero-confirmed official-paper save
+semantics remain parked. A recognised-match/open-confirmation browser journey
+needs a real or explicitly approved fixture when the manifest is nonempty.
+Next parked item: a quiet-machine final production verify and Henry's
+integration decisions.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated;
+cost not measured and no accepted-rate threshold is set. OpenBot reported 3
+skipped runs at the start because the last run had not finished; the routine was
+not changed. No Notion write, commit, push, merge, deploy or publish was made.
+Files changed in this round: `src/domain/paper-extraction.ts`,
+`src/app/papers/page.tsx`, `tests/pdf-replacement.test.ts` (new),
+`tests/mobile-exam-ui.test.ts`, `e2e/paper-pdf-read.spec.ts`, this design log
+and the agent `BACKLOG.md`. Earlier R17-R24 work remains uncommitted and was
+preserved.
+
+## Round 26 (19 December 2026): one upload session at a time
+
+**Done.** The past-paper upload form now has one explicit lock for an active
+read, extraction or question confirmation. Existing text remains selectable
+but cannot be edited while the lock is active, file pickers are disabled and
+visibly muted, and Extract questions cannot start a second operation. The
+existing draft, status messages, save behavior and trust rules are preserved.
+
+**Idea sentence.** This upload panel behaves like an examiner's working desk:
+the learner can inspect the current draft while Revise reads it, but cannot
+change the materials underneath an operation that is already using them.
+
+**Evidence and cut line.** Code inspection showed that only the Extract button
+used `busy`; the title, paper text, mark scheme and three file inputs remained
+editable. The same button also remained available while a confirmation was
+pending. An in-flight extraction closes over the old form values and clears
+them after saving, so new typing could race that save. A second file action
+could likewise overlap the active read. This is a code-proven state risk, not
+a learner complaint or usage measurement. The smallest safe slice is the
+existing upload panel and its loading/confirmation states. No parser, save,
+provider, storage, schema, network or proof rule changes.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/)
+check at 02:37 UTC on 19 December returned HTTP 503 and its temporary-offline
+page, so no Inspicado product screen is claimed. Broad public searches covered
+direct past-paper marking, PDF extraction and adjacent study tools. Pages
+opened and read one by one were [Root Tutor](https://www.roottutor.com/), whose
+public page describes planner, revision, tutor and test-prep modes;
+[Studyflash](https://studyflash.com/), whose public page describes uploading
+PDFs, slides and notes into several study formats; and
+[MasteryMind past papers](https://masterymind.co.uk/features/past-papers),
+which tells learners to check extracted text, keep the original paper and
+official mark scheme, and says extraction and marking can fail. Its marks are
+explicitly suggested practice feedback, not official marks. A
+[Test Buddy](https://mytestbuddy.app/) navigation attempt failed and yielded no
+readable page, so its content is not claimed. Root Tutor's demo video also
+failed to load. No logged-in flows were inspected, vendor claims were not
+independently verified, and coverage is not exhaustive. Only the principle of
+keeping the current material stable while it is being processed was adapted;
+no branding, assets, screens or wording were copied.
+
+**Design check.** The installed skill was read at revision 34. This was a
+small feature/state fix: real material, idea sentence, swap check, app wait
+and state guidance, and the relevant step-15 checks. Branding, SEO, paywall,
+swarm and motion sections were skipped as irrelevant. The swap check leaves
+the behavior tied to this learner's own draft, selected subject and Revise
+settings. No theme, signature move, font, accent, radius or motion changed.
+No blind review was performed.
+
+**Change.** `hasPendingConfirmation` now derives from the existing pending
+confirmation state, and `uploadLocked` combines it with `busy`. The three text
+controls use `readOnly={uploadLocked}`, so learners can still select and copy
+their input. The three file inputs use `disabled={uploadLocked}`; their labels
+use `aria-disabled` and a muted unavailable style. The Extract button uses the
+same lock. The existing PDF replacement decision now reuses the same
+confirmation derivation. Save, confirmation, provider, storage, schema,
+network and trust behavior is unchanged.
+
+**Verification.** Before the production edit, the new source contract was
+intentionally red: 1 failed and 9 passed in `tests/mobile-exam-ui.test.ts`.
+After the edit, that file passed 10/10 and the focused paper suite passed
+56/56 tests in five files. Both `npm run type-check` and
+`npm run type-check:strict` passed. Scoped ESLint on the changed page and
+tests passed, and `git diff --check` passed. The real Chromium photo-batch
+journey passed with a delayed OCR response, asserting read-only text, three
+disabled file inputs, and re-enabled controls after partial success; its
+existing cap and error journeys also passed. Busy, partial, cap and error
+phone captures plus the partial desktop capture were inspected as images.
+The first Playwright wrapper attempt did not execute a test because its
+server wrapper interfered with the separately started dev server. An isolated
+no-webServer config then ran the journey successfully. The final capture-enabled
+run also passed (1 test, 19.2s) against a fresh local dev server, including a
+disabled busy Extract button and re-enabled Extract after partial success; the
+server was stopped. An earlier duplicate launch reported EADDRINUSE and was not
+counted as a separate verification run.
+
+**Not confirmed.** Full lint, full `npm run verify`, production build,
+performance budget, real-provider behavior, slow-network, no-script,
+screen-reader, physical-device, CI and staging checks were not run. The
+bundled official-paper manifest is empty, so the recognised-match and
+open-confirmation browser branches remain unexercised; the new confirmation
+lock is covered by the source contract only. No real AI provider test was
+performed. No new data, AI send, integration or permission was added.
+
+**Parked work.** One-click restoration, zero-confirmed official-paper save
+semantics, and a recognised-match/open-confirmation browser fixture remain
+parked. Next parked item: Henry's integration decision for the existing local
+work and a quiet-machine final production verify.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated;
+cost not measured and no accepted-rate threshold is set. OpenBot reported 1
+skipped run at the start because the last run had not finished; the routine
+was not changed. No Notion write, commit, push, merge, deploy or publish was
+made. Files changed in this round: `src/app/papers/page.tsx`,
+`tests/mobile-exam-ui.test.ts`, `e2e/paper-photo-batch.spec.ts`, this design
+log and the agent `BACKLOG.md`. Earlier R17-R25 work remains uncommitted and
+was preserved.
+
+## Round 27 (19 December 2026): confirmation saving stays single-flight
+
+**Done.** The past-paper confirmation save now has one in-flight guard. Save and
+Discard, the confirmation checkboxes and the question-reference fields cannot
+change the work while the asynchronous save is running. The existing polite
+status announces Saving when there are questions to save, and a failed save
+keeps the learner's draft, extracted questions and references available with an
+honest check-before-retrying message. The underlying save, confirmation,
+provider, storage, schema, network and trust rules are unchanged.
+
+**Idea sentence.** This confirmation panel behaves like an examiner's draft
+desk: the learner's checked questions and references stay fixed while Revise
+records them, so a second click or a Discard cannot change the work halfway
+through the save.
+
+**Evidence and cut line.** Code inspection showed that `saveExtracted` had no
+in-flight guard and that Save and Discard remained enabled while its awaits were
+pending. `src/state/store.tsx` appends added questions to React state, while
+`src/data/repository.ts` writes and enqueues each question, so two concurrent
+calls can duplicate state and outbox work. Discard could also clear the pending
+confirmation while the save was still using it. This is a code-proven state risk,
+not a learner complaint or usage measurement. The smallest safe slice is the
+existing `UploadPaper` save wrapper and confirmation controls. No parser, save
+semantics, provider, storage, schema, network or proof rule changes.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/)
+check at about 02:56 UTC on 19 December returned HTTP 503 and its
+temporary-offline page, so no Inspicado product screen is claimed. Broad public
+searches covered direct past-paper marking, PDF/photo extraction and adjacent
+study tools. Pages opened and read one by one were
+[Medly past papers](https://www.medlyai.com/uk/past-papers), which describes
+upload-and-mark and specification weak spots but requires sign-up for the flow;
+[Revise Right quiz maker](https://reviseright.io/quiz-maker), whose full public
+snapshot and prepared demo showed PDF/photo inputs, immediate short-answer
+feedback and self-marked long answers, with no file or form submitted;
+[ExamHall's AI import tutorial](https://examhall.net/tutorials/how-to-import-exams-from-files-images-and-pdfs-with-ai-examhall-examiner-tutorial),
+which documents progress, Review Extracted Exam and creation as a draft before
+candidates see it; [NoteAI](https://note-ai.xyz/), a public-page check only; and
+[ExamFlow](https://examflow.app/en/gcse-a-level-revision), whose public page
+labels AI marks as indicative and says official papers and mark schemes are not
+included. No logged-in flows were inspected, no learner material was uploaded,
+vendor claims were not independently verified, and coverage is not exhaustive.
+Only the principle of an explicit pending/review state before a draft save was
+adapted; no branding, assets, screens or wording were copied.
+
+**Design check.** The installed skill was read at revision 34. This was a small
+feature/state fix: real material, idea sentence, swap check, relevant feature
+and app wait/state guidance, step-15 checks, and the scheduled-loop and
+Appendix D loop rows. Branding, SEO, paywall, swarm and motion sections were
+skipped as irrelevant. The swap check leaves the behavior tied to this learner's
+own draft, selected subject and Revise settings. No theme, signature move, font,
+accent, radius or motion changed. No blind review was performed.
+
+**Change.** `SaveExtractedInput` names the existing save input, and a
+`saveInFlight` ref guards a new `saveExtracted` wrapper around the unchanged
+`saveExtractedOnce` body. The wrapper uses `busy="save"`, rejects a second
+concurrent call and rejects a save during an unrelated read operation. It sets
+Saving status only when questions exist, preserving the existing empty-result
+message. The confirmation container exposes `aria-busy`; Save and Discard are
+disabled, checkboxes are disabled, reference inputs are read-only, and Discard
+also checks the ref before clearing state. The catch path says that saving could
+not be completed, preserves the existing input and confirmation state, and asks
+the learner to check Your papers before retrying. Successful-save clearing and
+all confirmation/proof decisions remain as they were.
+
+**Verification.** Before the production edit, the new source contract was
+intentionally red: 1 failed and 10 passed in `tests/mobile-exam-ui.test.ts`.
+After the edit, that file passed 11/11 and the related paper suites passed 57/57
+tests in five files: `mobile-exam-ui`, `ai-path-hardening`, `official-papers`,
+`pdf-replacement` and `paper-source-text`. Both `npm run type-check` and
+`npm run type-check:strict` passed. Full `npm run lint:check` passed with zero
+warnings, `npm run docs:integrity` passed (58 files, 48 routes, 64 scripts), and
+`git diff --check` passed. The existing Chromium
+`e2e/paper-photo-batch.spec.ts` journey passed (1 test, 20.2s) against a fresh
+local dev server, which was stopped afterwards. No unintended files appeared in
+`git status` from the server or test run.
+
+**Not confirmed.** Full `npm run verify`, production build, performance budget,
+real-provider behavior, slow-network, no-script, screen-reader, physical-device,
+CI and staging checks were not run. The bundled official-paper manifest is empty,
+so the recognised-match/open-confirmation browser branch was not exercised.
+Actual double-click prevention and save-failure recovery were not browser-tested;
+the new guard is covered by the source contract, type checks and lint only. No
+new-state screenshots or real AI provider test were produced. No new data, AI
+send, integration or permission was added.
+
+**Parked work.** One-click restoration, zero-confirmed official-paper save
+semantics, and a recognised-match/open-confirmation browser fixture remain
+parked. That fixture should delay the save, attempt a second Save and Discard,
+and inject a failure while asserting preserved references and honest status.
+Next parked item: Henry's integration decision for the existing local work and a
+quiet-machine final production verify.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated;
+cost not measured and no accepted-rate threshold is set. OpenBot reported 5
+skipped runs at the start because the last run had not finished; the routine was
+not changed. No Notion or other external service write, commit, push, merge,
+deploy or publish was made. Files changed in this round:
+`src/app/papers/page.tsx`, `tests/mobile-exam-ui.test.ts`, this design log and
+the agent `BACKLOG.md`. Earlier R17-R26 work remains uncommitted and was
+preserved.
+
+## Round 28 (19 December 2026): paper finishing stays single-flight and recoverable
+
+**Done.** The paper-session Finish and Back actions now share one in-flight
+guard. A second action cannot enter while the asynchronous checkpoint and paper
+writes are pending. If the local finish fails, Paper complete stays open, an
+alert explains that the paper and answers are still available, and both actions
+become retryable instead of leaving Saving stuck. The existing writes and all
+provider, storage, schema, network, confirmation and trust rules are unchanged.
+
+**Idea sentence.** Finishing a paper should behave like closing an exam booklet:
+the learner's work stays visible until Revise has recorded the close, and a
+failed close leaves a clear way back rather than a disabled dead end.
+
+**Evidence and cut line.** Code inspection showed that `finish` relied only on
+the React `finishing` state, so two calls before a render could both pass the
+check. It also had no catch or finally path: a rejected checkpoint or paper
+write could leave `finishing=true` and the completion actions disabled.
+`src/data/repository.ts` shows that `savePaper` awaits the local write and then
+enqueues it, so this is a real asynchronous state risk, not a screenshot-only
+claim. The smallest safe slice is the existing `PaperSession` finish handler and
+its completion actions. The separate `ExamConditionMode` already has a ref
+guard; no parser, save semantics, provider, storage, schema, network or proof
+rule was changed.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/)
+check at about 03:11 UTC on 19 December returned HTTP 503 and its
+temporary-offline page, so no Inspicado product screen is claimed. A broad
+public search covered direct past-paper products and adjacent study tools.
+Pages actually opened and read were [MasteryMind past papers](https://masterymind.co.uk/features/past-papers),
+[Save My Exams past papers](https://www.savemyexams.com/study-tools/past-papers/)
+and [Momentum Studies](https://www.momentumstudies.com/). MasteryMind asks
+learners to check extracted text and keep originals, and says extraction or
+marking can fail; Save My Exams describes timed papers and reviewing answers;
+Momentum describes timed mocks and review tools. No logged-in flows, uploads or
+form submissions were inspected, vendor claims were not independently verified,
+and coverage is not exhaustive. Only the general principle of visible recovery
+and preserved work was adapted; no branding, assets, screens or wording were
+copied.
+
+**Design check.** The installed skill was read at revision 34. This was a small
+feature/state fix: real material, idea sentence, swap check, relevant feature
+and app wait/state guidance, step-15 checks, and the scheduled-loop and
+Appendix D loop rows. The always-tier phone and desktop captures were looked at
+as images. Branding, SEO, paywall, swarm and motion sections were skipped as
+irrelevant. The existing Revise closure and danger alert were retained rather
+than adding a generic modal or spinner; no theme, signature move, font, accent,
+radius or motion changed. The swap check keeps the behavior tied to this
+learner's own paper session and local Revise store. No blind review was performed.
+
+**Change.** `finishInFlight` is a ref guard around the existing async `finish`
+handler. `finishError` holds a plain-language failure message; try/catch/finally
+clears the guard and re-enables the actions after failure. The actions container
+exposes `aria-busy`, and the error uses `role="alert"` with the existing danger
+text style. Successful navigation and the existing checkpoint/paper writes are
+unchanged. No new data, AI send, integration or permission was added.
+
+**Verification.** Before the production edit, the new source contract was
+intentionally red: 1 failed and 11 passed in `tests/mobile-exam-ui.test.ts`.
+After the edit, that file passed 12/12 and the related paper suites passed
+58/58 tests in five files: `mobile-exam-ui`, `ai-path-hardening`,
+`official-papers`, `pdf-replacement` and `paper-source-text`. Both type checks
+passed. Full ESLint passed with zero warnings, and `git diff --check` passed.
+The new Chromium `e2e/paper-finish.spec.ts` journey passed after two initial
+fixture-only ambiguous-selector failures were corrected: it forces an IndexedDB
+paper-write failure, checks the alert and preserved completion screen, restores
+the write and verifies a successful retry. The existing source-recovery and
+failed-extraction Chromium journeys also passed, 3 related browser tests in
+total. The final new journey passed in 23.5s; the two existing journeys passed
+in 33.8s. The 390px and 1440px error captures were inspected, and both viewport
+overflow assertions passed. The test server was stopped.
+
+**Not confirmed.** Full `npm run verify`, production build, performance budget,
+real-provider behavior, slow-network, no-script, screen-reader, physical-device,
+CI and staging checks were not run. Actual rapid double-click prevention and
+delayed-success timing were not browser-tested; the ref guard has source-
+contract, type and lint coverage only. The browser journey does exercise failure
+and successful retry with a fixture, not a real learner record or provider. No
+real screen-reader or physical-device result is claimed.
+
+**Parked work.** Henry's integration decision and a quiet-machine final
+production verify remain next. A delayed paper-finish fixture should hold the
+local write, attempt a second Finish or Back action, release it and inject a
+failure; that fixture is still needed for actual double-click evidence. Earlier
+parked items, including zero-confirmed official-paper semantics and one-click
+restoration, remain unchanged.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated;
+cost not measured and no accepted-rate threshold is set. OpenBot reported 4
+skipped runs at the start because the last run had not finished; the routine was
+not changed. No Notion or other external service write, commit, push, merge,
+deploy or publish was made. Files changed in this round:
+`src/app/papers/page.tsx`, `tests/mobile-exam-ui.test.ts`, new
+`e2e/paper-finish.spec.ts`, this design log and the agent `BACKLOG.md`.
+Earlier R17-R27 work remains uncommitted and was preserved.
+
+## Round 29 (19 December 2026): delayed paper-finish browser evidence
+
+**Done.** A second Chromium journey now holds the local paper write, fires Back and Finish together, and checks that only one write is pending while Paper complete stays open. Releasing the write closes the paper once and marks it practised. This is test-only work; the production page and all save, AI, storage, schema, network, confirmation and trust rules are unchanged.
+
+**Idea sentence.** Closing an exam booklet should be observable under a slow local write: the learner sees one pending close, cannot start a second, and gets one clear result when the write finishes.
+
+**Evidence and cut line.** R28 proved failure recovery in Chromium but left rapid Finish/Back actions and delayed-success timing unexercised. The smallest safe slice was the existing `e2e/paper-finish.spec.ts`, using the real onboarding, paper session, IndexedDB repository and completion actions. No product behaviour needed to change.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at about 03:32 UTC on 19 December returned HTTP 503 and its temporary-offline page, so no Inspicado product screen is claimed. Broad public searches covered direct past-paper marking, timed mocks and adjacent revision tools. Pages opened and read one by one were [OmniStudy](https://www.omnistudy.co.uk/), [Studlo smart revision](https://studlo.app/smart-revision), [BrightRevision past papers](https://brightrevision.co.uk/students-pastpapers.html), [MoxStudy](https://moxstudy.com/) and [MasteryMind past papers](https://masterymind.co.uk/features/past-papers). MasteryMind's prepared, no-account example feedback was also opened; it shows a suggested practice mark, a corrective next attempt and an explicit statement that the example is not an official grade. OmniStudy labels its demo as scripted sample data; no AI marking form was submitted. No logged-in flows, uploads or learner forms were inspected, vendor claims were not independently verified, and coverage is not exhaustive. Only the general principles of visible pending feedback, preserved work and a clear next step were adapted; no branding, assets, screens or wording were copied.
+
+**Design check.** The installed skill was read at revision 34. This was a small test-only fix: real material, idea sentence, swap check, relevant feature and app wait/state guidance, step-15 Always and Loop tiers, and the Appendix D loop row. The step-4 Floor rules were retained: no invented facts, visible focus and disabled states, no sideways scroll, and honest reporting of unchecked evidence. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No theme, signature move, font, accent, radius or motion changed. The swap check keeps the evidence tied to this learner's own paper and local Revise store. No blind review was performed.
+
+**Change.** `holdPaperPutSuccess` tags the fixture's IndexedDB paper requests and holds their success listeners behind a manual gate. The new journey fires Back and Finish in one browser task, waits for one paper put, checks that Paper complete remains visible and both actions are disabled, and captures the pending state at 390px and 1440px. It then releases the gate and checks one successful return to Your papers with the paper marked practised and no error alert. The existing forced-failure and successful-retry journey is unchanged. The fixture restores both IndexedDB prototypes in `finally`.
+
+**Verification.** Both `npm run type-check` and `npm run type-check:strict` passed. Full `npm run lint:check` passed with zero warnings. The final Chromium run passed both paper-finish journeys in 28.5 seconds: failure/retry in 10.4 seconds and delayed rapid-action coverage in 9.2 seconds. The first pending-phone capture missed the actions below the fold; the fixture was corrected to scroll them into view and the complete two-test run passed again. The final 390px and 1440px pending captures and the failure/retry captures were inspected as images, and all overflow assertions passed. Related unit tests passed 58/58 in five files. `npm run docs:integrity` passed (58 files, 48 routes, 64 scripts), and `git diff --check` passed. The test server was stopped.
+
+**Not confirmed.** Full `npm run verify`, production build, performance budget, real-provider behaviour, slow-network, no-script, screen-reader, physical-device, CI and staging checks were not run. The new journey proves one user-visible pending write during rapid actions, but the disabled controls also prevent a second click, so it does not isolate the ref guard from disabled-button behaviour. The ref in isolation remains source-contract, type and lint coverage only. Delayed failure injection was not added; the existing journey covers immediate failure and retry. No real learner record or provider was used.
+
+**Parked work.** Henry's integration decision and a quiet-machine final production verify remain next. A recognised-match/open-confirmation fixture for R27 still needs an official-paper fixture because the bundled manifest is empty. Zero-confirmed official-paper save semantics and one-click restoration remain parked for Henry's decision or new evidence.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set. OpenBot reported 6 skipped runs at the start because the last run had not finished; the routine was not changed. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `e2e/paper-finish.spec.ts`, this design log and the agent `BACKLOG.md`. Earlier R17-R28 work remains uncommitted and was preserved.
+
+## Round 30 (19 December 2026): a failed paper finish keeps its resume point
+
+**Done.** Paper-session finishing now preserves the learner's resume checkpoint until the paper save succeeds. Reaching Paper complete no longer clears it. If the paper write fails, the completion screen, answers and checkpoint remain available for retry or resume. If only checkpoint cleanup fails, the alert says the paper was saved and retry clears the checkpoint without writing the paper again. The existing single-flight guard, controls, repository methods, AI, schema, network, confirmation and trust rules remain; only the finish ordering and cleanup changed.
+
+**Idea sentence.** Closing an exam booklet should leave a bookmark until the close is safely recorded, so a failed close never sends the learner back to an empty desk.
+
+**Evidence and cut line.** Code inspection found two checkpoint clears: the effect ran when `current` became undefined, and `finish` cleared the checkpoint before `store.addPaper`. R28 and R29 added a visible error and single-flight guard but did not preserve the resume point. `src/data/repository.ts` shows that `savePaper` awaits the local paper write and then enqueues it, while the checkpoint is separate metadata. The smallest safe slice was the existing `PaperSession` effect and finish handler plus its browser fixture. The feature card was written before the production edit and read back against the result. No parser, provider, schema, network or proof rule changed.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at about 03:48 UTC on 19 December returned HTTP 503 and its temporary-offline page, so no Inspicado product screen is claimed. Broad public searches covered direct past-paper marking, timed mocks and adjacent revision tools. Pages opened and read one by one were [Feedback Flows exam paper marking](https://feedbackflows.org/exam-paper-marking), its [view-only demo](https://feedbackflows.org/demo), its [GCSE review example](https://feedbackflows.org/ai-marking-for-uk-schools#gcse-example), [The Learning Mate AI marking](https://thelearningmate.com/ai-marking) and [Revise Track](https://revisetrack.com/). The demo explicitly labels its data as samples and disables AI marking, generation, uploads and saving. The public pages describe teacher review before release, checking marks before publishing, and a durable past-paper log. No signed-in learner flows, uploads or form submissions were inspected; vendor claims were not independently verified, and coverage is not exhaustive. Only the principles of visible pending/review states and preserved work were adapted; no branding, assets, screens or wording were copied.
+
+**Design check.** The installed skill was read at revision 34. This was a small feature/state fix: real material, idea sentence, swap check, the feature-design and app wait/state guidance, step-15 Always, Feature and Loop tiers, and the Appendix D loop row. The step-4 Floor rules were retained: no invented facts, visible focus and disabled states, no sideways scroll, and honest reporting of unchecked evidence. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. The existing Revise closure and danger alert were retained rather than adding a generic modal or spinner; no theme, signature move, font, accent, radius or motion changed. The swap check keeps the behavior tied to this learner's own paper and local Revise store. No blind review was performed.
+
+**Change.** The checkpoint effect now clears only an empty question list, not the completion screen. `finish` awaits `store.addPaper` before `clearRevisionCheckpoint`. A `paperSaveCompleted` ref records a successful paper write so a cleanup-failure retry cannot save the paper twice. The cleanup error is worded separately from a paper-save failure. The existing `finishInFlight` guard, `aria-busy`, disabled actions and `role="alert"` remain. The browser helper reads the real IndexedDB checkpoint metadata; the cleanup fixture counts paper writes and fails only the checkpoint metadata write.
+
+**Verification.** Before the production edit, the new source contract was intentionally red: 1 failed and 12 passed in `tests/mobile-exam-ui.test.ts`. After the edit, that file passed 13/13 and the related suites passed 64/64 tests in six files: `mobile-exam-ui`, `ai-path-hardening`, `official-papers`, `pdf-replacement`, `paper-source-text` and `revision-checkpoint`. Both `npm run type-check` and `npm run type-check:strict` passed. Full `npm run lint:check` passed with zero warnings, `npm run docs:integrity` passed (58 files, 48 routes, 64 scripts), and `git diff --check` passed. The final Chromium run passed all three `e2e/paper-finish.spec.ts` journeys in 35.5 seconds: immediate paper-save failure and retry with the checkpoint preserved then cleared; delayed rapid Finish/Back actions with one pending write and one success; and checkpoint-cleanup failure and retry with exactly one paper write. The 390px and 1440px error, pending and cleanup captures were inspected as images, and every overflow assertion passed. The test server was stopped, and no unintended files appeared in `git status`.
+
+**Not confirmed.** Full `npm run verify`, production build, performance budget, real-provider behavior, slow-network, no-script, screen-reader, physical-device, CI and staging checks were not run. Delayed paper-save failure injection was not added; the browser covers immediate paper-save and checkpoint-cleanup failures. The rapid-action journey still does not isolate the ref guard from disabled-button behavior. No real learner record or provider was used.
+
+**Parked work.** Henry's integration decision and a quiet-machine final production verify remain next. A recognised-match/open-confirmation fixture for R27 still needs an official-paper fixture because the bundled manifest is empty. Zero-confirmed official-paper save semantics and one-click restoration remain parked for Henry's decision or new evidence. Delayed paper-save failure injection and isolated ref-guard evidence remain open.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set. OpenBot reported 4 skipped runs at the start because the last run had not finished; the routine was not changed. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `src/app/papers/page.tsx`, `tests/mobile-exam-ui.test.ts`, `e2e/paper-finish.spec.ts`, this design log and the agent `BACKLOG.md`. Earlier R17-R29 work remains uncommitted and was preserved.
+
+## Round 31 (19 December 2026): paper Exit protects unsubmitted work
+
+**Done.** Practising a paper no longer discards unsubmitted answers, a chosen option or opened help silently when the learner presses Exit. If any of that work exists, an inline confirmation keeps the question and draft visible. Keep working closes the confirmation, preserves the input and returns focus to Exit. Only the explicit Exit paper action leaves and discards that unsubmitted work; submitted answers remain saved. With no unsubmitted work, Exit still leaves immediately. The safe action is first and primary at phone and desktop widths. The navigator now says “draft in this session” for paper, while practice keeps “draft saved” for its device-persisted drafts.
+
+**Idea sentence.** Leaving a paper should feel like closing an exercise book with a bookmark: the learner chooses whether to keep writing or explicitly discard the loose page, rather than losing it to one stray tap.
+
+**Evidence and cut line.** `PaperSession` held `questionDrafts` only in memory and its header Exit called `onExit` directly. QuestionNavigator labelled those drafts as saved even though a full reload loses them, so this round also scopes the paper label to the mounted session without changing practice's device-persisted wording. `ExamConditionMode` already had an inline exit confirmation, so the smallest consistent fix was the existing paper header and draft state, not a new dialog system or storage format. The repository's `docs/review-2026-11-09-practice-draft-lifecycle.md` explicitly leaves durable paper drafts for account-scoped IndexedDB metadata with visible save failure and a guarded migration; this round does not substitute another localStorage format. No schema, repository, AI, network, confirmation, save or trust rule changed.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at about 04:06 UTC on 19 December returned HTTP 503 and its temporary-offline page, so no Inspicado product screen is claimed. Broad public searches were used only to discover direct and adjacent products. Pages opened and read one by one were [ExamReady](https://www.examready.ai/), whose public page describes auto-saving answers and saving drafts; [MarkIt](https://www.markitapp.co.uk/), whose public page describes teacher checking before marks are released; [ExamAI Tutor](https://examaitutor.com/), which redirected to the already inspected [MoxStudy](https://moxstudy.com/) and is not claimed as separate ExamAI evidence; and [Top Marks AI](https://www.topmarks.ai/), whose public snapshot was truncated. No signed-in flows, uploads, marking forms or other learner submissions were inspected. Vendor claims were not independently verified and coverage is not exhaustive. Only the general principles of preserved work and confirmation before release or discard were adapted; no branding, assets, screens or wording were copied.
+
+**Design check.** The installed skill was read at revision 34. This was a small feature/state fix: real material, idea sentence, swap check, relevant feature and app wait/state guidance, step-15 Always, Feature and Loop tiers, and the Appendix D loop row. The step-4 Floor rules were retained: no invented facts, visible focus, labelled controls, no sideways scroll and honest reporting of unchecked evidence. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No theme, signature move, font, accent, radius, motion or analytics changed. The first phone capture put the destructive action first; the order and emphasis were corrected, then the complete browser file was rerun. The final swap check keeps the behaviour tied to this learner's own paper and local draft, not a generic modal. No blind review was performed.
+
+**Change.** `hasUnsubmittedWork` reads the existing per-question drafts, including answer text, choice and support metadata. `requestExit` opens the confirmation only when that work exists. The labelled group names the consequence, Keep working receives focus on open, and cancelling returns focus to the header Exit button. Keep working is the primary action and appears first in both layouts. An optional `draftPersistence` navigator setting defaults to the existing device-saved wording; paper passes `session`, producing “draft in this session” in the live count and question state. The new Chromium journey covers a typed answer, the session-only label, draft preservation through cancel, focus return, explicit discard, an empty-draft exit and 390px/1440px overflow. Source contracts pin the safe action's primary variant and the paper/session label split.
+
+**Verification.** Before the production edit, the new source contract was intentionally red: 1 failed and 13 passed in `tests/mobile-exam-ui.test.ts`. After the final edit, that file passed 14/14 and the related suites passed 66/66 tests in seven files: `mobile-exam-ui`, `question-navigation`, `ai-path-hardening`, `official-papers`, `pdf-replacement`, `paper-source-text` and `paper-topic-mapping`. Both `npm run type-check` and `npm run type-check:strict` passed. Full `npm run lint:check` passed with zero warnings, `npm run docs:integrity` passed (58 files, 48 routes, 64 scripts), and `git diff --check` passed. The final production build completed through Playwright's webServer command. The final Chromium run passed all four `e2e/paper-finish.spec.ts` journeys: the existing immediate save failure/retry (8.5s), delayed rapid-action success (7.0s), new exit guard and session label (7.3s), and existing checkpoint-cleanup retry (6.9s). The final 390px and 1440px exit captures were inspected as images after the safe-action and label corrections, and every overflow assertion passed. The test server was stopped, and no unintended files appeared in `git status`.
+
+**Not confirmed.** Full `npm run verify` and the performance budget were not run as a complete gate, although the production build used by the browser run passed. Real-provider behaviour, slow-network, no-script, screen-reader, physical-device, CI and staging checks were not run. Delayed paper-save failure injection and the recognised-match/open-confirmation fixture remain unrun; the rapid-action journey still does not isolate the ref guard from disabled buttons. A full refresh still does not preserve unsubmitted paper drafts; this round guards the header Exit only. The completion screen's Finish and Back actions retain their existing draft-discard semantics and were not changed. No real learner record or provider was used.
+
+**Parked work.** Henry's integration decision and a quiet-machine final production verify remain next. Durable paper drafts need the documented IndexedDB metadata design, explicit save-failure status and guarded migration, with Henry's approval before schema or storage work. Whether the completion screen's Finish and Back actions should also warn about remaining session drafts is a separate product decision; their contract was not changed here. The recognised-match fixture, zero-confirmed save semantics, one-click restoration, delayed failure injection and isolated ref-guard evidence remain open as before.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set. OpenBot reported 5 skipped runs at the start because the last run had not finished; the routine was not changed. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `src/app/papers/page.tsx`, `src/components/QuestionNavigator.tsx`, `tests/mobile-exam-ui.test.ts`, `tests/question-navigation.test.ts`, `e2e/paper-finish.spec.ts`, this design log and the agent `BACKLOG.md`. Earlier R17-R30 work remains uncommitted and was preserved.
+
+## Round 32 (19 December 2026): help-only paper drafts stay visible
+
+**Done.** Opening a hint or repair teaching now marks the paper question as a draft in the navigator even when the learner has not typed an answer or chosen an option. The navigator and the header Exit guard use the same predicate, so the screen no longer says there is no draft while Exit warns that opened help will be discarded. Keep working still preserves the question and its support state. No draft storage, save, timer, completion, schema, network or trust behavior changed.
+
+**Idea sentence.** A learner who has opened a helping hand has already started the question; the interface should show that work before asking whether to throw it away.
+
+**Evidence and cut line.** `QuestionDraft` stores `hintTier` and `repairTeachingSeen` alongside answers and `choice`. R31 included those fields in `hasUnsubmittedWork`, but the separate `drafted` array only checked answers and choices. Practice already treats support-only records as drafts when writing its local draft store. The smallest consistent fix was to make paper's `drafted` array include the same support fields and derive `hasUnsubmittedWork` from that array. This is a display and state-consistency fix only; it does not make paper drafts durable across refresh and does not alter the parked completion-screen contract.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at about 04:35 UTC on 19 December returned HTTP 503 and its temporary-offline page, so no Inspicado product screen is claimed. Broad public web searches were used to discover direct and adjacent products. Pages opened and read one by one were [MarkScheme](https://markscheme.app/), whose public page shows a starting-point disclosure, a disabled check until input, worked feedback and an explicit illustrative-AI label; and [AI Marking](https://aimarking.ai/), whose public page describes step-by-step help, paper and mark-scheme upload, and feedback. No sign-in, upload, marking form or learner submission was completed, and vendor claims were not independently verified. Coverage is not exhaustive. Only the general principle of making support and preserved work visible was adapted; no branding, assets, screens or wording were copied.
+
+**Design check.** The installed skill was read at revision 34. This was a small feature/state fix: real material, idea sentence, swap check, relevant feature and app wait/state guidance, and step-15 Always and Feature tiers were applied. The Floor rules were retained: no invented facts, labelled controls, visible focus, no sideways scroll and honest reporting of unchecked evidence. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No theme, signature move, font, accent, radius, motion or analytics changed. The swap check keeps the behavior tied to this learner's own paper and local support state, not a generic modal or a new storage format. No blind review was performed.
+
+**Change.** `drafted` now checks answer text, a non-null choice, `hintTier` and `repairTeachingSeen`; `hasUnsubmittedWork` is `drafted.some(Boolean)`. The existing session-only navigator label and Exit confirmation are unchanged. The source contract in `tests/mobile-exam-ui.test.ts` pins both support fields and the shared predicate. The existing Chromium exit journey now opens a hint before typing, checks the visible draft count and Exit confirmation, chooses Keep working, and then continues through answer preservation, explicit discard and empty-draft exit.
+
+**Verification.** The related Vitest run passed 66/66 tests in seven files: `mobile-exam-ui`, `question-navigation`, `ai-path-hardening`, `official-papers`, `pdf-replacement`, `paper-source-text` and `paper-topic-mapping`. Both `npm run type-check` and `npm run type-check:strict` passed. Full `npm run lint:check` passed with zero warnings, `npm run docs:integrity` passed (58 files, 48 routes, 64 scripts), and `git diff --check` passed. The production build completed through Playwright's webServer command. The focused Chromium journey passed in 6.4 seconds (51.5 seconds including startup), including the hint-only assertions and 390px/1440px overflow checks. The final phone and desktop captures were inspected as images. The test server was stopped.
+
+**Not confirmed.** Full `npm run verify` and the performance budget were not run as complete gates in this round. The other three paper-finish journeys were not rerun; their earlier R28-R30 results remain separate evidence. Real-provider behavior, slow-network, no-script, screen-reader, physical-device, CI and staging checks were not run. Delayed paper-save failure injection, the recognised-match/open-confirmation fixture and isolated ref-guard evidence remain open as before. A full refresh still does not preserve unsubmitted paper drafts, and completion-screen Finish/Back semantics are unchanged. No real learner record or provider was used.
+
+**Parked work.** Henry's integration decision and a quiet-machine final production verify remain next. Durable paper drafts still need the documented account-scoped IndexedDB metadata design, explicit save-failure status and guarded migration, with Henry's approval before schema or storage work. The completion-action contract, recognised-match fixture, zero-confirmed save semantics, one-click restoration and delayed failure injection remain parked or open for the reasons already recorded.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set. OpenBot reported 9 skipped runs at the start because the last run had not finished; the routine was not changed. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `src/app/papers/page.tsx`, `tests/mobile-exam-ui.test.ts`, `e2e/paper-finish.spec.ts`, this design log and the agent `BACKLOG.md`. Earlier R17-R31 work remains uncommitted and was preserved.
+
+## Round 33 (19 December 2026): full-exam Exit keeps the safe action first
+
+**Done.** Pressing End session during a started full exam now leaves immediately when every answer is blank. When any non-blank answer exists, an inline labelled confirmation appears instead. Keep working is first and primary, receives focus, preserves the answer and returns focus to the header End session button when cancelled. Only the explicit End session action discards an answered run. No timer, marking, save, storage, schema, network or trust rule changed.
+
+**Idea sentence.** Leaving a timed paper should protect the learner's work before protecting the interface's preference for a dramatic red button: keep writing is the easy choice, and throwing the page away is deliberate.
+
+**Evidence and cut line.** R31 protected the separate PaperSession Exit, but `ExamConditionMode` still made its destructive End session action primary, offered no focus restoration and asked for confirmation even when there was no answer to lose. The existing `unansweredQuestionCount` and `questionHasAnswer` contract already distinguishes blank written answers and MCQ choices, so the smallest safe slice was the existing full-exam header and inline panel. No new dialog system, durable draft format or submission behavior was introduced.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at 04:47 UTC on 19 December returned HTTP 503 and its temporary-offline page, which cited heavy bot traffic; no Inspicado product screen is claimed. Broad public searches covered direct past-paper marking, timed mocks and adjacent revision tools. Pages opened and read one by one were [Exam Genius](https://www.exam-genius.com/), [StudyPDF AI exams](https://studypdf.net/ai-exams), [ReMarkAble AI GCSE mock marking](https://remarkableai.co.uk/gcse-mock-exam-marking) and [Save My Exams past papers](https://www.savemyexams.com/study-tools/past-papers/). Exam Genius's public product tour was followed from subject selection to board and paper selection (steps 1 and 2 of 4); Generate was not pressed. StudyPDF describes optional timing and hand-in feedback, ReMarkAble describes timed practice and answer upload, and Save My Exams describes timed conditions and answer review. No sign-in, upload, marking form, payment or learner submission was completed. Vendor claims were not independently verified and coverage is not exhaustive. Only the general principles of explicit hand-in, preserved work and a clear safe exit were adapted; no branding, assets, screens or wording were copied.
+
+**Design check.** The installed skill was read at revision 34. This was a small feature/state fix: real material, idea sentence, swap check, relevant feature and app wait/state guidance, and step-15 Always and Feature tiers were applied. The Floor rules were retained: no invented facts, labelled controls, visible focus, no sideways scroll and honest reporting of unchecked evidence. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No theme, signature move, font, accent, radius, motion or analytics changed. The swap check keeps the behavior tied to this learner's own timed paper and local answers, not a generic modal. No blind review was performed.
+
+**Change.** `hasUnsubmittedAnswers` derives from the existing unanswered count. `requestExit` bypasses the confirmation only for an empty run. The header button now exposes `aria-expanded` and `aria-controls`; the inline group has an accessible title. A ref and effect move focus to Keep working on open and back to the header button on cancel. Keep working uses the primary variant and appears first in both layouts, while End session is secondary. The source contract and Chromium journey cover the empty state, answer preservation, focus, explicit discard and narrow-screen reachability.
+
+**Verification.** Before the production edit, the new source contract was intentionally red: 1 failed and 14 passed in `tests/mobile-exam-ui.test.ts`. After the edit, that file passed 15/15 and the related run passed 27/27 tests in four files: `mobile-exam-ui`, `exam-conditions`, `paper-outcome-steering` and `question-navigation`. Both `npm run type-check` and `npm run type-check:strict` passed. Full `npm run lint:check` passed with zero warnings, `npm run docs:integrity` passed (58 files, 48 routes, 64 scripts), and `git diff --check` passed. The production build completed through Playwright's webServer command. The final focused Chromium journey passed in 13.2 seconds (1.4 minutes including startup), covering empty exit, a typed answer, focus and preservation through Keep working, explicit discard, 390px/1440px overflow and the scrolled phone action row. The initial phone, scrolled phone and desktop captures were inspected as images. The test server was stopped.
+
+**Not confirmed.** Full `npm run verify` and the performance budget were not run as complete gates. The other paper-finish journeys, the existing full-exam workflow spec and full-exam submit/marking failure paths were not rerun. The seeded browser question was written-answer based; the MCQ branch was not exercised in this run. Real-provider behavior, slow-network, no-script, screen-reader, physical-device, CI and staging checks were not run, and no real learner record or provider was used.
+
+**Parked work.** Henry's integration decision and a quiet-machine final production verify remain next. Durable paper drafts still need the documented account-scoped IndexedDB metadata design, explicit save-failure status and guarded migration, with Henry's approval before schema or storage work. The completion-action contract, recognised-match fixture, zero-confirmed save semantics, one-click restoration and delayed failure injection remain parked or open for the reasons already recorded.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set. OpenBot reported 3 skipped runs at the start because the last run had not finished; the routine was not changed. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `src/components/ExamConditionMode.tsx`, `tests/mobile-exam-ui.test.ts`, `e2e/paper-finish.spec.ts`, this design log and the agent `BACKLOG.md`. Earlier R17-R32 work remains uncommitted and was preserved.
+
+## Round 34 (19 December 2026): full-exam MCQs keep native keyboard behavior
+
+**Done.** Full-exam multiple-choice options now use the same single tab stop and Arrow/Home/End keyboard behavior as practice. Focus moves with the selection and wraps at both ends, and the chosen answer survives Keep working. No timer, marking, save, storage, schema, network or trust rule changed.
+
+**Idea sentence.** A timed paper should not make a learner relearn basic keyboard controls: the exam uses the same familiar radio-group behavior as the rest of Revise.
+
+**Evidence and cut line.** `QuestionRunner` already implements a roving tabindex with the pure `radioMove` helper, and `tests/radio-navigation.test.ts` pins its arrow, wrapping, Home and End rules. `ExamConditionMode` instead rendered every MCQ option as a separate tab stop with no arrow-key handler. R33 had explicitly left MCQ browser coverage unrun. The smallest safe slice was the existing full-exam option list plus a regression contract and one private-fixture browser journey. No new dialog, draft format, question content or submission behavior was introduced.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at 05:01 UTC on 19 December returned HTTP 503 and its temporary-offline page, which cited heavy bot traffic; no Inspicado product screen is claimed. Broad public searches covered direct past-paper marking, timed mocks and adjacent revision tools. Pages opened and read one by one were [ExamReady](https://www.examready.ai/), [Save My Exams mock exams](https://www.savemyexams.com/study-tools/mock-exams/), [ReviseMRCEM](https://revisemrcem.com/app) and [ExamSolutions interactive papers](https://app.examsolutions.net/interactive-papers). ExamReady describes auto-saving and drafts, Save My Exams describes saving answers to return later or completing a timed paper in one go, and ReviseMRCEM describes save/resume, auto-submit and answer review. ExamSolutions' public page only describes uploaded-paper marking; no flow was entered. No sign-in, upload, marking form, payment or learner submission was completed. These pages supported only the general principles of preserved work and timed review; the keyboard fix came from Revise's own existing practice pattern, not a copied competitor flow. Vendor claims were not independently verified and coverage is not exhaustive.
+
+**Design check.** The installed skill was read at revision 34. This was a small accessibility fix: real material, idea sentence, swap check, the relevant app keyboard/state guidance, and step-15 Always and Feature checks were applied. The Floor rules were retained: no invented facts, labelled controls, visible focus and honest reporting of unchecked evidence. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No theme, signature move, font, accent, radius, motion or analytics changed. The swap check keeps the behavior tied to this learner's timed paper and the existing radio semantics, not a generic custom widget. This was deliberately a solo small fix; no blind review was performed.
+
+**Change.** `ExamConditionMode` now reuses `radioMove` and an option-ref array. Only the checked option, or the first before a choice, is in the tab order. Arrow keys move and wrap, Home and End jump, and focus follows the new selection; submitting still disables the controls. The existing practice component and pure helper were reused unchanged. The browser fixture adds a private three-option question only inside its own test profile and does not submit it or alter authored content or trust records.
+
+**Verification.** Before the production edit, the new source contract was intentionally red: 1 failed and 5 passed in `tests/radio-navigation.test.ts`. After the edit, that file passed 6/6 and the related run passed 25/25 tests in `exam-conditions`, `mobile-exam-ui` and `paper-outcome-steering`. Both `npm run type-check` and `npm run type-check:strict` passed after the final test edit, and full `npm run lint:check` passed with zero warnings. `npm run docs:integrity` passed (58 files, 48 routes, 64 scripts). The production build completed through Playwright's webServer command. The focused Chromium journey passed in 6.2 seconds (1.1 minutes including build and startup), covering initial tab stops, ArrowDown and ArrowLeft wrapping, End and Home, focus movement, and selected-answer preservation through the Exit confirmation at 390px. `git diff --check` passed and the test server exited cleanly.
+
+**Not confirmed.** Full `npm run verify` and the performance budget were not run as complete gates. The other paper-finish journeys and full-exam submit/marking failure paths were not rerun. A keyboard browser journey is not a real screen-reader or physical-device pass. Real-provider behavior, slow-network, no-script, CI and staging checks were not run, and no real learner record or provider was used. Partial-save retry identity in the full-exam marking loop remains unverified; no attempt or mistake identity was changed in this round.
+
+**Parked work.** Henry's integration decision and a quiet-machine final production verify remain next. Durable paper drafts still need the documented account-scoped IndexedDB metadata design, explicit save-failure status and guarded migration, with Henry's approval before schema or storage work. The completion-action contract, recognised-match fixture, zero-confirmed save semantics, one-click restoration and delayed failure injection remain parked or open for the reasons already recorded. Full-exam retry after a partially completed marking loop needs separate fault-injection evidence and an identity/idempotency decision, not an untested storage edit bundled into this keyboard fix.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set. OpenBot reported 4 skipped runs at the start because the last run had not finished; the routine was not changed. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `src/components/ExamConditionMode.tsx`, `tests/radio-navigation.test.ts`, `e2e/paper-finish.spec.ts`, this design log and the agent `BACKLOG.md`. Earlier R17-R33 work remains uncommitted and was preserved.
+
+## Round 35 (19 December 2026): full-exam submit recovery pauses automatic retries
+
+**Feature card written before code.** **Job:** when a full-exam submit fails, keep the learner's answers visible and stop the clock from firing another automatic submit every second until the learner explicitly chooses to retry. **Evidence:** code inspection proves the repeat path because the timer effect restarts when `submitting` becomes false while `result` is still null; learner benefit remains a hypothesis until the forced-failure browser journey passes. **Entry:** the existing full-exam question or Review and submit screen. **Happy path:** submit, show marking progress, then show the result. **Failure path:** keep the clock and answers mounted, pause only automatic submitting, focus a plain-language alert, and offer Review answers and retry. **Data:** no new data, schema, identity, network, AI, save or trust rule; the existing attempt writes remain unchanged. **Cut line:** do not change manual-retry attempt identity or idempotency in this round because that needs separate evidence and Henry's decision. **Pass check:** one forced IndexedDB attempt-write failure produces one attempt write, no further automatic writes while the alert is open, preserved input, a focused alert and an explicit retry route.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at 05:15 UTC on 19 December returned HTTP 503 and its temporary-offline page, which cited heavy bot traffic; no Inspicado product screen is claimed. Broad public web searches covered direct timed-mock and marking products plus adjacent practice-test tools. Pages opened and read one by one were [Save My Exams mock exams](https://www.savemyexams.com/study-tools/mock-exams/), [ReMarkAble AI GCSE mock marking](https://remarkableai.co.uk/gcse-mock-exam-marking), [MockTestZone features](https://www.mocktestzone.in/features) and [PocketNote Practice Test Maker](https://pocketnote.app/tools/practice-test-maker). Save My Exams describes saved answers and timed completion, ReMarkAble describes answer submission and feedback, MockTestZone describes auto-save and session recovery, and PocketNote describes browser-kept answers and hand-in at zero. No sign-in, upload, marking form, payment or learner submission was completed. Vendor claims were not independently verified and coverage is not exhaustive. Only the general principles of preserved work, visible recovery and explicit hand-in were adapted; no branding, assets, screens or wording were copied.
+
+**Design check.** The installed skill was read at revision 34. This is a small app-state fix using real code evidence, the feature-design and app wait/state guidance, and step-15 Always and Feature checks. The step-4 Floor rules are retained: no invented facts, a labelled alert and controls, visible focus, preserved input, no sideways scroll and honest reporting of unchecked evidence. Branding, SEO, paywall, swarm and motion sections are skipped as irrelevant. No theme, signature move, font, accent, radius, motion or analytics changes are planned. The swap check stays tied to this learner's timed paper and local answers rather than a generic error modal. No blind review is claimed.
+
+**Smallest slice before verification.** Add a ref that pauses only automatic submit calls after a failure while the clock continues to render, reset that pause only for an explicit manual submit, replace the raw error with cautious recovery copy, focus the alert, and label the existing review action for retry. Add a source contract and a private-fixture Chromium fault-injection journey. Manual-retry identity and partial-save idempotency remain parked.
+
+**Done.** A failed full-exam submit no longer triggers another automatic submit every second. The clock continues to render, the answers stay mounted, and only an explicit manual submit clears the recovery pause. A focused alert explains that some answers may already be saved and points to review history before retry. Review answers and retry leads to the existing review screen, where Try submitting again is explicit. Failure-state Exit and review copy no longer claims that no answers were counted or that answers cannot be edited. No marking, attempt identity, save, storage, schema, network, AI or trust rule changed.
+
+**Idea sentence.** A failed hand-in should leave the learner's paper on the desk with one clear way to pick it up, not quietly stamp it again while they read the error.
+
+**Change.** `autoSubmitPaused` guards both the timer callback and timed-out calls to `finishExam`; only a manual call resets it, and `startExam` initialises it. The catch path sets the pause and uses cautious fixed recovery copy instead of exposing a raw storage error. `sessionErrorRef` focuses the alert. The existing ReviewAnswers component receives `retryAvailable`, which changes only its recovery copy and button label. The private Chromium fixture patches IndexedDB attempt writes and `Date.now` only inside its own browser profile, restores both in `finally`, and uses the private MCQ question already created for R34.
+
+**Verification.** Before the production edit, the new source contract was intentionally red: 1 failed and 15 passed in `tests/mobile-exam-ui.test.ts`. After the final edit, the related run passed 34/34 tests in five files: `mobile-exam-ui`, `exam-conditions`, `radio-navigation`, `paper-outcome-steering` and `question-navigation`. Both type checks and changed-file ESLint passed. Full `npm run lint:check` initially raced with Playwright removing `test-results`; after the runner exited, the clean rerun passed with zero warnings. `npm run docs:integrity` passed (58 files, 48 routes, 64 scripts), and `git diff --check` passed. The final production build completed through Playwright's webServer command. The final focused Chromium journey passed in 13.1 seconds and the runner exited with code 0. It covered one forced attempt-write failure, exactly one attempt write followed by no automatic writes during a 2.2-second observation, preserved MCQ input, alert focus, failure-specific Exit copy, the explicit review route, editable-answer copy and a successful manual retry after restoring the write. Final 390px and 1440px captures were inspected as images and both overflow assertions passed. `npm run perf:budget` passed against that build: route `/` measured 2,344,998 bytes raw / 679,254 bytes gzip, only 2 bytes below the 2,345,000 raw budget and 5,746 below the 685,000 gzip budget. No budget file was changed.
+
+**Not confirmed.** Full `npm run verify` was not run as one monolithic gate. The other paper-finish journeys, written-answer marking, real-provider behavior, slow-network, no-script, real screen-reader, physical-device, CI and staging checks were not run. The new journey fails the first attempt write in a one-question MCQ paper; it does not prove multi-question partial-save behavior, duplicate prevention on manual retry, or attempt/mistake idempotency. Its successful retry after restoring the fixture is recovery evidence, not identity evidence. No real learner record or provider was used, and no blind or real screen-reader review is claimed.
+
+**Parked work.** Henry's integration decision and a quiet-machine final production verify remain next. Multi-question partial-save fault injection and the manual-retry identity/idempotency decision still need Henry; this round deliberately changes no attempt IDs or storage path. Route `/` has only 2 bytes of raw budget headroom, so the next shared-shell change needs measurement and the budget must not be raised without Henry. Durable paper drafts, the completion-action contract, recognised-match fixture, zero-confirmed save semantics, one-click restoration and delayed paper-save failure injection remain parked or open for the reasons already recorded.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set. OpenBot reported 3 skipped runs at the start because the last run had not finished; the routine was not changed. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `src/components/ExamConditionMode.tsx`, `tests/mobile-exam-ui.test.ts`, `e2e/paper-finish.spec.ts`, this design log and the agent `BACKLOG.md`. Earlier R17-R34 work remains uncommitted and was preserved.
+
+## Round 36 (19 December 2026): full-exam written answers keep their prompts attached
+
+**Idea sentence.** A timed written paper should keep each prompt attached to its answer box, so a learner using a screen reader hears the part and question they are answering rather than a repeated generic label.
+
+**Evidence and cut line.** `ExamConditionMode` labels written boxes only as "Your answer" or "a answer" while the rendered prompt sits outside the control. MDN's official `aria-labelledby` guidance distinguishes a brief accessible name from longer descriptive content, so the smallest safe slice is a brief part name plus `aria-describedby` pointing at the existing rendered prompt. A separate blank-part counting issue was found: `questionHasAnswer` accepts any filled part, and question-level counting also feeds Exit, result and pacing analytics. That broader contract is parked rather than changing only one consumer. No visual, timer, marking, attempt identity, save, storage, schema, network or trust change is in this round's cut line.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at 05:32 UTC on 19 December returned HTTP 503 and its temporary-offline page, which cited heavy bot traffic; no Inspicado product screen is claimed. Broad public searches covered direct timed-mock and written-marking products plus adjacent online assessment platforms. [MockAce](https://mockace.co.uk/) was followed through its public guest lesson to written Questions, a Show mark scheme self-marking state and the Mock exams setup; its two written boxes used the same placeholder, which is not a pattern to copy. [Revision Genie](https://www.revisiongenie.com/) was read publicly and its Mock Exams tab was selected, showing a part-labelled written prompt and timed-mock examples; no form was submitted. [A* AI](https://astarai.co.uk/) was read publicly for its essay-marking and timed-mock positioning, but its vendor claims and testimonials were not verified. [Talview online essay tests](https://www.talview.com/online-essay-test) describes an email-invite and signed-in candidate flow, so no candidate screens were available. The official [MDN `aria-labelledby` reference](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-labelledby) was read for accessible-name and description behavior. No sign-in, upload, marking form, payment or learner submission was completed; vendor claims were not independently verified and coverage is not exhaustive.
+
+**Design check.** The installed skill was read at revision 34. This is a small accessibility tweak using real code and browser evidence, the idea sentence, step-4 Floor rules, relevant feature and app-state guidance, the swap check, and step-15 Always, App and Feature checks. No new datum, integration, cost, tracker, permission or owner approval is needed. Branding, SEO, paywall, swarm and motion sections are skipped as irrelevant. No theme, signature move, font, accent, radius, motion or analytics change is planned. The swap check stays tied to this learner's own timed paper and rendered prompts, not a generic input pattern. No blind review is claimed.
+
+**Smallest slice before verification.** Give each written box a brief "Answer for part a" name, using its position when no label exists, and associate the existing rendered prompt through a stable id and `aria-describedby`. Add a source contract and a private two-part structured-question Chromium fixture that checks accessible names and descriptions, keyboard order, review preservation, phone and desktop overflow, and a local written-answer submit. The broader blank-part counting contract remains parked.
+
+**Done.** Full-exam written answer boxes now have brief part-specific accessible names and their own rendered prompt as the accessible description. Labelled parts use names such as "Answer for part a"; unlabelled parts in a multi-part question use their position, while a single unlabelled part keeps "Your answer" and gains the prompt description. The visible layout, timer, marking, attempt identity, save, storage, schema, network, AI and trust behavior are unchanged.
+
+**Change.** The written-part map now uses `partIndex`, a stable prompt wrapper id and `aria-describedby`. The existing `RichText` content is unchanged; only its flex classes move to the wrapper so the visual layout stays the same. The private Chromium fixture adds one two-part structured question and paper only inside its disposable browser profile.
+
+**Verification.** Before the production edit, the new source contract was intentionally red at 1 failed and 16 passed in `tests/mobile-exam-ui.test.ts`. The pre-fix Chromium journey also failed for the intended reason: no textbox named "Answer for part a" existed. After the edit, that file passed 17/17 and the related run passed 43/43 tests in six files: `mobile-exam-ui`, `exam-conditions`, `radio-navigation`, `paper-outcome-steering`, `question-navigation` and `paper-run-breakdown`. Both type checks, full `npm run lint:check` with zero warnings, `npm run docs:integrity` (58 files, 48 routes, 64 scripts) and `git diff --check` passed. The production build completed through Playwright's webServer command. The final focused Chromium journey passed in 8.0 seconds (1.0 minute total) with runner exit code 0, covering both accessible names and descriptions, Tab order, answer preservation through Review and back, 390px and 1440px overflow, a written-answer submit, and exactly one saved attempt containing both original answers. The final phone and desktop captures were inspected as images and showed the same clean layout with no sideways scroll. The test server exited cleanly. `npm run perf:budget` passed against that build: route `/` measured 2,344,998 bytes raw / 679,254 bytes gzip, leaving 2 bytes raw and 5,746 bytes gzip headroom. No budget file was changed.
+
+**Not confirmed.** Full `npm run verify` was not run as one monolithic gate. The other paper-finish journeys were not rerun. Real-provider behavior, slow-network, no-script, CI and staging checks were not run. Browser accessible-name and description assertions are not a real screen-reader or physical-device pass, and no blind review was performed. Multi-part blank-part semantics and partial-save manual-retry identity remain unverified; no identity or storage path changed.
+
+**Parked work.** R36 found that `questionHasAnswer` treats a written question as answered when any one part has text. Review, result and pacing copy also use question-level blank counts, while Exit must continue to protect any existing draft. A single part-level contract across those consumers needs Henry's semantics decision and one multi-part fixture; changing only one screen would make the copy contradict the analytics. Henry's integration decision and a quiet-machine final production verify remain next. Route `/` still has only 2 bytes of raw budget headroom. Durable drafts, the completion-action contract, recognised-match fixture, zero-confirmed save semantics, one-click restoration and delayed paper-save failure injection remain parked for the reasons already recorded.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set. OpenBot reported 5 skipped runs at the start because the last run had not finished; the routine was not changed. Competitor research submitted no form or learner work; the written submit ran only against the disposable local fixture. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `src/components/ExamConditionMode.tsx`, `tests/mobile-exam-ui.test.ts`, `e2e/paper-finish.spec.ts`, this design log and the agent `BACKLOG.md`. Earlier R17-R35 work remains uncommitted and was preserved.
+
+## Round 37 (19 December 2026): full-exam MCQ groups keep their question attached
+
+**Idea sentence.** A timed multiple-choice paper should keep the question attached to its choices, so a learner using a screen reader hears the actual prompt rather than a repeated generic instruction.
+
+**Evidence and cut line.** The full-exam `radiogroup` had only the accessible name "Choose one answer". The official W3C Radio Group Pattern calls for the group to have a label referenced by `aria-labelledby` or specified with `aria-label`; Revise already had the keyboard behavior from R34, but the group name carried no question context. A read-only bank check found 3,982 authored questions, including 119 MCQs, and 0 of those MCQs took the repeated-stem branch. The smallest safe slice was therefore the existing full-exam stem and group only. Practice, repair-check and onboarding radio groups were not bundled into this round. No visual copy, timer, marking, attempt identity, save, storage, schema, network, AI or trust rule changed.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at 05:46:53 UTC on 19 December returned HTTP 503 and its temporary-offline page, which cited heavy bot traffic; no Inspicado product screen is claimed. Broad public searches covered direct timed-mock products, adjacent practice-test tools and accessible radio-group guidance. The official [W3C Radio Group Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) was read for group labelling and keyboard behavior. [MockAce](https://mockace.co.uk/) was followed through its public guest lesson to Questions and then Mock exams; its question screen placed the question number, marks and prompt beside the choices, and no answer or form was submitted. [Save My Exams mock exams](https://www.savemyexams.com/study-tools/mock-exams/) was read as a public product page. No sign-in, upload, marking form, payment or learner submission was completed. Vendor claims were not independently verified and coverage is not exhaustive. Only the general principle of keeping prompt context with the answer controls was adapted; no branding, assets, screens or wording were copied.
+
+**Design check.** The installed skill was read at revision 34. This was a small accessibility tweak using real code and browser evidence, the idea sentence, step-4 Floor rules, relevant build guidance, the swap check, and step-15 Always plus relevant App keyboard checks. No new feature job, datum, integration, cost, tracker, permission or owner approval was introduced, so the Feature card and Lifecycle tiers were not triggered. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No theme, signature move, font, accent, radius, motion or analytics changed. The swap check stays tied to this learner's timed paper and rendered question, not a generic input pattern. No blind review or real screen-reader pass is claimed.
+
+**Change.** `ExamQuestion` now records whether the shared repeated-stem rule applies and gives the existing rendered MCQ stem a stable id. When that rule does not hide the stem, the group uses `aria-labelledby` pointing to the visible prompt. The previous repeated-stem rendering and generic "Choose one answer" fallback remain unchanged for that edge case. The written-answer branch was not edited. The existing private Chromium MCQ fixture now looks for the group by its visible question and captures phone and desktop screens.
+
+**Verification.** Before the production edit, the new source contract was intentionally red at 1 failed and 6 passed in `tests/radio-navigation.test.ts`. After the edit, the related run passed 45/45 tests in seven files: `radio-navigation`, `mobile-exam-ui`, `exam-conditions`, `question-display`, `paper-outcome-steering`, `question-navigation` and `paper-run-breakdown`. Both type checks passed. Full `npm run lint:check` passed on a separate rerun with zero warnings after the combined command timed out during lint. `npm run docs:integrity` passed (58 files, 48 routes, 64 scripts), and `git diff --check` passed. The final production build completed successfully. The focused Chromium journey passed in 16.4 seconds (56.0 seconds total) with runner exit code 0, covering the visible-prompt group name, three radios, initial tab stops, ArrowDown, ArrowLeft, End and Home, focus movement, selected-answer preservation through Keep working, and 390px/1440px overflow. The final phone and desktop captures were inspected as images and showed the same clean question and controls with no sideways scroll. The test server was stopped. `npm run perf:budget` passed against that build: route `/` measured 2,344,998 bytes raw / 679,255 bytes gzip, leaving 2 bytes raw and 5,745 bytes gzip headroom. No budget file was changed.
+
+**Not confirmed.** Full `npm run verify` was not run as one monolithic gate. The pre-fix Chromium journey was not run: Playwright's build/server startup exceeded 300 seconds, and a manual start then found no completed production `BUILD_ID`; only the pre-fix source contract is claimed as red. Other paper-finish journeys were not rerun. Real-provider behavior, slow-network, no-script, real screen-reader, physical-device, CI and staging checks were not run. Browser accessible-name assertions and keyboard journeys are not a real screen-reader pass, and no blind review was performed.
+
+**Parked work.** The next candidates are matching visible-prompt group names in `QuestionRunner` and the repair `QuickCheck`, plus native radio keyboard behavior for the onboarding diagnostic choice and that `QuickCheck`. Onboarding is in the root entry chunk, which still has only 2 bytes of raw headroom, so that fix needs a byte-neutral simplification with a measured budget or Henry's decision; the budget must not be raised to fit it. Henry's integration decision, the multi-part blank-answer contract, partial-save manual-retry identity, durable drafts and a quiet-machine final production verify remain parked for the reasons already recorded.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set. OpenBot reported 4 skipped runs at the start because the last run had not finished; the routine was not changed. Competitor research submitted no form or learner work, and the browser journey used only the disposable local fixture. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `src/components/ExamConditionMode.tsx`, `tests/radio-navigation.test.ts`, `e2e/paper-finish.spec.ts`, this design log and the agent `BACKLOG.md`. Earlier R17-R36 work remains uncommitted and was preserved.
+
+## Round 38 (19 December 2026): practice and repair choices keep their prompts attached
+
+**Idea sentence.** A practice or repair choice should keep the learner's own question attached to the answers, so a screen-reader user hears the prompt rather than a repeated generic instruction.
+
+**Evidence and cut line.** R37 fixed the full-exam group name but left `QuestionRunner` and the repair `QuickCheck` with only "Choose one answer". The official W3C Radio Group Pattern permits a visible label referenced by `aria-labelledby`; the smallest safe slice was therefore the existing rendered stems and groups, with the repeated-stem and empty-prompt fallbacks retained. This round deliberately did not change radio keyboard behavior: the repair check locks after its first choice, so adding arrow-key selection without an explicit interaction contract could answer accidentally. No visual copy, timer, marking, attempt identity, save, storage, schema, network, AI or trust rule changed.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at 06:20 UTC on 19 December returned HTTP 503 and its temporary-offline page, which cited heavy bot traffic; no Inspicado product screen is claimed. Broad public searches covered direct revision and mock-exam products, adjacent practice tools and accessible radio-group guidance. The official [W3C Radio Group Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) was read for group labelling and keyboard interaction. [MockAce](https://mockace.co.uk/) was followed through its public guest lesson, Questions, a shown mark scheme and Mock exams screens; its question screen placed the prompt beside the choices, and no answer, mark or form was submitted. [Save My Exams mock exams](https://www.savemyexams.com/study-tools/mock-exams/) and [Seneca](https://www.senecalearning.com/) were read as public product pages only. No sign-in, upload, payment, cookie-consent change or learner submission was completed. Vendor claims were not independently verified and coverage is not exhaustive. Only the general principle of keeping prompt context with answer controls was adapted; no branding, assets, screens or wording were copied.
+
+**Design check.** The required local skill was read at revision 34. This was a small accessibility tweak using real code and browser evidence, the idea sentence, step-4 Floor rules, relevant build guidance, the swap check, and step-15 Always plus relevant App checks. No new feature job, datum, integration, cost, tracker, permission or owner approval was introduced, so the Feature card and Lifecycle tiers were not triggered. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No theme, signature move, font, accent, radius, motion or analytics changed. The work stayed solo and no blind review or real screen-reader pass is claimed.
+
+**Change.** `QuestionRunner` now records the shared repeated-stem rule and gives the existing rendered MCQ stem a stable `practice-<question id>-stem` id. When that rule does not hide the stem, the group uses `aria-labelledby` pointing to the visible prompt; the previous generic fallback remains for the edge case. `QuickCheck` uses React `useId` for its rendered question and references it with `aria-labelledby`, retaining "Choose one answer" only when the prompt is empty. The written-answer branches, option content, selection behavior and result behavior were not edited. A new focused `e2e/radio-accessibility.spec.ts` covers both real journeys.
+
+**Verification.** Before the production edit, the new source contracts were intentionally red at 2 failed and 7 passed in `tests/radio-navigation.test.ts`. After the edit, that file passed 9/9 and the related run passed 88/88 tests in eight files: `radio-navigation`, `a11y`, `marked-feedback-display`, `hint-ladder-focus`, `question-navigation`, `quick-diagnostic-feedback`, `practice-step-mode` and `recovery-ui`. Both type checks passed. Full `npm run lint:check` passed with zero warnings, `npm run docs:integrity` passed (58 files, 48 routes, 64 scripts), and `git diff --check` passed. The production build completed through Playwright's webServer command. The focused Chromium run passed 2/2 tests in 2.0 minutes (9.9s and 7.2s), covering the practice prompt name and four radios, selected-answer preservation through marking, the repair prompt name and four radios, its correct-result and not-recorded states, disabled choices after the existing lock, and 390px/1440px overflow. The phone and desktop captures were inspected as images and showed the same clean layouts with no sideways scroll. The test server exited cleanly. `npm run perf:budget` passed against that build: route `/` measured 2,344,998 bytes raw / 679,254 bytes gzip, leaving 2 bytes raw and 5,746 bytes gzip headroom. No budget file was changed.
+
+**Not confirmed.** Full `npm run verify` was not run as one monolithic gate. The pre-fix Chromium journey was not run; only the pre-fix source contracts are claimed as red. Other practice, repair and paper-finish journeys were not rerun. Real-provider behavior, slow-network, no-script, real screen-reader, physical-device, CI and staging checks were not run. Browser accessible-name assertions are not a real screen-reader pass, and no blind review was performed.
+
+**Parked work.** The onboarding diagnostic choice and repair `QuickCheck` still need native radio keyboard behavior. QuickCheck currently locks after the first choice, so its arrow-key and focus contract needs an explicit decision and a focused keyboard journey rather than a copied handler. Onboarding is in the root entry chunk with 2 bytes of raw headroom, so that part needs a byte-neutral simplification with a measured passing budget or Henry's decision; the budget must not be raised to fit it. Henry's integration decision, the multi-part blank-answer contract, partial-save manual-retry identity, durable drafts and a quiet-machine final production verify remain parked for the reasons already recorded.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set. OpenBot reported 10 skipped runs at the start because the last run had not finished; the routine was not changed. Competitor research submitted no form or learner work, and the browser journeys used only disposable local profiles. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `src/components/QuestionRunner.tsx`, `src/components/LostMarksRepair.tsx`, `tests/radio-navigation.test.ts`, new `e2e/radio-accessibility.spec.ts`, this design log and the agent `BACKLOG.md`. Earlier R17-R37 work remains uncommitted and was preserved.
+
+## Round 39 (19 December 2026): quick-check preparation no longer goes blank
+
+**Idea sentence.** A learner opening the quick check should see that Revise is preparing it, rather than meeting a blank panel while the saved run is read and the question set is chosen.
+
+**Evidence and cut line.** `QuickDiagnostic` returned `null` whenever `selection` was still null. Its async effect restores a saved run or selects a new one, so the initial preparation interval had no visible or announced state. The existing empty-supply and completed-result screens were left unchanged. The cut line was one loading panel and one source regression test: no answer, selection, marking, attempt identity, save, storage, schema, network, AI or trust rule changed.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at 06:35:25 UTC on 19 December returned HTTP 503 and its temporary-offline page, which cited heavy bot traffic; no Inspicado product screen is claimed. Broad public searches covered direct revision and mock-exam products, adjacent study tools and loading/accessibility guidance. Fresh public pages opened and read were the official [W3C Radio Group Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/), [MockAce](https://mockace.co.uk/), [Seneca](https://www.senecalearning.com/) (redirected to its English (UK) page) and [Save My Exams mock exams](https://www.savemyexams.com/study-tools/mock-exams/). These were public-page checks only in this round; no new logged-in flow was followed. The local Next.js `loading.md` and `accessibility.md` guides were also read for meaningful loading UI and route accessibility. No sign-in, upload, payment, cookie-consent change or learner submission was completed. Vendor claims were not independently verified and coverage is not exhaustive. Only the general principle of visible, announced preparation was adapted; no branding, assets, screens or wording were copied.
+
+**Design check.** The required local skill was read at revision 34. This was a small app-state tweak using real code evidence, the idea sentence, the relevant build/state guidance, the swap check and step-15 Always plus relevant App checks. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No theme, signature move, font, accent, radius, motion or analytics changed. The swap check stays tied to this learner's own quick-check preparation, not a generic spinner. The work stayed solo; no blind review or real screen-reader pass is claimed.
+
+**Change.** The null-selection branch now renders a labelled `section` with `aria-busy="true"` and a polite status message, `Preparing your quick check…`. It uses the existing card and ink tokens. The existing empty, start, question, feedback and result branches are untouched.
+
+**Verification.** Before the production edit, the new regression was intentionally red: 1 failed and 4 passed in `tests/quick-diagnostic-feedback.test.ts`, because the blank return was still present. After the edit, the focused run passed 10/10 tests across `quick-diagnostic-feedback`, `quick-diagnostic-resume` and `quick-diagnostic-spread`. Both `npm run type-check` and `npm run type-check:strict` passed. Full `npm run lint:check` passed with zero warnings, and `git diff --check` passed. After correcting a path-shaped Seneca redirect in this log, `npm run docs:integrity` passed (58 files, 48 routes, 64 scripts). The final diff was inspected and contains only the loading branch and its regression assertion in code.
+
+**Not confirmed.** Full `npm run verify`, a production build, `npm run perf:budget`, and a browser journey were not run in this short round. The source assertion is not a timed browser observation of the loading frame, and no real screen-reader, physical-device, slow-network, no-script, real-provider, CI or staging check was run. Preparation-failure retry behavior was not changed or verified; the existing read fallback and all answer behavior remain as before.
+
+**Parked work.** The onboarding diagnostic choice and repair `QuickCheck` keyboard contract remains parked for the reasons in R38: QuickCheck locks after its first choice, and onboarding has only 2 bytes of root-bundle headroom. A deliberate preparation-error/retry state is a separate next candidate if fault-injection evidence shows the current fallback is insufficient. Henry's integration decision, the multi-part blank-answer contract, partial-save manual-retry identity, durable drafts and a quiet-machine final production verify remain parked.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set. OpenBot reported 4 skipped runs at the start because the last run had not finished; the routine was not changed. Competitor research submitted no form or learner work. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `src/components/QuickDiagnostic.tsx`, `tests/quick-diagnostic-feedback.test.ts`, this design log and the agent `BACKLOG.md`. Earlier R17-R38 work remains uncommitted and was preserved.
+
+## Round 40 (19 December 2026): blank MCQ prompts keep a spoken fallback
+
+**Idea sentence.** A multiple-choice question should keep its own prompt attached to its choices, and when no visible prompt exists the group should still announce `Choose one answer` rather than pointing to an empty label.
+
+**Evidence and cut line.** R38 attached visible prompts in `QuestionRunner` and `ExamConditionMode`, but their condition only checked `repeatedStem`. For an empty or whitespace-only stem, `aria-labelledby` referenced an empty element and `aria-label` was undefined. The official W3C Radio Group Pattern requires the group to have a visible label referenced by `aria-labelledby` or a label specified with `aria-label`. `validateQuestion` requires a stem for reviewed content, so this is defensive coverage for legacy, imported or fixture content; no current-bank blank-stem incidence is claimed. The cut line was the naming condition in those two runners and focused regression contracts. No answer, selection, keyboard, timing, marking, attempt identity, save, storage, schema, network, AI or trust rule changed.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at 06:44:05 UTC on 19 December returned HTTP 503 and its temporary-offline page, which cited heavy bot traffic; no Inspicado product screen is claimed. Broad public searches covered direct UK revision and mock-exam products, adjacent AI marking tools, alternatives and accessible radio-group guidance. [OmniStudy](https://www.omnistudy.co.uk/) was read on its public homepage and visible answer-feedback demo, including its connected next-practice loop; no answer was submitted. [MockAce](https://mockace.co.uk/) was followed through its public guest two-minute lesson to Questions and Mock exams, where prompts, choices, written-answer marking wording and the empty recent-mocks state were visible; no answer or form was submitted. [Revisio](https://revisio.uk/) was read as a public product page, including its AI-marking caveat and timed-mock description. The official [W3C Radio Group Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) was read for the group-name and keyboard contract. No sign-in, upload, payment, cookie-consent change or learner submission was completed. Vendor claims were not independently verified and coverage is not exhaustive. Only the general principle of giving the group a real accessible name was adapted; no branding, assets, screens or wording were copied.
+
+**Design check.** The required local skill was read at revision 34. This was a small accessibility fix using real code evidence, the idea sentence, steps 1, 3 and 7, the relevant build guidance, and step-15 Always plus relevant App checks. The Floor rule for an accessible name won over any visual default. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No theme, signature move, font, accent, radius, motion or analytics changed. The swap check stays tied to this learner's own rendered question, not a generic input pattern. The work stayed solo; no blind review or real screen-reader pass is claimed.
+
+**Change.** Both runners now compute `hasPrompt` from the trimmed stem and `labelFromPrompt` only when the stem is visible and not repeated. A visible non-repeated stem keeps its existing `aria-labelledby` name. A repeated or blank stem uses the existing `aria-label="Choose one answer"` fallback instead of referencing an empty prompt. The rendered prompt, options, selection behavior and result behavior were not edited.
+
+**Verification.** Before the production edit, the two new source contracts were intentionally red: 2 failed and 9 passed in `tests/radio-navigation.test.ts`. After the edit, that file passed 11/11. The related run passed 54/54 tests in eight files: `radio-navigation`, `question-display`, `mobile-exam-ui`, `question-navigation`, `a11y`, `quick-diagnostic-feedback`, `quick-diagnostic-resume` and `quick-diagnostic-spread`. Both `npm run type-check` and `npm run type-check:strict` passed. Full `npm run lint:check` passed with zero warnings, and `git diff --check` passed. The production build completed through Playwright's webServer command. The focused Chromium run passed 3/3 tests in 2.0 minutes (8.5s, 6.4s and 7.3s) with runner exit code 0: full-exam prompt naming, three radios, initial tab stops, ArrowDown/ArrowLeft/Home/End, focus and selection preservation through Keep working; practice prompt naming, selection and marking; and the repair prompt, correct-result and existing lock states. All six phone and desktop captures were inspected as images and showed the same clean layouts with no sideways scroll at 390px or 1440px. The test server stopped. `npm run perf:budget` passed against that build: route `/` measured 2,344,998 bytes raw / 679,253 bytes gzip, leaving 2 bytes raw headroom. No budget file was changed. `npm run docs:integrity` passed after this record (58 files, 48 routes, 64 scripts). The final diff was inspected, and the R40 code delta is limited to the naming condition and its regression contracts.
+
+**Not confirmed.** Full `npm run verify` was not run as one monolithic gate, and the full test suite and other journeys were not rerun. The blank-stem case has source-level contracts only: no blank-stem browser fixture or real screen-reader pass was run, and no current-bank blank-stem audit was performed. Browser accessible-name assertions are not a real screen-reader pass. Physical-device, slow-network, no-script, real-provider, CI and staging checks were not run, and no blind review was performed.
+
+**Parked work.** The onboarding diagnostic choice and repair `QuickCheck` keyboard contract remains parked for the reasons in R38: QuickCheck locks after its first choice, so arrows must not answer accidentally, and onboarding has only 2 bytes of root-bundle headroom. A preparation-error/retry state still needs fault-injection evidence. Henry's integration decision, the multi-part blank-answer contract, partial-save manual-retry identity, durable drafts and a quiet-machine final production verify remain parked.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set. OpenBot reported 2 skipped runs at the start because the last run had not finished; the routine was not changed. Competitor research submitted no form or learner work, and the browser journeys used only disposable local profiles. Research tabs were closed. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `src/components/QuestionRunner.tsx`, `src/components/ExamConditionMode.tsx`, `tests/radio-navigation.test.ts`, this design log and the agent `BACKLOG.md`. Earlier R17-R39 work remains uncommitted and was preserved.
+
+## Round 41 (19 December 2026): repair QuickCheck keeps keyboard choices reversible until checked
+
+**Idea sentence.** A learner using a keyboard should be able to move between repair-check choices and change their mind before an explicit check, rather than having an arrow key or first click lock the answer accidentally.
+
+**Evidence and cut line.** R38 to R40 attached the repair question's accessible name but left every option as a separate tab stop, with no arrow-key behavior and an immediate lock on the first choice. The official W3C Radio Group Pattern uses one tab stop and normally moves and checks with arrow keys, so copying that handler into an immediately locking check could answer by accident. The smallest safe slice was the existing repair `QuickCheck` only: a reversible draft pick, the shared `radioMove` navigation, one explicit `Check answer` action and focus on the result. Onboarding was not touched. No marking, attempt identity, save, storage, schema, network, AI, evidence or trust rule changed.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at 06:58:56 UTC on 19 December returned HTTP 503 and its temporary-offline page, which cited heavy bot traffic; no Inspicado product screen is claimed. Broad public searches covered direct UK revision and mock-exam products, adjacent quiz and flashcard tools, and accessible radio-group guidance. [Cognito's revision quizzes page](https://cognito.org/features/quizzes) and its public pH demo were exercised: a choice could be selected before `Check my answer`, and checking disabled the choices, showed the result and moved focus to `Next question`. Its ArrowDown key did not move the demo choice, so no competitor keyboard behavior is claimed. [Tassomai's student page](https://www.tassomai.com/students) was read as a public page only; no logged-in or complete quiz flow was inspected. The official [W3C Radio Group Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) and its [roving tabindex example](https://www.w3.org/WAI/ARIA/apg/patterns/radio/examples/radio/) were read for the one-tab-stop, Space and arrow-key contract. Vendor claims were not independently verified and coverage is not exhaustive. Only the explicit-confirmation and roving-tabindex ideas were adapted; no branding, assets, screens or wording were copied. Research tabs were closed.
+
+**Design check.** The required local skill was read at revision 34. This was a small app accessibility fix using real code and browser evidence, the idea sentence, steps 1, 3 and 7, relevant build and app-keyboard guidance, and step-15 Always plus relevant App checks. The Floor rules for visible focus, readable content and no sideways scroll won over visual defaults. The local Next.js accessibility guidance was also read. The learner's job is unchanged: answer one unrecorded check and read its explanation, so no new feature card, datum, integration, cost, permission or Lifecycle tier was triggered. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No theme, signature move, font, accent, radius, motion or analytics changed. The work stayed solo; no blind review or real screen-reader pass is claimed.
+
+**Change.** `QuickCheck` now separates `picked` from `answered`. The options use the shared roving tabindex and `radioMove` for arrows, Home and End, with a visible draft-selected style. `Check answer` stays disabled until a pick exists. Only that action locks the options and reveals the existing correct or incorrect explanation, then moves focus to the polite status container. The R38 visible-prompt name and empty-prompt fallback are preserved, and the check remains not recorded. The no-pick state is the disabled button; both result states are covered. The existing teaching contract requires at least three options, so no empty-options branch was added. This local synchronous check has no loading or network-error state.
+
+**Verification.** Before the production edit, the two new source contracts were intentionally red: 2 failed and 11 passed in `tests/radio-navigation.test.ts`. After the edit, that file passed 13/13. The related run passed 70/70 tests in nine files: `radio-navigation`, `question-display`, `mobile-exam-ui`, `question-navigation`, `a11y`, `quick-diagnostic-feedback`, `quick-diagnostic-resume`, `quick-diagnostic-spread` and `hint-ladder-focus`. The separate `lesson-teaching` contract passed 3/3, including at least three options and a valid `correctIndex` for every entry. Both type checks, full `npm run lint:check` with zero warnings, `git diff --check` and `npm run docs:integrity` passed; docs integrity reported 58 files, 48 routes and 64 scripts before and after this record. The production build completed through Playwright's webServer command. The focused Chromium run passed 3/3 tests in 59.0 seconds (5.7s, 6.8s and 6.4s) with runner exit code 0: the existing practice journey; initial tab stops, ArrowDown and Home with no premature feedback; the disabled no-pick action; draft preservation; correct and incorrect confirmation; result focus; the existing lock and not-recorded states; and 390px/1440px overflow. All five phone and desktop captures were inspected as images and showed clean layouts with no sideways scroll. The test server stopped. `npm run perf:budget` passed against that build: route `/` measured 2,344,998 bytes raw / 679,254 bytes gzip, leaving 2 bytes of raw headroom. No budget file was changed. The final diff was inspected.
+
+**Not confirmed.** Full `npm run verify` was not run as one monolithic gate, and the full test suite and other journeys were not rerun. Real screen-reader, physical-device, slow-network, no-script, real-provider, CI and staging checks were not run. Browser keyboard, accessible-name and focus assertions are not a real screen-reader pass, and no blind review was performed.
+
+**Parked work.** The onboarding diagnostic choice still needs native radio keyboard behavior. It is in the root entry chunk with only 2 bytes of raw headroom, so that part needs a byte-neutral simplification with a measured passing budget or Henry's decision; the budget must not be raised to fit it. A quick-check preparation-error/retry state still needs fault-injection evidence. Henry's integration decision, the multi-part blank-answer contract, partial-save manual-retry identity, durable drafts and a quiet-machine final production verify remain parked.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set. OpenBot reported 4 skipped runs at the start because the last run had not finished; the routine was not changed and remains active. Cognito's public demo used a disposable answer; no account, payment, external form or real learner work was submitted, and the local browser journeys used disposable profiles. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `src/components/LostMarksRepair.tsx`, `tests/radio-navigation.test.ts`, `e2e/radio-accessibility.spec.ts`, this design log and the agent `BACKLOG.md`. Earlier R17-R40 work remains uncommitted and was preserved.
+
+## Round 42 (19 December 2026): onboarding diagnostic choices use native keyboard radios
+
+**Idea sentence.** A new learner should be able to tab to the quick-check choice once, use arrow keys to change it, and keep that choice while moving through onboarding.
+
+**Evidence and cut line.** R41 left the onboarding phase 3 choices as custom `<button role="radio">` elements. Both options were separate tab stops and had no arrow-key behavior, unlike the native radio pattern already used in `DeckIO` and `FlagThisMark`. The official W3C Radio Group Pattern and GOV.UK radios guidance support one tab stop, labelled choices and arrow-key selection. The cut line was only those two choices in `Onboarding.tsx`: the existing `diagnosticChoice` state, copy, selected-card styling, saved draft and Continue/Back behavior stay intact. No marking, attempt identity, save, storage, schema, network, AI, evidence or trust rule changed. The root route had only 2 bytes of raw headroom, so the custom circle and icon markup was removed rather than raising the budget.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at 07:11:41 UTC on 19 December returned HTTP 503 and its temporary-offline page, which cited heavy bot traffic; no Inspicado product screen is claimed. Broad public searches covered direct UK revision and mock-exam products, adjacent quiz tools and accessible radio-group guidance. The official [W3C Radio Group Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) and [GOV.UK radios guidance](https://design-system.service.gov.uk/components/radios/) were read for the keyboard and labeling contract. [Seneca](https://www.senecalearning.com/en-gb/) was a public homepage check only; its sign-up flow was not entered. [MockAce](https://mockace.co.uk/) was followed through its disposable guest two-minute lesson to Questions, where question 1 was answered and its mark-scheme feedback showed 1/1; no account or real learner work was used. [Save My Exams mock exams](https://www.savemyexams.com/study-tools/mock-exams/) was a public-page check only; an account endpoint returned 401 and no sign-in was attempted. Vendor claims were not independently verified and coverage is not exhaustive. Only the native-keyboard and explicit-label ideas were adapted; no branding, assets, screens or wording were copied. Research tabs were closed.
+
+**Design check.** The required local skill was read at revision 34. This was a small app accessibility fix using real code and browser evidence, the idea sentence, steps 1, 3 and 7, relevant build and app-keyboard guidance, and step-15 Always plus relevant App checks. The Floor rules for native semantics, visible focus, readable content and no sideways scroll won over visual defaults. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No theme, signature move, font, accent, radius, motion or analytics changed. The work stayed solo; no blind review or real screen-reader pass is claimed.
+
+**Change.** The two custom buttons are now labelled native `<input type="radio">` elements sharing `name="diagnostic-choice"`. The browser supplies the group tab stop, arrow-key movement and checked semantics, while React retains the existing quick/skip state and draft restoration. The unused `CreditedIcon` import was removed. This synchronous local choice has no loading or network-error state; its default selected state, changed selection and forward/back preservation are covered. No other onboarding step or question runner was edited.
+
+**Verification.** Before the production edit, the new source contract was intentionally red: 1 failed and 13 passed in `tests/radio-navigation.test.ts`. After the edit, the related run passed 35/35 tests in four files: `radio-navigation`, `onboarding-first-screen`, `quick-diagnostic-feedback` and `quick-diagnostic-resume`. Both `npm run type-check` and `npm run type-check:strict` passed. Full `npm run lint:check -- --no-cache` passed with zero warnings, and `git diff --check` passed with only the existing LF/CRLF warning. The production build completed through Playwright's webServer command. The focused Chromium run passed 1/1 test in 59.0 seconds (2.6s test time) with runner exit code 0: initial checked state, Tab leaving the group instead of stopping at the second choice, ArrowDown/ArrowUp focus and selection, Continue/Back draft preservation, and 390px/1440px overflow. Both phone and desktop captures were inspected as images and showed clean layouts with visible native radios and no sideways scroll. The two existing 360px first-visit onboarding journeys also passed 2/2 in 7.5 seconds. The test server was stopped. `npm run perf:budget` passed against that build: route `/` measured 2,344,708 bytes raw / 679,240 bytes gzip, leaving 292 bytes of raw headroom under the unchanged 2,345,000-byte cap. This is 290 bytes raw below R41's measurement; no budget file was changed. `npm run docs:integrity` passed before this record (58 files, 48 routes, 64 scripts). The final code and test diff was inspected.
+
+**Not confirmed.** Full `npm run verify` was not run as one monolithic gate, and the full test suite and other journeys were not rerun. Real screen-reader, physical-device, slow-network, no-script, real-provider, CI and staging checks were not run. Browser keyboard and focus assertions are not a real screen-reader pass, and no blind review was performed. Quick-check preparation failure/retry still lacks fault-injection evidence.
+
+**Parked work.** The next item is a quick-check preparation-error/retry state with fault-injection evidence for a visible error, preserved input and a working retry. Henry's integration decision, the multi-part blank-answer contract, partial-save manual-retry identity, durable drafts and a quiet-machine final production verify remain parked. The onboarding native-radio item is resolved by this round and should not be reopened without new evidence.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set. OpenBot reported 3 skipped runs at the start because the last run had not finished; the routine was not changed and remains active. Research used only public pages and a disposable guest lesson; local browser journeys used disposable profiles. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `src/components/Onboarding.tsx`, `tests/radio-navigation.test.ts`, `e2e/radio-accessibility.spec.ts`, this design log and the agent `BACKLOG.md`. Earlier R17-R41 work remains uncommitted and was preserved.
+
+## Round 43 (19 December 2026): quick-check preparation fails visibly and retries the same run
+
+**Idea sentence.** If Revise cannot read or choose a quick check, the learner should see the failure and retry without losing the saved run or restarting at question 1.
+
+**Evidence and cut line.** IndexedDB fault injection rejected the saved-run read after one answer had been recorded and the learner had moved to question 2. Before the fix, no error appeared: Revise silently showed question 1 of a fresh four-question selection. The effect converted a read rejection into `undefined`, then treated it as no saved run; an exception during selection could also leave the preparation panel indefinitely. The cut line was the initial restore/select effect and the null-selection branch in `QuickDiagnostic.tsx`. Marking, attempt identity, the existing `saveRun` write path, storage schema, network, AI, evidence and trust rules were not changed. QuestionRunner and the separate durable-drafts item were not touched.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at 07:22:42 UTC on 19 December returned HTTP 503 and its temporary-offline page citing heavy bot traffic, so no Inspicado product screen is claimed. Broad public searches covered direct UK revision products, adjacent quiz tools, preparation failures, retry and accessible errors. [Seneca's error-screen help](https://help.senecalearning.com/en/articles/2498975-what-to-do-if-you-are-seeing-an-error-screen) recommended update, cache, network and diagnosis checks. [GOV.UK's error summary guidance](https://design-system.service.gov.uk/components/error-summary/) covered clear errors and focus for validation, not a diagnostic loading pattern. [MockAce](https://mockace.co.uk/) was followed through its disposable guest lesson to Questions, where three questions, choices, written-answer boxes and mark-scheme controls were visible; no answer or form was submitted. [Save My Exams mock exams](https://www.savemyexams.com/study-tools/mock-exams/) and [Cognito quizzes](https://cognito.org/features/quizzes) were public-page checks; Save My Exams returned 401 from an account endpoint and no sign-in was attempted. [W3C ARIA19](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA19) was read for live-region error announcements. Vendor claims were not independently verified and coverage is not exhaustive. Only the visible-error, preserved-work and explicit-retry principles were adapted; no branding, assets, screens or wording were copied. Research tabs were closed.
+
+**Design check.** The required local skill was read at revision 34. This was a small app-state recovery fix using real code and browser evidence, the idea sentence, steps 1, 3 and 7, relevant build and wait-state guidance, and step-15 Always plus relevant App checks. The Floor rules for readable content, visible focus and no sideways scroll won over visual defaults. This is recovery for the existing quick check, not a new feature job, datum, integration, cost, tracker or permission, so the Feature and Lifecycle tiers were not triggered. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No theme, signature move, font, accent, radius, motion or analytics changed. The swap check stays tied to this learner's saved quick-check run, not a generic spinner. The work stayed solo; no blind review or real screen-reader pass is claimed.
+
+**Change.** `QuickDiagnostic` now catches restore and selection failures instead of converting a failed read into an empty run. A visible `role="alert"` says “We couldn’t prepare your quick check.” and “Your saved answers have not been changed.” An explicit `Try again` button increments a retry token and reruns the same restore/select effect. The existing selection, completed answers and reviewing state are not cleared, and failed preparation does not write a replacement saved row. The loading, empty-supply, start, question, feedback and result branches are otherwise unchanged. Save-write failures remain on their existing path and are not claimed as fixed.
+
+**Verification.** Before the production edit, the two new source contracts were intentionally red: 2 failed and 5 passed in `tests/quick-diagnostic-feedback.test.ts`. The pre-fix Chromium fault injection also failed as expected after 1.2 minutes: the requested alert was absent and question 1 of 4 was visible instead; its capture was inspected. After the edit, the related run passed 40/40 tests in six files: `quick-diagnostic-feedback`, `quick-diagnostic-resume`, `quick-diagnostic-spread`, `radio-navigation`, `onboarding-first-screen` and `question-navigation`. Both type checks, full `npm run lint:check -- --no-cache` with zero warnings, the production build, `git diff --check` and `npm run docs:integrity` passed. The final combined Chromium run passed 2/2 tests in 21.0 seconds (7.8s and 8.7s): the visible error, identical saved row and attempt count before and after retry, return to question 2 of the same total, the existing marked-feedback reload journey, and 390px/1440px overflow. The three final phone and desktop captures were inspected and showed readable error and recovered-question layouts with no sideways scroll. `npm run perf:budget` passed against the fresh build: route `/` measured 2,344,708 bytes raw / 679,241 bytes gzip, leaving 292 bytes raw headroom under the unchanged 2,345,000-byte cap. No budget file was changed. The test server was stopped and the final diff was inspected.
+
+**Not confirmed.** Full `npm run verify`, the full unit suite and other browser journeys were not run. Quick-check save-write failure injection was not run, and unsaved durable drafts remain a separate parked item. Real screen-reader, physical-device, slow-network, no-script, real-provider, CI, staging and blind-review checks were not run. Browser alert visibility and overflow assertions are not a real screen-reader pass.
+
+**Parked work.** The next item is quick-check save-write fault injection during start and answer persistence, covering a visible error, preserved learner work, a working retry and no duplicate attempt. It needs its own identity and idempotency review rather than being bundled into this read-recovery fix. Henry's integration decision, the multi-part blank-answer contract, full-exam partial-save manual-retry identity, durable drafts and a quiet-machine final production verify remain parked. The onboarding native-radio and quick-check read-recovery items are resolved and should not be reopened without new evidence.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set. OpenBot reported 3 skipped runs at the start because the last run had not finished; the routine was not changed and remains active. Research used only public pages and a disposable guest lesson with no answer submission; local browser journeys used disposable profiles. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `src/components/QuickDiagnostic.tsx`, `tests/quick-diagnostic-feedback.test.ts`, new `e2e/quick-check-preparation.spec.ts`, this design log and the agent `BACKLOG.md`. Final captures are `R43-quick-check-error-phone.png`, `R43-quick-check-error-desktop.png` and `R43-quick-check-retry-phone.png`. Earlier R17-R42 work remains uncommitted and was preserved.
+
+## Round 44 (19 December 2026): quick-check save failures retry the same run and attempt
+
+**Idea sentence.** If Revise cannot save a quick check or the learner's place in it, the learner should see the failure and retry the same save without losing work or recording another attempt.
+
+**Evidence and cut line.** R43 deliberately left the saved-run writes fire-and-forget. A rejected initial write still revealed the first question, while a rejected progress write had no visible error and allowed advancement, so a reload could resume a stale position. The cut line was `QuickDiagnostic.tsx`: initial start, progress persistence, advancement and finish cleanup. Code inspection also found that shared answer-submit retry identity is ambiguous after a post-commit failure; that separate owner decision was not changed. `QuestionRunner`, `useQuestionExecution`, marking, attempt identity, the sync outbox, storage schema, network, AI, evidence and trust rules were not edited.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at 07:35:29 UTC on 19 December returned HTTP 503 and its temporary-offline page citing heavy bot traffic, so no Inspicado product screen is claimed. Broad public searches covered direct UK revision products, adjacent quiz tools, offline recovery and accessible errors. [Seneca's error-screen help](https://help.senecalearning.com/en/articles/2498975-what-to-do-if-you-are-seeing-an-error-screen) gave update, cache, network and diagnosis checks. [Save My Exams mock exams](https://www.savemyexams.com/study-tools/mock-exams/) described saving answers and returning later; its account endpoint returned 401 and no sign-in was attempted. [Cognito quizzes](https://cognito.org/features/quizzes) described immediate feedback and redoing mistakes. [MockAce](https://mockace.co.uk/) was followed through its disposable guest lesson to Questions, where an MCQ, two written-answer boxes and mark-scheme controls were visible; no answer or form was submitted. [W3C error identification](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html) requires a text description rather than merely redisplaying a form, and [GOV.UK's error summary](https://design-system.service.gov.uk/components/error-summary/) informed the visible error pattern. Vendor claims were not independently verified and coverage is not exhaustive. Only visible-error, preserved-work and same-action retry principles were adapted; no branding, assets, screens or wording were copied. Research tabs were closed.
+
+**Design check.** The required local skill was read at revision 34. This was a small app-state recovery fix using real code and browser evidence, the idea sentence, steps 1, 3 and 7, relevant build and wait-state guidance, and step-15 Always plus relevant App checks. The Feature tier was not triggered because this adds no new learner job, datum, integration, cost, tracker or permission. The full Lifecycle tier was not triggered because no sync outbox, notification, review prompt, deletion or export route changed. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. The Floor rules for readable content, keyboard operation and no sideways scroll won over visual defaults. The specific move is same-run, same-attempt recovery, not a generic spinner. The swap check found that the alert wording alone could fit a competitor, so no new visual signature is claimed; the accepted behavior is tied to Revise's exact saved run and attempt ids. Existing card and sticky-action styles, theme, fonts, accent, radius, motion and analytics were retained. The work stayed solo; no blind review or real screen-reader pass is claimed.
+
+**Change.** Saved-run read-modify-write cycles are now serialised within the quick check. A fresh manual or automatic start waits for the initial save before showing a question. Start, progress and finish failures have visible `role="alert"` copy and an explicit `Try again` action that repeats the same write. During progress recovery, Next is unavailable while the write is pending or failed, and the marked `QuestionRunner` stays mounted with the learner's answer and result. Retry stores the same attempt id in `doneAttemptIds`; it does not submit or mark the answer again. The R43 preparation-read recovery, empty-supply branch, marking, normal result and shared answer-submit error path remain unchanged.
+
+**Verification.** Before the production edit, the three new source contracts were intentionally red: 3 failed and 6 passed in `tests/quick-diagnostic-feedback.test.ts`. After the edit, the related run passed 42/42 tests in six files: `quick-diagnostic-feedback`, `quick-diagnostic-resume`, `quick-diagnostic-spread`, `radio-navigation`, `onboarding-first-screen` and `question-navigation`. Both type checks, full `npm run lint:check -- --no-cache` with zero warnings, the production build, `git diff --check` and `npm run docs:integrity` passed. The combined Chromium run passed 8/8 journeys in 1.5 minutes: the two new save-recovery journeys plus preparation recovery, marked-feedback resume and four radio-accessibility journeys. The final save-recovery spec then passed 2/2 in 45.5 seconds after desktop and keyboard checks were added. IndexedDB `meta.put` fault injection proved that a failed initial save shows no question and leaves the saved row unchanged, and that a failed progress save preserves the visible mark and attempt ids. Keyboard-focused Enter retry stored the same attempt id, advanced to question 2 and created no duplicate attempt. Eight final 390px/1440px captures were inspected as images and showed readable error and recovered layouts with no sideways scroll. `npm run perf:budget` passed against the fresh build: route `/` measured 2,344,708 bytes raw / 679,241 bytes gzip, leaving 292 bytes raw headroom under the unchanged 2,345,000-byte cap. No budget file was changed. The test server was stopped and the final diff was inspected.
+
+**Not confirmed.** Full `npm run verify`, the full unit suite and other browser journeys were not run. Attempt-store, post-commit and outbox failure injection was not run, and the new finish-clear error branch still needs its own fault-injection journey. Empty-supply, real screen-reader, physical-device, slow-network, reduced-motion, no-script, real-provider, CI, staging and blind-review checks were not run in this round. Browser focus, Enter activation, alert visibility and overflow assertions are not a real screen-reader pass.
+
+**Parked work.** The next item is shared answer-submit recovery after an ambiguous post-commit failure, covering stable attempt, mistake, card and outbox identity with no duplicates. That needs Henry's identity/idempotency decision and must not be inferred from this metadata-only fix. Finish-clear fault injection, Henry's integration decision, the multi-part blank-answer contract, full-exam partial-save manual-retry identity, durable drafts and a quiet-machine final production verify remain parked. The onboarding native-radio, quick-check read-recovery and quick-check metadata start/progress recovery items are resolved within their stated limits and should not be reopened without new evidence.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set, so no threshold-based pause was made. OpenBot reported 3 skipped runs at the start because the last run had not finished; the routine was not changed and remains active. Research used only public pages and a disposable guest lesson with no answer submission; local browser journeys used disposable profiles. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `src/components/QuickDiagnostic.tsx`, `tests/quick-diagnostic-feedback.test.ts`, new `e2e/quick-check-save-recovery.spec.ts`, this design log and the agent `BACKLOG.md`. Final captures are the eight `R44-quick-check-start-*` and `R44-quick-check-progress-*` phone and desktop PNGs in the agent directory. Earlier R17-R43 work remains uncommitted and was preserved.
+
+## Round 45 (19 December 2026): quick-check finish recovery stays in the first phone viewport
+
+**Idea sentence.** If Revise cannot clear a finished quick check, the learner should see the failure and **Try again** before the report detail, with the result and attempt history unchanged.
+
+**Evidence and cut line.** R44 added a finish-cleanup error but left its fault injection unrun. The first R45 journey rejected only the final `quickDiagnosticRuns` clear after the last progress save had succeeded. The existing retry preserved the result and attempt ids, but the 390px capture showed the alert below the report detail, outside the first phone viewport. A new source-order contract was intentionally red before the production edit: 1 failed and 9 passed in `tests/quick-diagnostic-feedback.test.ts`. The cut line was only the JSX order inside the result panel of `QuickDiagnostic.tsx`. Marking, attempt identity, save logic, storage schema, network, AI, evidence and trust rules were not changed.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at 07:59:14 UTC on 19 December returned HTTP 503 and its temporary-offline page citing heavy bot traffic, so no Inspicado product screen is claimed. Broad public searches covered direct UK revision products, adjacent quiz tools, answer autosave, recovery and accessible errors; search snippets were not treated as verified product evidence. [Seneca's error-screen help](https://help.senecalearning.com/en/articles/2498975-what-to-do-if-you-are-seeing-an-error-screen) gave update, cache, network and diagnosis checks. [Save My Exams mock exams](https://www.savemyexams.com/study-tools/mock-exams/) described saving answers and returning later; its account endpoint returned 401 and no sign-in was attempted. [Cognito quizzes](https://cognito.org/features/quizzes) described immediate feedback, end-of-quiz marks and redoing mistakes. [GOV.UK's error summary](https://design-system.service.gov.uk/components/error-summary/), [W3C ARIA19](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA19) and [W3C status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) informed the visible alert, live-region and focus pattern. Vendor claims were not independently verified and coverage is not exhaustive. No external sign-in, upload, payment, answer or form was submitted. Only visible-error, preserved-work, explicit-retry and status-announcement principles were adapted; no branding, assets, screens or wording were copied. Research tabs were closed.
+
+**Design check.** The required local skill was read at revision 34. This was a small app-state recovery fix using real code and browser evidence, the idea sentence, steps 1, 3 and 7, relevant build and wait-state guidance, and step-15 Always plus relevant App checks. The Floor rules for readable content, visible keyboard focus and no sideways scroll won over visual defaults. The Feature tier was not triggered because this adds no new learner job, datum, integration, cost, tracker or permission. The full Lifecycle tier was not triggered because no sync outbox, notification, review prompt, deletion or export route changed. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No new signature move or visual default is claimed: the subject-specific behavior remains recovery of Revise's exact saved run and attempt ids. The swap check found that the alert wording alone could fit a competitor, so no new visual signature is claimed. Existing card styles, theme, fonts, accent, radius, motion and analytics were retained. The work stayed solo; no blind review or real screen-reader pass is claimed.
+
+**Change.** The existing finish alert, **Try again** button and `Saving your result…` status now sit immediately after the practice-tier note and before the report findings, instead of below the findings, next-step explanation and caveat. This keeps the failure and recovery action inside the first 390px viewport while leaving the result and all save behavior unchanged. The new browser journey covers the error and recovered success states, preserved attempt history, keyboard retry, phone and desktop overflow, and captures. Empty supply, preparation, start and progress branches were not changed.
+
+**Verification.** Before the production edit, the new source contract was red as described above. After the edit, the related run passed 43/43 tests in six files: `quick-diagnostic-feedback`, `quick-diagnostic-resume`, `quick-diagnostic-spread`, `radio-navigation`, `onboarding-first-screen` and `question-navigation`. Both type checks, full `eslint . --max-warnings 0`, the production build, `git diff --check` and `npm run docs:integrity` passed. All three Chromium save-recovery journeys passed in 1.2 minutes; the new finish journey passed in 18.9 seconds. IndexedDB `meta.put` injection failed only the final clear after the last progress save. The result stayed visible, the saved run kept every `doneAttemptIds` entry and the attempt ids stayed identical. Keyboard-focused Enter retry cleared the saved run, removed the alert and created no duplicate attempt. Four final 390px/1440px captures were inspected as images: the phone alert and **Try again** were fully inside the 844px first viewport, the recovered result stayed readable and neither width scrolled sideways. Pre-fix captures are preserved as `R45-before-finish-error-phone.png` and `R45-before-finish-error-desktop.png`. The performance budget passed against the fresh build: route `/` measured 2,344,708 bytes raw / 679,241 bytes gzip, leaving 292 bytes raw headroom under the unchanged 2,345,000-byte cap. No budget file was changed. The test server was stopped and the final diff was inspected.
+
+**Not confirmed.** Full `npm run verify`, the full unit suite and other browser journeys were not run. Attempt-store, post-commit and outbox failure injection was not run. Reload during the finish-cleanup failure, empty-supply, real screen-reader, physical-device, slow-network, reduced-motion, no-script, real-provider, CI, staging and blind-review checks were not run in this round. Browser focus, Enter activation, alert viewport and overflow assertions are not a real screen-reader pass.
+
+**Parked work.** The next item remains shared answer-submit recovery after an ambiguous post-commit failure, covering stable attempt, mistake, card and outbox identity with no duplicates. That needs Henry's identity/idempotency decision and must not be inferred from this metadata-only fix. Finish-clear reload injection, Henry's integration decision, the multi-part blank-answer contract, full-exam partial-save manual-retry identity, durable drafts and a quiet-machine final production verify remain parked. The onboarding native-radio, quick-check read-recovery and quick-check metadata start/progress/finish recovery items are resolved within their stated limits and should not be reopened without new evidence.
+
+**Loop and files.** One attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set, so no threshold-based pause was made. OpenBot reported 7 skipped runs at the start because the last run had not finished; the routine was not changed and remains active. Research used only public pages; local browser journeys used disposable profiles. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `src/components/QuickDiagnostic.tsx`, `tests/quick-diagnostic-feedback.test.ts`, `e2e/quick-check-save-recovery.spec.ts`, this design log and the agent `BACKLOG.md`. Final captures are the four `R45-quick-check-finish-*` phone and desktop PNGs in the agent directory. Earlier R17-R44 work remains uncommitted and was preserved.
+
+## Round 46 (19 December 2026): quick-check finish recovery survives reload
+
+**Idea sentence.** A learner who reloads while final quick-check cleanup is failing should keep the same report, visible error, saved run and attempt history, then retry once without recording another answer.
+
+**Evidence and cut line.** R45 proved finish-cleanup retry but left reload during that failure unrun. This round extended the existing IndexedDB `meta.put` fault-injection journey with a reload while the write failure was still active. The journey passed before any production edit, so no production code was changed. The cut line was only `e2e/quick-check-save-recovery.spec.ts`: visible result and alert after reload, identical attempt ids and `doneAttemptIds`, no 390px sideways overflow, then keyboard retry with the saved run cleared and no duplicate attempt. Marking, attempt identity, save logic, storage schema, network, AI, evidence, trust and telemetry rules were not changed. Code inspection separately found a completion-analytics identity question, recorded below as parked rather than inferred into a storage edit.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at 08:11:14 UTC on 19 December returned HTTP 503 and its temporary-offline page citing heavy bot traffic; no Inspicado product screen is claimed. Broad public searches covered direct UK revision products, adjacent quiz and mock-exam tools, answer autosave, reload recovery and accessible status messages; search snippets were not treated as verified product evidence. [Seneca's error-screen help](https://help.senecalearning.com/en/articles/2498975-what-to-do-if-you-are-seeing-an-error-screen) gave update, cache, network and diagnosis checks. [Save My Exams mock exams](https://www.savemyexams.com/study-tools/mock-exams/) described saving answers and returning later, then submitting for feedback; its account endpoint returned 401 and no sign-in was attempted. [Cognito quizzes](https://cognito.org/features/quizzes) described feedback after each answer, end-of-quiz marks and redoing mistakes. [W3C status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) supplied the programmatically announced waiting, result and error principle. No logged-in flow was available or inspected, and no external sign-in, upload, payment, answer or form was submitted. Vendor claims were not independently verified and coverage is not exhaustive. Only general preserved-work, explicit-submission and announced-status principles were adapted; no branding, assets, screens or wording were copied. Research tabs were closed.
+
+**Design check.** The required local skill was read at revision 34. This was a small verification round using real code and browser evidence, the idea sentence, steps 1, 3 and 7, relevant build and wait-state guidance, and step-15 Always plus relevant App checks. The Floor rules for readable content, keyboard operation and no sideways scroll won over visual defaults. The Feature and full Lifecycle tiers were not triggered because no learner job, datum, integration, cost, tracker, permission, sync outbox, notification, review prompt, deletion or export route was added. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No theme, signature move, font, accent, radius, motion or analytics changed. The swap check found no new visual pattern to swap; the subject-specific evidence is Revise's exact saved run and attempt ids. The work stayed solo; no blind review or real screen-reader pass is claimed.
+
+**Change.** The finish journey now reloads the page while only the final cleanup write is rejected. It asserts that `Your first check is complete` and the finish alert remain visible, every attempt id and saved `doneAttemptIds` entry is unchanged, and the phone layout does not scroll sideways. It then removes the fault, focuses **Try again**, presses Enter, and asserts that the alert disappears, the saved run is cleared, the result remains and the attempt ids are still identical. The test name now states the reload guarantee. No production file changed because the new evidence did not expose a learner-facing failure.
+
+**Verification.** Playwright completed a production build and the first reload journey passed; the final renamed journey then passed 1/1 in 25.3 seconds (20.3 seconds test time) against that build. The related unit run passed 43/43 tests in six files: `quick-diagnostic-feedback`, `quick-diagnostic-resume`, `quick-diagnostic-spread`, `radio-navigation`, `onboarding-first-screen` and `question-navigation`. Both type checks and full `npm run lint:check -- --no-cache` passed with exit code 0. `git diff --check` passed with only the existing LF/CRLF warning. `npm run perf:budget` passed against the fresh build: route `/` measured 2,344,708 bytes raw / 679,241 bytes gzip, leaving 292 bytes raw headroom under the unchanged 2,345,000-byte cap. No budget file was changed. The final 390px reload capture showed the alert and **Try again** inside the first 844px viewport; the recovered phone and 1440px desktop captures showed a readable report with no sideways scroll. The test server was stopped. `npm run docs:integrity` passed after this record.
+
+**Not confirmed.** Full `npm run verify`, the full unit suite and other browser journeys were not run. Attempt-store, post-commit and outbox failure injection was not run. Empty-supply, real screen-reader, physical-device, slow-network, reduced-motion, no-script, real-provider, CI, staging and blind-review checks were not run. Browser reload, focus, Enter activation, alert viewport and overflow assertions are not a real screen-reader pass. Completion-event counts across reload were not measured; the telemetry finding below is code inspection only.
+
+**Parked work.** The next learner-data item remains shared answer-submit recovery after an ambiguous post-commit failure, covering stable attempt, mistake, card and outbox identity with no duplicates. That needs Henry's identity/idempotency decision. A separate code-inspection finding is that restoring a completed report runs the finished effect again, which calls `diagnostic_completed` funnel, product and opt-in pilot telemetry. Deduplicating those events across reloads needs a durable completion-event identity decision from Henry; no duplicate count is claimed and no telemetry code was changed. Henry's integration decision, the multi-part blank-answer contract, full-exam partial-save manual-retry identity, durable drafts and a quiet-machine final production verify remain parked. Finish-clear reload recovery is resolved within the stated fault-injection limits and should not be reopened without new evidence.
+
+**Loop and files.** One design attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set, so no threshold-based pause was made. OpenBot reported 3 skipped runs at the start because the last run had not finished; the routine was not changed and remains active. Research used only public pages; local browser journeys used disposable profiles. No Notion or other external service write, commit, push, merge, deploy or publish was made. Files changed in this round: `e2e/quick-check-save-recovery.spec.ts`, this design log and the agent `BACKLOG.md`. No production file changed in this round. Final captures are `R46-quick-check-finish-reload-phone.png`, `R46-quick-check-finish-retry-phone.png` and `R46-quick-check-finish-retry-desktop.png` in the agent directory. Earlier R17-R45 work remains uncommitted and was preserved.
+
+## Round 47 (19 December 2026): practice written answers keep their part and prompt
+
+**Idea sentence.** A learner using a screen reader should hear which part of Revise's own exam question each written answer belongs to, and the prompt that answer addresses, without changing how the answer is written or marked.
+
+**Evidence and cut line.** R36 gave full-exam written answers part-specific names and prompt descriptions, but the shared practice `QuestionRunner` still rendered every part through `AnswerInput` with the same `Your answer` label and no `aria-describedby`. A real two-part Mathematics question therefore exposed two identically named text boxes, including in the quick diagnostic that reuses this runner. The cut line was optional `label` and `describedBy` props on `AnswerInput`, an optional `id` on `RichText`, and the existing part map in `QuestionRunner`. Multi-part or explicitly labelled parts gain a part-specific name and their own prompt description; a single unlabelled part keeps `Your answer`. No visual copy, answer state, marking, attempt identity, save, storage, schema, network, AI, evidence or trust rule changed.
+
+**Research actually inspected.** A fresh [Inspicado](https://inspicado.com/) check at 08:22:57 UTC on 19 December returned HTTP 503 and its temporary-offline page citing heavy bot traffic; no Inspicado product screen is claimed. Broad public searches covered direct UK revision products, adjacent AI-marking and mock-exam tools, saved-answer recovery and accessibility guidance; search snippets were not treated as verified product evidence. [Seneca's error-screen help](https://help.senecalearning.com/en/articles/2498975-what-to-do-if-you-are-seeing-an-error-screen) was read for its update, cache, network and diagnosis checks. [Cognito quizzes](https://cognito.org/features/quizzes) was followed through its disposable public demo: one answer produced `Correct` and `Next question`, and the next demo state returned to a disabled `Check my answer`; no account or real learner data was used. [Save My Exams mock exams](https://www.savemyexams.com/study-tools/mock-exams/) described saving answers and returning later before submission; its account endpoint returned 401 and no sign-in or cookie-consent change was made. [Revision Genie's AI Revision Exam Grader](https://www.revisiongenie.com/tools/ai-revision-exam-grader) was read as a public page, with no marking form submitted. [W3C status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) and [MDN's `aria-describedby` reference](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-describedby) supplied the announced-status and concise-label-versus-description principles. No logged-in competitor flow was inspected, vendor claims were not independently verified and coverage is not exhaustive. Only the general part-context and preserved-work principles were adapted; no branding, assets, screens or wording were copied. Research tabs were closed.
+
+**Design check.** The required local skill was read at revision 34. This was a small accessibility fix using real code and browser evidence, the idea sentence, steps 1, 3 and 7, the relevant form/state guidance in step 6, and step-15 Always plus relevant App checks. The Floor rules for programmatic names, visible keyboard focus, readable content and no sideways scroll won over visual defaults. The Feature and full Lifecycle tiers were not triggered because no learner job, datum, integration, cost, tracker, permission, sync outbox, notification, review prompt, deletion or export route was added. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No theme, signature move, font, accent, radius, motion or analytics changed. The swap check found no new visual pattern to swap; the subject-specific behavior is the relationship between Revise's rendered part label, prompt and answer box. The work stayed solo; no blind review or real screen-reader pass is claimed.
+
+**Change.** `AnswerInput` now accepts an optional accessible `label` and `describedBy`, defaulting to the existing `Your answer`. `RichText` accepts an optional `id` without changing its rendering. `QuestionRunner` gives each written part prompt a stable practice id, passes that id as the textarea description, and uses `Your answer for part …` only for multi-part or explicitly labelled parts. The new Chromium journey opens the real two-part Mathematics question, checks distinct `(a)` and `(b)` names, checks each prompt as the accessible description, fills both answers, verifies their values and 390px/1440px overflow, then submits through the existing marking path. Single-answer practice, repair, dictation, photo, maths-tool and full-exam behavior were not edited.
+
+**Verification.** Before the production edit, the new source contract was intentionally red: 1 failed and 17 passed in `tests/mobile-exam-ui.test.ts`. After the edit, that file passed 18/18. The related unit run passed 63/63 tests in eight files: `mobile-exam-ui`, `a11y`, `radio-navigation`, `quick-diagnostic-feedback`, `quick-diagnostic-resume`, `quick-diagnostic-spread`, `question-navigation` and `question-display`. Both `npm run type-check` and `npm run type-check:strict` passed. Full `npm run lint:check -- --no-cache` passed with zero warnings, and `git diff --check` passed with only the existing LF/CRLF warning. Playwright completed production builds through its webServer. The new journey passed 1/1 in 5.9 seconds; the combined related Chromium run passed 10/10 in 1.8 minutes, including the existing practice, repair, onboarding, persistence and new written-answer journeys. A separate recovery run passed 6/6 in 1.5 minutes: full-exam written prompts, quick-check preparation, marked-feedback resume, and start/progress/finish save recovery. `npm run perf:budget` passed against the fresh build: route `/` measured 2,344,708 bytes raw / 679,241 bytes gzip, leaving 292 bytes raw headroom under the unchanged 2,345,000-byte cap. No budget file changed. The final 390px and 1440px captures were inspected as images and showed readable part prompts and answer boxes with no sideways scroll. `npm run docs:integrity` passed after this record.
+
+**Not confirmed.** Full `npm run verify`, the full unit suite and other browser journeys were not run. Real screen-reader, physical-device, slow-network, reduced-motion, no-script, real-provider, CI, staging and blind-review checks were not run. Browser accessible-name, description, focus, input-preservation and overflow assertions are not a real screen-reader pass. This synchronous labeling change adds no new loading or network state; existing empty, error and success behavior was exercised only by the related journeys named above.
+
+**Parked work.** The next learner-data item remains shared answer-submit recovery after an ambiguous post-commit failure, covering stable attempt, mistake, card and outbox identity with no duplicates. That needs Henry's identity/idempotency decision. Completion-event deduplication after report reloads also remains parked for a durable identity decision. The separate multi-part blank-answer counting contract, full-exam partial-save manual-retry identity, durable drafts, Henry's integration decision and a quiet-machine final production verify remain parked; this round changed labels and descriptions only, not counting or analytics.
+
+**Loop and files.** One design attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set, so no threshold-based pause was made. OpenBot reported 3 skipped runs at the start because the last run had not finished; the routine was not changed and remains active. Research used public pages and Cognito's disposable demo; local browser journeys used disposable profiles. No Notion write, commit, push, merge, deploy, publish, payment or real learner submission was made. Files changed in this round: `src/components/AnswerInput.tsx`, `src/components/RichText.tsx`, `src/components/QuestionRunner.tsx`, `tests/mobile-exam-ui.test.ts`, `e2e/radio-accessibility.spec.ts`, this design log and the agent `BACKLOG.md`. Final captures are `R47-practice-written-prompts-phone.png` and `R47-practice-written-prompts-desktop.png` in the agent directory. Earlier R17-R46 work remains uncommitted and was preserved.
+
+## Round 48 (19 December 2026): guided rewrites keep their part and prompt
+
+**Idea sentence.** A learner using a screen reader should hear which part of Revise's own exam question each guided rewrite belongs to, and the prompt that rewrite addresses, without changing how the rewrite is written, marked or saved.
+
+**Evidence and cut line.** R47 gave the initial practice answers part-specific names and prompt descriptions, but the post-marking `ImproveAnswer` panel still used the shared default `Your answer` label and had no prompt description. The real two-part Mathematics journey therefore exposed two identically named rewrite boxes after both parts lost marks. Code inspection confirmed that `MarkedResult` is rendered by `QuestionRunner`, whose original part prompts remain mounted with the stable ids `practice-<part id>-prompt`; no other `MarkedResult` caller exists in the current tree. The cut line was `ImproveAnswer.tsx` plus focused source and Chromium coverage. No visual copy, answer state, marking, attempt identity, save, storage, schema, network, AI, evidence, trust or analytics rule changed.
+
+**Research actually inspected.** A fresh direct [Inspicado](https://inspicado.com/) check at 08:40:59 UTC on 19 December returned HTTP 503 with `Retry-After: 300` and its temporary-offline page; no Inspicado product screen is claimed. The OpenBot browser functions were not exposed in this session, so public pages were checked directly over HTTP rather than represented as OpenBot browser inspections. [Save My Exams Smart Mark](https://www.savemyexams.com/study-tools/smart-mark/) returned HTTP 200 and describes typed or handwritten responses, immediate feedback and an Improve my answer action; its accuracy and teacher-validation claims are vendor claims, not independently verified here. [Seneca's Analyse my answer help](https://help.senecalearning.com/en/articles/13458864-analyse-my-answer) returned HTTP 200 and describes immediate feedback while the question is still fresh. [Save My Exams mock exams](https://www.savemyexams.com/study-tools/mock-exams/) and [Seneca's error-screen help](https://help.senecalearning.com/en/articles/2498975-what-to-do-if-you-are-seeing-an-error-screen) also returned HTTP 200 and were checked as public pages. [W3C Form Instructions](https://www.w3.org/WAI/tutorials/forms/instructions/) and [W3C Accessible Names and Descriptions](https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/) returned HTTP 200 and distinguish a control's short accessible name from its referenced description. Broad searches covered direct UK revision products, adjacent AI-marking tools and accessibility guidance; snippets were not treated as verified product evidence. No logged-in flow, external answer, upload, payment or form submission was used, and coverage is not exhaustive. Only the general principle of keeping rewrite feedback attached to its own question context was adapted; no branding, assets, screens or wording were copied.
+
+**Design check.** The required OpenBot `read_local_skill` revision-34 call was unavailable in this session. The installed local `SKILL.md` was read and its small-fix route was followed: real material, idea sentence, swap check, relevant form guidance and step-15 Always plus relevant App keyboard checks. The local lock currently identifies version 35, so exact revision-34 identity is not claimed. The Floor rules for programmatic names, readable content, keyboard operation and no sideways scroll won over visual defaults. Feature, Lifecycle, branding, SEO, paywall, swarm and motion tiers were not triggered or were irrelevant: this adds no learner job, datum, integration, cost, tracker, permission, notification, deletion, export or motion. No theme, signature move, font, accent, radius or analytics changed. The work stayed solo; no blind review or real screen-reader pass is claimed.
+
+**Change.** `ImproveAnswer` now derives a trimmed part label and its position in the existing question parts. Multi-part or explicitly labelled parts use `Your rewrite for part …`; a single unlabelled part uses `Your rewrite`. The rewrite textarea receives that label and, when the prompt is non-blank, `aria-describedby` through the existing `AnswerInput` prop points to the original rendered prompt id. A blank prompt gets no dangling description reference. The original answer remains the initial rewrite value, and the existing local re-marking and not-saved behavior are unchanged.
+
+**Verification.** Before the production edit, the new source contract was intentionally red: 1 failed and 5 passed in `tests/recovery-ui.test.ts`. After the edit, the focused run passed 37/37 tests across `recovery-ui`, `mobile-exam-ui` and `a11y`. Both `npm run type-check` and `npm run type-check:strict` passed. Full `npm run lint:check -- --no-cache` passed with zero warnings, and `git diff --check` passed with only the existing LF/CRLF warning. Playwright completed a production build. The first new browser run failed only at its phone overflow assertion because the existing journey had left the viewport at 1440px after its earlier desktop capture; the accessible-name, description and value assertions had already passed. The fixture was corrected to restore 390px, then the focused journey passed 1/1 (8.1 seconds on the final run), including both rewrite names, both prompt descriptions, preserved original values and 390px/1440px overflow checks. The neighboring `marked-feedback-compact` and `practice-next-step` Chromium journeys passed 2/2. `npm run perf:budget` passed against the fresh build: route `/` measured 2,344,708 bytes raw / 679,241 bytes gzip, leaving 292 bytes raw headroom under the unchanged 2,345,000-byte cap; no budget file changed. The final 390px and 1440px captures were inspected as images and showed readable rewrite panels with no sideways scroll. The test server was stopped.
+
+**Not confirmed.** Full `npm run verify`, the full unit suite and other browser journeys were not run. Real screen-reader, physical-device, slow-network, reduced-motion, no-script, real-provider, CI, staging and blind-review checks were not run. Browser accessible-name, description, input-preservation and overflow assertions are not a real screen-reader pass. The exact OpenBot profile, revision-34 skill and browser tool calls were unavailable; the supplied profile, local skill copy and direct public HTTP checks were used instead. This synchronous labeling change adds no new loading or network state; existing empty, error and success behavior was exercised only by the related journeys named above.
+
+**Parked work.** The next learner-data item remains shared answer-submit recovery after an ambiguous post-commit failure, covering stable attempt, mistake, card and outbox identity with no duplicates. That needs Henry's identity/idempotency decision. Completion-event deduplication after report reloads also remains parked for a durable identity decision. The separate multi-part blank-answer counting contract, full-exam partial-save manual-retry identity, durable drafts, Henry's integration decision and a quiet-machine final production verify remain parked; this round changed labels and descriptions only, not counting or analytics.
+
+**Loop and files.** One design attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set, so no threshold-based pause was made. OpenBot reported 5 skipped runs at the start because the last run had not finished; the routine was not changed and remains active. Research used direct public pages; local browser journeys used disposable profiles. No Notion write, commit, push, merge, deploy, publish, payment or real learner submission was made. Files changed in this round: `src/components/ImproveAnswer.tsx`, `tests/recovery-ui.test.ts`, `e2e/radio-accessibility.spec.ts`, this design log and the agent `BACKLOG.md`. Final captures are `R48-practice-rewrite-prompts-phone.png` and `R48-practice-rewrite-prompts-desktop.png` in the agent directory. Earlier R17-R47 work remains uncommitted and was preserved.
+
+## Round 49 (19 December 2026): guided rewrite openers keep their part
+
+**Idea sentence.** A learner using a screen reader should hear which part of Revise's own exam question each **Improve my answer** opener and open rewrite panel belongs to, before choosing or entering a rewrite.
+
+**Evidence and cut line.** R48 gave the rewrite textareas part-specific names and prompt descriptions, but the existing real two-part Mathematics journey still found two buttons with the exact accessible name `Improve my answer`. Code inspection confirmed that `QuestionMarkedResult` renders one `ImproveAnswer` per marked part and that the closed opener had no part context; the open group used `part.label` only, with no position fallback for an unlabelled multi-part question. The cut line was `ImproveAnswer.tsx`, one focused source contract and the existing Chromium journey. No visual copy, answer state, marking, attempt identity, save, storage, schema, network, AI, evidence, trust or analytics rule changed.
+
+**Research actually inspected.** A fresh OpenBot browser check of [Inspicado](https://inspicado.com/) at 08:52:44 UTC on 19 December returned HTTP 503 and its temporary-offline page citing heavy bot traffic; no Inspicado product screen is claimed. Broad public searches covered direct UK revision products, adjacent onboarding references and accessibility/error-recovery guidance, but snippets were not treated as verified product evidence. Public pages actually opened and read one by one were [Save My Exams Smart Mark](https://www.savemyexams.com/study-tools/smart-mark/), its [AQA A-level Biology topic-question listing](https://www.savemyexams.com/a-level/biology/aqa/17/topic-questions/), [Seneca's error-screen help](https://help.senecalearning.com/en/articles/2498975-what-to-do-if-you-are-seeing-an-error-screen), [Cognito GCSE](https://go.cognitoedu.org/gcse), [Physics & Maths Tutor OCR A Physics](https://www.physicsandmathstutor.com/physics-revision/a-level-ocr-a/) and [WebAIM form validation and error recovery](https://webaim.org/techniques/formvalidation/). Smart Mark describes typed or handwritten answers, hints, feedback and an Improve my answer action; its accuracy and teacher-validation statements remain unverified vendor claims. The Smart Mark Explore link only moved to an on-page resources anchor, and the Biology link reached a public topic/PDF listing, not a logged-in marking flow. Seneca supplied update, cache, network and diagnosis recovery steps; WebAIM supplied the label, instruction, keyboard and error-recovery principles. No account, cookie-consent change, external answer, upload, payment or form submission was used, and coverage is not exhaustive. Only the general principle of keeping an action attached to its own question context was adapted; no branding, assets, screens or wording were copied.
+
+**Design check.** The required local skill was read through `openbot.read_local_skill` at revision 34, and the small-fix route was followed: real code and browser material, an idea sentence, the swap check, relevant form guidance and step-15 Always plus relevant App keyboard checks. The Floor rules for programmatic names, visible keyboard focus, readable content and no sideways scroll won over visual defaults. This is not a new feature or lifecycle flow: no learner datum, integration, cost, tracker, permission, notification, deletion, export or motion was added, so the Feature and full Lifecycle tiers were not triggered. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No theme, signature move, font, accent, radius or analytics changed; there was no new visual pattern to swap. The subject-specific behavior is the relationship between Revise's rendered part label, opener, panel and rewrite. Work stayed solo; no blind review or real screen-reader pass is claimed.
+
+**Change.** `ImproveAnswer` now derives one trimmed `partContext` from the existing part label or its position, and a `hasPartContext` flag for multi-part or explicitly labelled parts. The closed opener keeps its visible `Improve my answer` text but gains `Improve my answer for part …` as its accessible name when context exists. The open group uses the same context, including the position fallback. A single unlabelled opener keeps its existing name, and the R48 rewrite label and blank-prompt description behavior are unchanged. The original answer remains the initial rewrite value; local re-marking and the not-saved behavior are untouched.
+
+**Verification.** Before the production edit, the new source contract was intentionally red: 1 failed and 6 passed in `tests/recovery-ui.test.ts`. After the edit, the related unit run passed 52/52 tests across `recovery-ui`, `mobile-exam-ui`, `a11y`, `marked-feedback-display` and `question-navigation`. Both `npm run type-check` and `npm run type-check:strict` passed. Full `npm run lint:check -- --no-cache` passed with zero warnings, and `git diff --check` passed with only the existing LF/CRLF warning. Playwright completed a production build. The final related Chromium run passed 6/6 in 1.2 minutes: `marked-feedback-compact` and all five `radio-accessibility` journeys. The two-part journey asserted distinct `(a)` and `(b)` opener names, opened `(a)` with keyboard Enter, asserted both panel names, preserved both original rewrite values and checked 390px/1440px overflow. `npm run perf:budget` passed against the fresh build: route `/` measured 2,344,708 bytes raw / 679,240 bytes gzip, leaving 292 raw bytes headroom under the unchanged 2,345,000-byte cap; no budget file changed. The final 390px and 1440px captures were inspected as images and were SHA-256-identical to the inspected R48 captures, confirming no visual change. The test server was stopped.
+
+**Not confirmed.** Full `npm run verify`, the full unit suite and other browser journeys were not run. Real screen-reader, physical-device, slow-network, reduced-motion, no-script, real-provider, CI, staging and blind-review checks were not run. Browser accessible-name, keyboard, input-preservation and overflow assertions are not a real screen-reader pass. This synchronous labeling change adds no loading or network state; existing empty, error and success behavior was exercised only by the related journeys named above, not exhaustively.
+
+**Parked work and next candidate.** The next learner-data item remains shared answer-submit recovery after an ambiguous post-commit failure, covering stable attempt, mistake, card and outbox identity with no duplicates. That needs Henry's identity/idempotency decision. Completion-event deduplication, multi-part blank-answer counting, full-exam partial-save manual-retry identity, durable drafts, Henry's integration decision and a quiet-machine final production verify remain parked. The captures also show that `Dictate`, `Photo of working` and `Maths symbols` still repeat across open rewrite panels; R49 deliberately did not expand the shared `AnswerInput` cut. That helper-control context is recorded as a separate safe candidate with a browser assertion and performance measurement required, not as completed work.
+
+**Loop and files.** One design attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set, so no threshold-based pause was made. OpenBot reported 3 skipped runs at the start because the last run had not finished; the routine was not changed and remains active. Research used the OpenBot browser and public pages; local browser journeys used disposable profiles. No Notion or other external service write, commit, push, merge, deploy, publish, payment or real learner submission was made. Files changed in this round: `src/components/ImproveAnswer.tsx`, `tests/recovery-ui.test.ts`, `e2e/radio-accessibility.spec.ts`, this design log and the agent `BACKLOG.md`. Final captures are `R49-rewrite-opener-parts-phone.png` and `R49-rewrite-opener-parts-desktop.png` in the agent directory. Earlier R17-R48 work remains uncommitted and was preserved.
+
+## Round 50 (19 December 2026): guided rewrite helpers keep their part
+
+**Idea sentence.** A learner using a screen reader should hear which part of Revise's own exam question each dictation, photo, maths and transcription helper belongs to when more than one guided rewrite is open.
+
+**Evidence and cut line.** R49 gave the rewrite openers, panels and textareas part-specific names, but the real two-part Mathematics journey still exposed repeated `Dictate`, `Photo of working` and `Maths symbols` buttons. Code inspection also found repeated upload, maths-token and handwriting-transcription names in the shared `AnswerInput`. The cut line was one optional `helperContext` prop, passed only by `ImproveAnswer` when its existing part-context flag is true, plus the established source and Chromium contracts. No visible copy, answer state, marking, attempt identity, save, storage, schema, network, AI, evidence, trust or analytics rule changed.
+
+**Research actually inspected.** A fresh OpenBot browser check of [Inspicado](https://inspicado.com/) at 09:09:15 UTC on 19 December returned HTTP 503 and its temporary-offline page citing heavy bot traffic; no Inspicado product screen is claimed. Broad public searches covered direct UK revision products, adjacent handwriting-marking tools, dictation and maths input, and accessible-name guidance; snippets were treated as leads, not verified product evidence. Pages actually opened and read one by one were [W3C Accessible Names and Descriptions](https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/), [W3C Label in Name](https://www.w3.org/WAI/WCAG21/Understanding/label-in-name.html), [Save My Exams Smart Mark](https://www.savemyexams.com/study-tools/smart-mark/), [Cognito quizzes](https://cognito.org/features/quizzes), [MockAce](https://mockace.co.uk/) and [Plumi](https://tryplumi.app/). W3C supplied the principles that a name must distinguish repeated controls and contain their visible wording. Smart Mark describes typed or handwritten answers and improvement feedback; MockAce and Plumi were public-page checks only, and their vendor claims were not independently verified. Cognito's disposable public demo was followed through a choice, `Check my answer`, the resulting `Correct` state and focused `Next question`, then the reset next-question state. No account, cookie-consent change, upload, payment or real learner submission was used; coverage is not exhaustive. Only the general part-context and visible-label principles were adapted, with no branding, assets, screens or wording copied. Research tabs were closed.
+
+**Design check.** The required local skill was read through `openbot.read_local_skill` at revision 34. The small-fix route used real code and browser material, an idea sentence, the swap check, relevant form guidance and step-15 Always; the existing routine also kept its Loop tier evidence in the local state file. The Floor rules for programmatic names, visible keyboard focus, readable content and no sideways scroll won over visual defaults. This is not a new feature or lifecycle flow: no learner datum, integration, cost, tracker, permission, notification, deletion, export or motion was added. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No theme, signature move, font, accent, radius or analytics changed; there was no new visual pattern to swap. The subject-specific behavior is the relationship between Revise's rendered part label and each helper in that part's rewrite. Work stayed solo; no blind review or real screen-reader pass is claimed.
+
+**Change.** `AnswerInput` now accepts an optional `helperContext` and derives an empty-or-` for …` suffix. When context exists, dictation and stop-dictation, photo and upload, maths opener, maths group and tokens, handwriting transcription, and transcription use/discard controls include that context at the end of their existing accessible names. The maths palette also has `role="group"` so its label is exposed. With no context, the suffix is empty and previous names remain unchanged. `ImproveAnswer` passes `part …` only for multi-part or explicitly labelled parts. Visible wording and all answer, dictation, photo, maths-insertion, re-marking and not-saved behavior remain untouched. Other `AnswerInput` call sites were not given the prop, so this is not a claim that every initial-answer or explanation helper now has a unique name.
+
+**Verification.** Before the production edit, the new source contract was intentionally red: 1 failed and 7 passed in `tests/recovery-ui.test.ts`. After the edit, the related unit run passed 53/53 tests across `recovery-ui`, `mobile-exam-ui`, `a11y`, `marked-feedback-display` and `question-navigation`. Both `npm run type-check` and `npm run type-check:strict` passed. Full `npm run lint:check -- --no-cache` passed with zero warnings, and `git diff --check` passed with only the existing LF/CRLF warning. Playwright completed a production build and passed 7/7 Chromium journeys in 4.3 minutes including that build: `explanation-mastery`, `marked-feedback-compact` and all five `radio-accessibility` journeys. The two-part journey asserted distinct `(a)` and `(b)` dictation, photo, upload and maths names, opened and closed maths with keyboard Enter, asserted distinct maths-group and Multiply names, preserved both original rewrite values and checked 390px/1440px overflow. The explanation journey asserted the single-answer `Dictate` and `Photo of working` defaults. `npm run perf:budget` passed against the fresh build: route `/` measured 2,344,708 bytes raw / 679,240 bytes gzip, leaving 292 raw bytes headroom under the unchanged 2,345,000-byte cap; no budget file changed. The final 390px and 1440px captures were inspected as images and showed readable rewrite panels with no sideways scroll. The test server was stopped.
+
+**Not confirmed.** Full `npm run verify`, the full unit suite and other browser journeys were not run. Real screen-reader, physical-device, slow-network, reduced-motion, no-script, real-provider, CI, staging and blind-review checks were not run. Browser accessible-name, keyboard, input-preservation and overflow assertions are not a real screen-reader pass. The handwriting-transcription, Use this transcription and Discard contextual names were source-checked but not exercised through a real photo/OCR provider journey. This synchronous labeling change adds no loading or network state; existing empty, error and success behavior was exercised only by the related journeys named above, not exhaustively.
+
+**Parked work and next candidate.** The next learner-data item remains shared answer-submit recovery after an ambiguous post-commit failure, covering stable attempt, mistake, card and outbox identity with no duplicates. That needs Henry's identity/idempotency decision. Completion-event deduplication, multi-part blank-answer counting, full-exam partial-save manual-retry identity, durable drafts, Henry's integration decision and a quiet-machine final production verify remain parked. R50 deliberately passed the new prop only from `ImproveAnswer`; `QuestionRunner`'s initial multi-part answer helpers still need the same context and are the next safe candidate, with pre-submit browser assertions. No counting, analytics or learner-data rule changed.
+
+**Loop and files.** One design attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set, so no threshold-based pause was made. The pre-existing routine was not created, edited, paused or rescheduled; its one-round hard stop held, the local state was read and updated, and no skill, permission or irreversible action changed. OpenBot reported 4 skipped runs at the start because the last run had not finished; the routine remains active. Research used the OpenBot browser and public pages, with only Cognito's disposable demo answered; local browser journeys used disposable profiles. No Notion or other external service write, commit, push, merge, deploy, publish, payment or real learner submission was made. Files changed in this round: `src/components/AnswerInput.tsx`, `src/components/ImproveAnswer.tsx`, `tests/recovery-ui.test.ts`, `e2e/radio-accessibility.spec.ts`, `e2e/explanation-mastery.spec.ts`, this design log and the agent `BACKLOG.md`. Final captures are `R50-rewrite-helper-parts-phone.png` and `R50-rewrite-helper-parts-desktop.png` in the agent directory. Earlier R17-R49 work remains uncommitted and was preserved.
+
+## Round 51 (19 December 2026): initial practice helpers keep their part
+
+**Idea sentence.** A learner using a screen reader should hear which part of Revise's own exam question each dictation, photo, upload and maths helper belongs to before the first answer is submitted.
+
+**Evidence and cut line.** R50 resolved the guided rewrite helpers but deliberately left `QuestionRunner`'s initial multi-part `AnswerInput` call sites without `helperContext`, so code inspection still found repeated `Dictate`, `Photo of working`, upload and `Maths symbols` names across parts. MockAce's guest Questions screen also showed two written-answer textboxes with the same generic name, while W3C explains that accessible names should distinguish controls. The cut line was one prop passed from the existing part map, one source assertion and pre-submit browser assertions. No visible copy, answer state, marking, attempt identity, save, storage, schema, network, AI, evidence, trust or analytics rule changed.
+
+**Research actually inspected.** A fresh OpenBot browser check of [Inspicado](https://inspicado.com/) at 09:37:34 UTC on 19 December returned HTTP 503 and its temporary-offline page citing heavy bot traffic; no Inspicado product screen is claimed. Broad public searches covered direct UK revision products, adjacent marking and mock-exam tools, dictation, photo input and accessible-name guidance; snippets were treated as leads, not verified product evidence. Pages actually opened and read one by one were [W3C Accessible Names and Descriptions](https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/), [MockAce](https://mockace.co.uk/), [Save My Exams Smart Mark](https://www.savemyexams.com/study-tools/smart-mark/) and [Cognito GCSE](https://go.cognitoedu.org/gcse). MockAce's public `Try a 2-minute lesson` action reached its guest Questions screen, with question numbers and marks beside two written-answer textboxes both named `Write your answer…`; no answer was submitted. W3C supplied the principles that names distinguish repeated controls and descriptions carry longer prompt context. Smart Mark and Cognito were public-page checks only, and their vendor claims were not independently verified. No account, cookie-consent change, upload, payment or real learner submission was used; coverage is not exhaustive. Only the general part-context principle was adapted, with no branding, assets, screens or wording copied. Research tabs were closed.
+
+**Design check.** The required local skill was read through `openbot.read_local_skill` at revision 34. The small-fix route used real code and browser material, an idea sentence, steps 1, 3 and 7, relevant form guidance in step 6, and step-15 Always plus relevant App checks. The Floor rules for programmatic names, visible keyboard focus, readable content and no sideways scroll won over visual defaults. This is not a new feature or lifecycle flow: no learner datum, integration, cost, tracker, permission, notification, deletion, export or motion was added. Branding, SEO, paywall, swarm and motion sections were skipped as irrelevant. No theme, signature move, font, accent, radius or analytics changed; there was no new visual pattern to swap. The subject-specific behavior is the relationship between Revise's rendered part label and each helper in that part's initial answer. Work stayed solo; no blind review or real screen-reader pass is claimed.
+
+**Change.** `QuestionRunner` now passes `helperContext` as `part …` to the initial `AnswerInput` for multi-part or explicitly labelled parts, using the trimmed existing label or its one-based position. The shared suffix added in R50 therefore distinguishes dictation and stop-dictation, photo and upload, maths openers, groups and tokens, and transcription controls before submission. A single unlabelled answer omits the prop and keeps its previous default names. Visible wording and all answer, dictation, photo, maths-insertion, marking and saving behavior remain untouched. `ImproveAnswer` and other call sites were not changed in this round.
+
+**Verification.** The focused Vitest run passed 26/26 tests across `mobile-exam-ui` and `recovery-ui`. Both `npm run type-check` and `npm run type-check:strict` passed. Docs integrity passed across 58 files, 48 routes and 64 scripts. Focused ESLint on the three changed code and test files passed with zero warnings. Full `npm run lint:check -- --no-cache` initially exceeded a 180-second foreground limit without a diagnostic, then a background run exited 0 with zero warnings. `git diff --check` passed with only the existing LF/CRLF warning. Standalone `npm run build` exited 0: compilation took 44 seconds, TypeScript 45 seconds, and all 41 static pages generated. The first Playwright combined build/start invocation hit its 300000ms `config.webServer` timeout and ran no test. The resulting production build was then served directly on port 3106 and returned HTTP 200. Against that server, the affected Chromium `practice written answers` journey passed twice, including pre-submit distinct `(a)` and `(b)` dictation, photo, upload, maths-group and Multiply names, keyboard maths open/close, preserved drafts, the existing rewrite assertions and 390px/1440px overflow checks. The existing single-answer `explanation-mastery` journey also passed, including its default `Dictate` and `Photo of working` names. `npm run perf:budget` passed against the fresh standalone build: route `/` measured 2,344,708 bytes raw / 679,241 bytes gzip, leaving 292 raw bytes headroom under the unchanged 2,345,000-byte cap; no budget file changed. The final phone and desktop captures were inspected as images and showed readable content with no sideways scroll. The test server was stopped.
+
+**Not confirmed.** Full `npm run verify`, the full unit suite and other browser journeys were not run. Real screen-reader, physical-device, slow-network, reduced-motion, no-script, real-provider, CI, staging and blind-review checks were not run. Browser accessible-name, keyboard, input-preservation and overflow assertions are not a real screen-reader pass. The initial-answer handwriting-transcription, Use this transcription and Discard contextual names were source-inspected but not exercised through a real photo/OCR provider journey. This synchronous labeling change adds no loading or network state; existing empty, error and success behavior was exercised only by the related journeys named above, not exhaustively.
+
+**Parked work and next candidate.** The next learner-data item remains shared answer-submit recovery after an ambiguous post-commit failure, covering stable attempt, mistake, card and outbox identity with no duplicates. That needs Henry's identity/idempotency decision. Completion-event deduplication, multi-part blank-answer counting, full-exam partial-save manual-retry identity, durable drafts, Henry's integration decision and a quiet-machine final production verify remain parked. R51 resolves the initial multi-part practice helper context recorded in item 20; no counting, analytics or learner-data rule changed.
+
+**Loop and files.** One design attempt, one accepted, zero rejected, zero escalated; cost not measured and no accepted-rate threshold is set, so no threshold-based pause was made. The pre-existing routine was not created, edited, paused or rescheduled; its one-round hard stop held, and no skill, permission or irreversible action changed. OpenBot reported 7 skipped runs at the start because the last run had not finished. Research used the OpenBot browser and public pages; local browser journeys used disposable profiles. No Notion or other external service write, commit, push, merge, deploy, publish, payment or real learner submission was made. Files changed in this round: `src/components/QuestionRunner.tsx`, `tests/mobile-exam-ui.test.ts`, `e2e/radio-accessibility.spec.ts`, this design log and the agent `BACKLOG.md`. Final captures are `R51-practice-helper-parts-phone.png` and `R51-practice-helper-parts-desktop.png` in the agent directory. Earlier R17-R50 work remains uncommitted and was preserved.

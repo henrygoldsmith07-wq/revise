@@ -17,6 +17,8 @@ test("Study exposes an explanation mastery mode", async ({ page }) => {
   await page.getByRole("button", { name: "Start explain mastery" }).click();
   await expect(today).toContainText("Explain a topic from memory");
   await expect(today).toContainText("Check my explanation");
+  await expect(page.getByRole("button", { name: "Dictate", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Photo of working", exact: true })).toBeVisible();
 
   await page.getByLabel("Your answer").fill("Force equals mass times acceleration.");
   await page.getByRole("button", { name: "Check my explanation" }).click();

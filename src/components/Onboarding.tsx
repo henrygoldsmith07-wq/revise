@@ -17,7 +17,6 @@ import { boardAfterRegionChange, isSchoolRegion, regionBoardMissing, type School
 import { deleteReviseUserMeta, readReviseUserMeta, writeReviseUserMeta } from "@/data/storage-namespace";
 import { syncWireIdValue } from "@/data/sync-contract";
 import { SubjectPicker } from "./SubjectPicker";
-import { CreditedIcon } from "./icons";
 import { OnboardingSchoolStep } from "./OnboardingSchoolStep";
 import { OnboardingExamDatesStep } from "./OnboardingExamDatesStep";
 
@@ -663,44 +662,46 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
             </p>
             <ul className="space-y-2" role="radiogroup" aria-label="Diagnostic choice">
               <li>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={diagnosticChoice === "quick"}
-                  onClick={() => setDiagnosticChoice("quick")}
+                <label
                   className={cx(
-                    "w-full text-left card px-4 py-3 min-h-[3.5rem] flex items-start gap-3",
+                    "w-full text-left card px-4 py-3 min-h-[3.5rem] flex items-start gap-3 cursor-pointer",
                     diagnosticChoice === "quick" ? "border-ink3 bg-surface2" : "hover:border-ink3",
                   )}
                 >
-                  <span className={cx("mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center shrink-0", diagnosticChoice === "quick" ? "bg-accent border-transparent text-onaccent" : "border-line")}>
-                    {diagnosticChoice === "quick" ? <CreditedIcon size={12} aria-hidden /> : null}
-                  </span>
+                  <input
+                    type="radio"
+                    name="diagnostic-choice"
+                    value="quick"
+                    checked={diagnosticChoice === "quick"}
+                    onChange={() => setDiagnosticChoice("quick")}
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]"
+                  />
                   <span>
                     <span className="block text-sm font-medium text-ink">Yes — find where I should start</span>
                     <span className="block text-xs text-ink3 mt-0.5">Recommended. About 5–10 minutes, then a suggested next step.</span>
                   </span>
-                </button>
+                </label>
               </li>
               <li>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={diagnosticChoice === "skip"}
-                  onClick={() => setDiagnosticChoice("skip")}
+                <label
                   className={cx(
-                    "w-full text-left card px-4 py-3 min-h-[3.5rem] flex items-start gap-3",
+                    "w-full text-left card px-4 py-3 min-h-[3.5rem] flex items-start gap-3 cursor-pointer",
                     diagnosticChoice === "skip" ? "border-ink3 bg-surface2" : "hover:border-ink3",
                   )}
                 >
-                  <span className={cx("mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center shrink-0", diagnosticChoice === "skip" ? "bg-accent border-transparent text-onaccent" : "border-line")}>
-                    {diagnosticChoice === "skip" ? <CreditedIcon size={12} aria-hidden /> : null}
-                  </span>
+                  <input
+                    type="radio"
+                    name="diagnostic-choice"
+                    value="skip"
+                    checked={diagnosticChoice === "skip"}
+                    onChange={() => setDiagnosticChoice("skip")}
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]"
+                  />
                   <span>
                     <span className="block text-sm font-medium text-ink">Skip for now</span>
                     <span className="block text-xs text-ink3 mt-0.5">Start revising directly. You can run the check later from Today.</span>
                   </span>
-                </button>
+                </label>
               </li>
             </ul>
             {flagshipChosen.length ? (

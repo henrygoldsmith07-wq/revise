@@ -31,6 +31,8 @@ export const EXTRACTION_LIMITS = {
   markSchemeChars: 20_000,
 } as const;
 
+export const PHOTO_BATCH_LIMIT = 12;
+
 export type ExtractionInputCheck =
   | { ok: true }
   | { ok: false; reason: "paper-too-long" | "mark-scheme-too-long"; message: string };
@@ -58,6 +60,147 @@ export function checkExtractionInput(paper: string, markScheme: string): Extract
     };
   }
   return { ok: true };
+}
+
+/**
+ * Read a bounded photo batch without letting one failed file erase the pages
+ * that already succeeded. The caller supplies the OCR function, so this module
+ * stays pure and the existing consent and egress path remains unchanged.
+ */
+export async function readPhotoBatch<T>(
+  files: readonly T[],
+  read: (file: T) => Promise<{ text?: string | null; note?: string | null | undefined }>,
+): Promise<{ text: string; status: string }> {
+  const batch = files.slice(0, PHOTO_BATCH_LIMIT);
+  const skipped = files.length - batch.length;
+  const pages: string[] = [];
+  const failures: { index: number; note?: string | null | undefined }[] = [];
+
+  for (let index = 0; index < batch.length; index += 1) {
+    try {
+      const result = await read(batch[index]!);
+      if (result.text?.trim()) pages.push(result.text);
+      else failures.push({ index, note: result.note });
+    } catch {
+      // Provider and file errors stay out of the learner-facing status.
+      failures.push({ index });
+    }
+  }
+
+  const messages: string[] = [];
+  const photoWord = (count: number) => count === 1 ? "photo" : "photos";
+  if (pages.length) messages.push(`${pages.length} ${photoWord(pages.length)} read and added.`);
+  if (skipped) {
+    messages.push(
+      `Only the first ${batch.length} photos were included. Add the remaining ${skipped} ${photoWord(skipped)} in another batch.`,
+    );
+  }
+  if (failures.length) {
+    const indexes = failures.map((failure) => failure.index + 1);
+    const label = indexes.length === 1
+      ? `photo ${indexes[0]}`
+      : `photos ${indexes.slice(0, -1).join(", ")} and ${indexes[indexes.length - 1]}`;
+    messages.push(`Could not read ${label}.`);
+    const notes = [...new Set(
+      failures
+        .map((failure) => failure.note?.trim())
+        .filter((note): note is string => Boolean(note)),
+    )];
+    messages.push(...notes.map((note) => `Note: ${note}`));
+  }
+  if (!messages.length) messages.push("Choose at least one photo.");
+
+  return { text: pages.join("\n\n"), status: messages.join(" ") };
+}
+
+export type PdfReplacementDecision =
+  | { allowed: true; clearCurrent: boolean; status: null }
+  | { allowed: false; clearCurrent: false; status: string };
+
+/**
+ * A replacement must not inherit the previous file's digest or match. An open
+ * confirmation owns its PDF bytes until the learner saves or discards it, so
+ * that work is blocked rather than silently replaced.
+ */
+export function decidePdfReplacement(input: {
+  fileAttached: boolean;
+  matchAttached: boolean;
+  confirmationPending: boolean;
+}): PdfReplacementDecision {
+  if (input.confirmationPending) {
+    return {
+      allowed: false,
+      clearCurrent: false,
+      status: "Save or discard the current confirmation before uploading another PDF. Your extracted questions and references are still here.",
+    };
+  }
+  return {
+    allowed: true,
+    clearCurrent: input.fileAttached || input.matchAttached,
+    status: null,
+  };
+}
+
+/** Explain a failed replacement without claiming that an empty draft exists. */
+export function describePdfReplacementFailure(input: {
+  reason: "too-large" | "unreadable";
+  hadMatch: boolean;
+  hasDraft: boolean;
+}): string {
+  const messages = [
+    input.reason === "too-large"
+      ? "That PDF is over 15 MB — extract the pages you need instead."
+      : "That PDF could not be read.",
+  ];
+  if (input.hadMatch) messages.push("The previous PDF selection was cleared.");
+  if (input.hasDraft) messages.push("Your pasted text is still here.");
+  else if (input.reason === "unreadable") messages.push("Paste the text instead.");
+  return messages.join(" ");
+}
+
+/**
+ * One honest status for a PDF read: what was added, what a page cap left out,
+ * and what needs attention. The parts are combined into a single message so
+ * one warning never silently overwrites another. Callers pass plain data, so
+ * this module stays pure and no read, save or trust behaviour changes here.
+ */
+export function describePdfRead(input: {
+  textAdded: boolean;
+  pagesRead: number;
+  totalPages: number;
+  looksScanned: boolean;
+  matchedTitle?: string | null;
+  wrongSubject: boolean;
+}): string {
+  const messages: string[] = [];
+  const pageWord = (count: number) => (count === 1 ? "page" : "pages");
+
+  const capped = input.pagesRead < input.totalPages;
+  if (input.textAdded) {
+    // The page count describes inspection, not how many pages yielded text.
+    messages.push(`${input.pagesRead} ${pageWord(input.pagesRead)} read; readable text was added to your draft.`);
+    if (input.looksScanned) {
+      messages.push("This PDF carries little readable text and looks like a scan — check the added text before extracting.");
+    }
+  } else if (capped) {
+    messages.push(`No readable text was found in the first ${input.pagesRead} of ${input.totalPages} pages read (likely a scan).`);
+  } else {
+    messages.push("That PDF has no readable text (likely a scan) — photograph the pages or paste the text instead.");
+  }
+  if (capped) {
+    const remaining = input.totalPages - input.pagesRead;
+    messages.push(
+      `Only the first ${input.pagesRead} of ${input.totalPages} pages were read. Photograph or paste the remaining ${remaining} ${pageWord(remaining)} to add them.`,
+    );
+  }
+
+  if (input.wrongSubject && input.matchedTitle) {
+    messages.push(
+      `That file matches ${input.matchedTitle}, which belongs to a different subject — switch subjects to use the official-paper tier.`,
+    );
+  }
+
+  return messages.join(" ");
 }
 
 /** The marker older clients put between paper and scheme in one text field. */
