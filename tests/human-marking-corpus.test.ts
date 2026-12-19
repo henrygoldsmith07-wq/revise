@@ -22,11 +22,11 @@ describe("human marking corpus", () => {
     const report = scoreHumanMarkingCorpus(HUMAN_MARKING_CORPUS, (question, answers) => markQuestion(question, answers));
 
     expect(report.rowCount).toBe(12);
-    expect(report.exactCount).toBe(8);
-    expect(report.exactMatchAccuracy).toBeCloseTo(8 / 12, 5);
-    expect(report.perPartMae).toBeCloseTo(0.375, 3);
+    expect(report.exactCount).toBe(11);
+    expect(report.exactMatchAccuracy).toBeCloseTo(11 / 12, 5);
+    expect(report.perPartMae).toBeCloseTo(1 / 12, 3);
     expect(report.rows.find((row) => row.label === "sign error mid-working, wrong final")?.humanTotal).toBe(1);
-    expect(report.rows.find((row) => row.label === "sign error mid-working, wrong final")?.predictedTotal).toBe(0);
+    expect(report.rows.find((row) => row.label === "sign error mid-working, wrong final")?.predictedTotal).toBe(1);
   });
 
   it("passes the published rubric floor and exposes the thresholds", () => {

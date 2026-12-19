@@ -114,6 +114,17 @@ describe("readAnswerGap: readings that stay possibilities", () => {
       .toMatchObject({ kind: "off-target", certainty: "unsure", verdict: null });
   });
 
+  it("a credited point that the marks did not reach is partial, never off-target", () => {
+    const gap = readAnswerGap(lost("(x+2)(x-3)\n= x^2 + 3x + 2x - 6\n= x^2 + x - 6", {
+      missedPoints: [scheme[1]!, scheme[2]!],
+      creditedPoints: [scheme[0]!],
+      awarded: 0,
+    }));
+    expect(gap).toMatchObject({ kind: "partial", certainty: "unsure", verdict: null });
+    expect(gap?.happened).not.toContain("None of what you wrote matched");
+    expect(gap?.happened).toContain("Part of this was credited");
+  });
+
   it("says nothing for full marks or a multiple-choice pick", () => {
     expect(readAnswerGap(lost("anything", { awarded: 3 }))).toBeNull();
     expect(readAnswerGap({ answer: "2", missedPoints: ["x"], awarded: 0, max: 1, isMcq: true })).toBeNull();

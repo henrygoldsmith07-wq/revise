@@ -20,7 +20,7 @@
 import type { MarkSchemeReject, QuestionPart } from "./types-questions";
 
 const GAP = "…";
-/** How many words "…" may skip. */
+/** How many words "…" may skip, without crossing a sentence. */
 const MAX_GAP = 6;
 /** "fail to …" negates what follows; "it fails when …" does not. */
 const FAIL_WORDS = new Set(["fail", "fails", "failing", "failed"]);
@@ -109,7 +109,7 @@ interface PhraseHit {
 }
 
 /** Every place the phrase occurs in the token run, with whether it is negated. */
-function phraseHits(steps: PhraseStep[], run: Token[]): PhraseHit[] {
+function phraseHits(steps: PhraseStep[], run: Token[], text: string): PhraseHit[] {
   const hits: PhraseHit[] = [];
   if (!steps.length) return hits;
   const walk = (stepIndex: number, at: number, gapNegated: boolean, first: number): void => {
@@ -124,6 +124,10 @@ function phraseHits(steps: PhraseStep[], run: Token[]): PhraseHit[] {
       const next = steps[stepIndex + 1] as { word: string };
       for (let skip = 0; skip <= MAX_GAP && at + skip < run.length; skip++) {
         if (wordMatches(next.word, run[at + skip]!.word)) {
+          // A gap skips connective words, never a sentence: "stationary, then
+          // death. Growth is fastest in the log phase" does not state
+          // "stationary … log", while the listing "stationary, log" does.
+          if (/[.!?]|\n/.test(text.slice(run[at - 1]!.end, run[at + skip]!.start))) break;
           let skipped = false;
           for (let k = at; k < at + skip; k++) skipped ||= negatorAt(run, k);
           walk(stepIndex + 2, at + skip + 1, gapNegated || skipped, first);
@@ -179,13 +183,13 @@ export function ruleHit(rule: MarkSchemeReject, answer: string): RejectedStateme
   const text = (answer ?? "").trim();
   if (!text) return null;
   const whole = tokens(text);
-  if ((rule.except ?? []).some((phrase) => phraseHits(compile(phrase), whole).some((h) => !h.negated))) return null;
+  if ((rule.except ?? []).some((phrase) => phraseHits(compile(phrase), whole, text).some((h) => !h.negated))) return null;
   const runs = rule.scope === "answer" ? [whole] : clauseRuns(text);
   let contrast: RejectedStatement | null = null;
   for (const phrase of rule.phrases) {
     const steps = compile(phrase);
     for (const run of runs) {
-      for (const hit of phraseHits(steps, run)) {
+      for (const hit of phraseHits(steps, run, text)) {
         const statement = { said: originalSlice(text, hit.start, hit.end), reason: rule.reason, contrastOnly: hit.negated };
         if (!hit.negated) return statement;
         contrast ??= statement;

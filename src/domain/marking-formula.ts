@@ -57,6 +57,10 @@ function normalise(text: string): string {
     .replace(/[−–—]/g, "-")
     .replace(/[×·∙⋅*]/g, "*")
     .replace(/÷/g, "/")
+    // An operator said in words between operands ("2 times 3", "c divided by
+    // V"); beside prose words the parse fails afterwards, as it did before.
+    .replace(/\btimes\b/gi, "*")
+    .replace(/\bdivided\s+by\b/gi, "/")
     .replace(/≈/g, "=")
     .replace(/½/g, "(1/2)")
     .replace(/¼/g, "(1/4)")
@@ -117,11 +121,14 @@ function lex(text: string, mode: Mode): Token[] | null {
       const run = text.slice(i, j);
       i = j;
       // Probability and expectation notation is one quantity: P(A|B), P(X ≤ 3).
-      if (/^(?:P|E|Var)$/.test(run) && text[i] === "(") {
+      // The letter's case is the student's ("p(A ∩ B)"); the token is
+      // canonicalised so it matches the scheme's "P(…)".
+      if (/^(?:P|p|E|Var|var)$/.test(run) && text[i] === "(") {
         const close = text.indexOf(")", i);
         const inner = close > 0 ? text.slice(i + 1, close) : "";
         if (close > 0 && !inner.includes("(") && /[|∩∪≤≥<>=]|^\s*[A-Za-z]\s*$/.test(inner)) {
-          out.push({ k: "id", name: run + "(" + inner.replace(/\s+/g, "") + ")", word: false });
+          const fn = run.toLowerCase() === "var" ? "Var" : run.toUpperCase();
+          out.push({ k: "id", name: fn + "(" + inner.replace(/\s+/g, "") + ")", word: false });
           i = close + 1;
           continue;
         }
@@ -381,13 +388,43 @@ function parsePointMember(member: string, mode: Mode): Node | null {
   return stripped.length > 0 && stripped !== member ? parse(stripped, mode) : null;
 }
 
+/**
+ * An answer member may run prose in front of its equation ("I used n"): the
+ * same treatment the scheme side gets from parsePointMember. Retry without
+ * the leading plain words when the member does not parse on its own. Only
+ * word-shaped prefixes are shed — a prefix holding a digit or operator is
+ * maths, not prose — and a spurious intermediate parse ("used n") is harmless
+ * because equation matching requires the exact variable set of the point.
+ */
+function parseAnswerMember(member: string, mode: Mode): Node | null {
+  const direct = parse(member, mode);
+  if (direct) return direct;
+  const words = member.split(/\s+/);
+  // A parse whose identifiers are plain words ("used n" for "I used n") is
+  // prose half-shed: when a word-free parse exists further in, prefer it.
+  const PLAIN_WORDS = /^[a-z]{3,}(?:\s+[a-z]{3,})*$/;
+  let first: Node | null = null;
+  for (let cut = 1; cut < words.length; cut++) {
+    if (!/^[A-Za-z'][A-Za-z'-]*$/.test(words[cut - 1]!)) break;
+    const node = parse(words.slice(cut).join(" "), mode);
+    if (!node) continue;
+    if (!first) first = node;
+    if (![...variables(node)].some((name) => PLAIN_WORDS.test(name))) return node;
+  }
+  return first;
+}
+
 /** Equality chains in an answer: "c = Q/(mΔT) = 12000/(0.40 × 15) = 2000 J". */
 function answerChains(answer: string): string[][] {
   const chains: string[][] = [];
   // A list marker is layout, not part of the first quantity ("- Cardiac output = …").
   const text = normalise(answer.replace(/^[ \t]*(?:[-•*·–]|\d+[.)])[ \t]+/gm, ""))
     // "The efficiency is 1.8/2.4" is the same statement as "= 1.8/2.4".
-    .replace(/\s+(?:is|are|was|equals|gives)\s+(?=[-+]?\s*(?:\d|\.\d|√|\())/gi, " = ");
+    .replace(/\s+(?:is|are|was|equals|gives)\s+(?=[-+]?\s*(?:\d|\.\d|√|\())/gi, " = ")
+    // "n equals cV": before a quantity, "equals"/"is equal to" are always the
+    // relation itself (unlike "is", which is often a predicate), so they read
+    // as "=" even when the right-hand side is symbolic.
+    .replace(/\s+(?:equals|is\s+equal\s+to)\s+(?=[-+]?\s*(?:[A-Za-zα-ωΑ-Ω(√]))/gi, " = ");
   for (const clause of text.split(/(?<=[^\d\s])\.\s+|\.\s+(?=[A-Z])|;\s*|,\s+|\s+(?:so|and|since|because|therefore|giving|which|where|then|thus|hence)\s+|\n/i)) {
     if (!clause.includes("=")) continue;
     const members = clause.split("=").map((member) => member.trim()).filter(Boolean);
@@ -454,6 +491,31 @@ function isNumeric(node: Node): boolean {
 }
 
 /** Rearranged or identical: both equations hold for exactly the same values. */
+/**
+ * Variable names compare case-insensitively ("i₀ = I_rms/√2" for
+ * "I₀ = I_rms/√2", "p(A)" for "P(A)") — unless the point itself uses two names
+ * that differ only by case ("m" and "M" in one formula), where case is the
+ * only thing telling them apart and both sides keep their spelling. When
+ * comparable, both sides are folded to lower case so the name sets and the
+ * evaluation envs see one quantity.
+ */
+function caseFoldable(equation: Equation): boolean {
+  const names = [...variables(equation.left), ...variables(equation.right)];
+  return new Set(names.map((name) => name.toLowerCase())).size === names.length;
+}
+
+function foldVars(node: Node): Node {
+  if (node.t === "var") return { ...node, name: node.name.toLowerCase() };
+  if (node.t === "num") return node;
+  if (node.t === "neg" || node.t === "sqrt" || node.t === "fn") return { ...node, a: foldVars(node.a) };
+  return { ...node, a: foldVars(node.a), b: foldVars(node.b) };
+}
+
+function parseAnswerMemberFolded(member: string, mode: Mode, fold: boolean): Node | null {
+  const node = parseAnswerMember(member, mode);
+  return node && fold ? foldVars(node) : node;
+}
+
 function sameEquation(a: Equation, left: Node, right: Node): boolean {
   const names = [...variables(a.left), ...variables(a.right)];
   const wanted = new Set(names);
@@ -490,7 +552,7 @@ function sameEquation(a: Equation, left: Node, right: Node): boolean {
  * swapped quotient, so this only ever removes credit.
  */
 export function formulaContradicted(point: string, answer: string): boolean {
-  if (!/[=≈]/.test(point) || !/[=≈]/.test(answer)) return false;
+  if (!/[=≈]/.test(point) || !/[=≈]|\s(?:is|are|was|equals|gives)\s/.test(answer)) return false;
   const pointText = point.replace(LEAD_IN, "");
   if ((pointText.match(/\b[a-z]{4,}\b/g) ?? []).length > 6) return false;
   // Derivatives and integrals: several true statements share the same
@@ -503,17 +565,19 @@ export function formulaContradicted(point: string, answer: string): boolean {
   for (const mode of ["split", "whole"] as const) {
     for (const equation of pointEquations(point, mode)) {
       if (isNumeric(equation.right) || isNumeric(equation.left)) continue;
-      const wanted = new Set([...variables(equation.left), ...variables(equation.right)]);
+      const fold = caseFoldable(equation);
+      const eq = fold ? { ...equation, left: foldVars(equation.left), right: foldVars(equation.right) } : equation;
+      const wanted = new Set([...variables(eq.left), ...variables(eq.right)]);
       if (wanted.size < 2) continue;
       for (const members of chains) {
-        const parsed = members.map((member) => parse(member, mode));
+        const parsed = members.map((member) => parseAnswerMemberFolded(member, mode, fold));
         for (let i = 0; i + 1 < parsed.length; i++) {
           const left = parsed[i];
           const right = parsed[i + 1];
           if (!left || !right || isNumeric(left) || isNumeric(right)) continue;
           const given = new Set([...variables(left), ...variables(right)]);
           if (given.size !== wanted.size || [...given].some((name) => !wanted.has(name))) continue;
-          if (sameEquation(equation, left, right)) return false;
+          if (sameEquation(eq, left, right)) return false;
           differs = true;
         }
       }
@@ -536,15 +600,17 @@ export function formulaEvidence(point: string, answer: string, expected: () => n
   if (!chains.length) return false;
   for (const mode of ["split", "whole"] as const) {
     for (const equation of pointEquations(point, mode)) {
+      const fold = caseFoldable(equation);
+      const eq = fold ? { ...equation, left: foldVars(equation.left), right: foldVars(equation.right) } : equation;
       const symbolic = !isNumeric(equation.right);
       for (const members of chains) {
         if (symbolic) {
           // 1. The equation itself, possibly rearranged.
-          const parsed = members.map((member) => parse(member, mode));
+          const parsed = members.map((member) => parseAnswerMemberFolded(member, mode, fold));
           for (let i = 0; i + 1 < parsed.length; i++) {
             const left = parsed[i];
             const right = parsed[i + 1];
-            if (left && right && !isNumeric(left) && !isNumeric(right) && sameEquation(equation, left, right) &&
+            if (left && right && !isNumeric(left) && !isNumeric(right) && sameEquation(eq, left, right) &&
               // A point that also works the formula out needs that working too:
               // the right formula with the wrong numbers is half of it.
               equation.worked.every((value) => answerValues(chains, mode).some((given) => close(given, value)))) return true;

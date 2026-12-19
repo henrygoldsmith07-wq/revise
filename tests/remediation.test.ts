@@ -122,7 +122,10 @@ describe("planRemediation + markQuestion integration", () => {
     const answer = "(x+2)(x-3)\n= x^2 + 3x + 2x - 6\n= x^2 + x - 6";
     const marked = markQuestion(question, { "alg-expand:0": answer });
 
-    expect(marked.awarded).toBe(0);
+    // The working-step reader credits the expansion method mark (the human
+    // examiner's 1/3 for this script), but the part still lost 2 of 3, so it
+    // must keep routing into remediation with the step diagnosis below.
+    expect(marked.awarded).toBe(1);
     const plan = planRemediation(question, { "alg-expand:0": answer }, marked.marked, topic);
     expect(plan.headline).not.toBeNull();
     expect(plan.parts[0]!.actions.length).toBeGreaterThan(0);

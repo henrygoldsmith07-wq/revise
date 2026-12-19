@@ -7,6 +7,7 @@ import { markCalculationWorking } from "./calculation-rubric";
 import { contradictionExplanation, schemeContested, schemeContradiction, VERY_SHORT_ANSWER_WORDS } from "./marking-contradiction";
 import { rejectedStatement, rejectExplanation } from "./marking-reject";
 import { formulaContradicted, formulaEvidence, joinThousands } from "./marking-formula";
+import { workingSteps, workingStepCredited, type WorkingStep } from "./marking-working";
 import type { MarkEvidence, MarkedPart, Question, QuestionPart } from "./types";
 
 // ---------------------------------------------------------------------------
@@ -452,7 +453,16 @@ function physicsResultMatches(point: string, answer: string): boolean | undefine
   // This guard handles simple units only. Never truncate a compound unit
   // (m/s, m s^-1, J kg^-1) into a different physical quantity.
   const unitEnd = "(?![a-zA-Zµμ]|\\s*(?:[/·^]|[a-zA-Z]+\\s*\\^))(?=\\b|[.;,)]|$)";
-  const expand = (s: string) => s.replace(/[−–]/g, "-").replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, r => "^" + [...r].map(c => ({ "⁻": "-", "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9" }[c] ?? c)).join(""));
+  // A unit said in words ("+3600 joules") states the same result as its
+  // symbol: expand() canonicalises word units to symbols, so the comparison
+  // never depends on spelling. Singular keys, since a trailing s goes first.
+  const WORD_UNIT: Record<string, string> = {
+    joule: "J", volt: "V", farad: "F", coulomb: "C", newton: "N", watt: "W",
+    pascal: "Pa", hertz: "Hz", ohm: "ohm", second: "s", metre: "m", meter: "m", kilogram: "kg",
+  };
+  const expand = (s: string) => s.replace(/[−–]/g, "-")
+    .replace(/\b(joule|volt|farad|coulomb|newton|watt|pascal|hertz|ohm|second|metre|meter|kilogram)s?\b/g, w => WORD_UNIT[w.replace(/s$/, "")] ?? w)
+    .replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, r => "^" + [...r].map(c => ({ "⁻": "-", "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9" }[c] ?? c)).join(""));
   const expected = [...expand(point).matchAll(new RegExp("=\\s*" + value + "\\s*" + units + unitEnd, "g"))].at(-1);
   if (!expected) return undefined;
   const read = (raw: string) => {
@@ -541,10 +551,18 @@ function proseEmbeddedPoint(point: string): boolean {
   return /[a-z]{3,}/i.test(point.replace(/\b(?:sin|cos|tan|ln|log|sqrt|exp|sec|cosec|cot)\b/gi, ""));
 }
 
+/** A lead-in frame ("My answer is …", "I think that …") presents the answer; it is not part of it. */
+const ANSWER_LEAD_IN =
+  /^(?:(?:my|the)\s+answer\s+(?:is|would\s+be)|i\s+(?:think|believe|would\s+say|reckon)(?:\s+that)?|in\s+my\s+opinion,?)\s+/i;
+
 export function markPart(part: QuestionPart, answer: string, calibration?: PartialCreditCalibration): MarkedPart {
   const calculation = markCalculationWorking(part, answer);
   if (calculation) return calculation;
-  const trimmed = (answer ?? "").trim();
+  // Stripped before every reader below: a lead-in frame changes no claim, so
+  // it must not defeat the very-short-answer gates, the working reader's
+  // first line, or the self-retraction tail ("My answer is Reversing …"
+  // reads "answer" as a self-reference and caps a correct script).
+  const trimmed = ((answer ?? "").trim()).replace(ANSWER_LEAD_IN, "");
   // The authored complete answer must remain reachable. Its wording is not
   // evidence of cheating or support; the runner records actual hint exposure.
   // Limit this contract to explicitly skill-mapped content with one point per mark.
@@ -588,6 +606,9 @@ export function markPart(part: QuestionPart, answer: string, calibration?: Parti
   let expectedValues: number[] | null = null;
   const expected = () => (expectedValues ??= extractNumbersCached(joinThousands([...part.markScheme, part.modelAnswer ?? ""].join(" ")).replace(/[−–—]/g, "-"))
     .flatMap((hit) => (hit.value == null ? [] : [hit.value])));
+  // Process-step reading of the script, asked once for the whole scheme the
+  // first time a verbal process point needs it (marking-working.ts).
+  let workingStepsCache: WorkingStep[] | null = null;
   for (const [pointIndex, point] of part.markScheme.entries()) {
     const thresh = perPointThreshold(point, calibration);
     const scope = labelledAnswerScope(point, judged);
@@ -617,13 +638,24 @@ export function markPart(part: QuestionPart, answer: string, calibration?: Parti
               : numeric
                 ? (num || cov >= thresh)
                 : (cov >= thresh || num);
+    // Verbal process points ("Expands the brackets", "Collects like terms")
+    // are demonstrated by pure-mathematics working, which keyword coverage
+    // cannot see (marking-working.ts). Asked lazily: most points never need
+    // it, and a step the reader cannot verify adds nothing.
+    const processStep = !structuredNumeric && !numeric && sym === "unknown"
+      ? workingStepCredited(workingStepsCache ??= workingSteps(judged, part), point)
+      : null;
+    if (!ok && processStep) ok = true;
     // An equation point the answer shows rearranged, substituted with the
     // right numbers, or worked to the same value (marking-formula.ts).
     // Asked lazily: most points never need it.
     let formulaChecked: boolean | null = null;
     const formula = () => (formulaChecked ??= formulaEvidence(point, judged, expected));
     if (!ok && formula()) ok = true;
-    if (ok && !num && sym === "unknown") {
+    // A point credited by a verified working step is exempt from the
+    // discriminative-token guard below: its demonstration is the
+    // mathematics, not the point's own words.
+    if (ok && !num && sym === "unknown" && !processStep) {
       const discriminative = [...(pointTokenSets[pointIndex] ?? [])].filter(
         (t) => (documentFrequency.get(t) ?? 0) === 1,
       );
@@ -699,8 +731,12 @@ export function markPart(part: QuestionPart, answer: string, calibration?: Parti
   const stripEdges = (t: string) => t.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");
   const contentTokens = [...tokenise(trimmed)].map(stripEdges)
     .filter((t) => t && !STOP_WORDS.has(t) && /[a-z]{3}/.test(t) && !CAP_UNIT_WORDS.has(t));
+  // A short natural answer necessarily reuses a keyword scheme's nouns
+  // ("Nuclear charge increases and shielding is similar, so first ionisation
+  // energy increases" is the human-labelled full-mark wording): the cap reads
+  // only longer scripts, where recitation has room to replace engagement.
   if (!part.capabilityIds?.some(id => id.startsWith("phys.")) &&
-    contentTokens.length >= 5 && awarded >= part.marks && part.marks > 1) {
+    contentTokens.length >= 10 && awarded >= part.marks && part.marks > 1) {
     const schemeVocabulary = new Set(
       part.markScheme.flatMap((p) => [...tokenise(p)]).map(stripEdges).filter((t) => t && !STOP_WORDS.has(t)),
     );
@@ -766,7 +802,10 @@ export function markPart(part: QuestionPart, answer: string, calibration?: Parti
  * lists (see marked-feedback-display.ts).
  */
 export function rubricPartComment(awarded: number, max: number, missed: string[]): string {
-  if (!missed.length) return "Full marks — every mark-scheme point is there.";
+  if (awarded >= max) return "Full marks — every mark-scheme point is there.";
+  if (!missed.length) {
+    return `${awarded}/${max}. Every mark-scheme point is there, but the whole answer loses a mark (for reciting the scheme or saying it is wrong).`;
+  }
   if (awarded === 0) return `No marks yet. The scheme wants: ${missed.slice(0, 2).join("; ")}.`;
   return `${awarded}/${max}. Still missing: ${missed.slice(0, 2).join("; ")}.`;
 }

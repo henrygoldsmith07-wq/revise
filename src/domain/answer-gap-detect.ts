@@ -395,7 +395,12 @@ export function detectAnswerGap(input: AnswerGapInput): AnswerGapDetection | nul
   if (input.awarded > 0 && input.awarded / input.max >= 0.5 && missed.length) {
     return { kind: "incomplete", certainty: "likely", repair: "state-points", facts, verdict: null };
   }
-  if (input.awarded > 0) return { kind: "partial", certainty: "unsure", repair: "example", facts, verdict: null };
+  // A credited point the marks did not reach (small part of a low-mark part)
+  // is still credit: the answer demonstrably matched the scheme, so the
+  // off-target reading below would say the opposite of what happened.
+  if (input.awarded > 0 || (input.creditedPoints?.length ?? 0) > 0) {
+    return { kind: "partial", certainty: "unsure", repair: "example", facts, verdict: null };
+  }
   if ((answer.match(/[a-zα-ω0-9]+/gi) ?? []).length >= 3) return { kind: "off-target", certainty: "unsure", repair: "learn", facts, verdict: null };
   return null;
 }
