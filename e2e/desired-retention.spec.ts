@@ -12,7 +12,7 @@ test("a learner sets a lower desired retention and it is kept", async ({ page })
   const group = page.getByRole("group", { name: "Desired retention" });
   await expect(group).toBeVisible({ timeout: 30_000 });
   await expect(group.getByRole("button", { name: "90%" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("The standard FSRS target.")).toBeVisible();
+  await expect(page.getByText("The standard 90% target.")).toBeVisible();
 
   // Buttons can paint before React attaches handlers; click until it reports pressed.
   const eighty = group.getByRole("button", { name: "80%" });

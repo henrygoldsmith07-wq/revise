@@ -11,7 +11,11 @@ test("a real offline marked response offers tentative structure practice and a s
   }
 
   // A topic-only link must beat the remembered/first (Chemistry) subject.
+  // Round 15 opens the checkpoint first and hides roadmap chrome until Exit.
   await page.goto(`/lesson?topic=${encodeURIComponent(TOPIC)}`);
+  await expect(page.locator("main#main").getByText(/^Checkpoint \d+ of \d+\./)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: "Learning roadmap", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Exit", exact: true }).click();
   const subjects = page.getByRole("region", { name: "Choose a lesson subject", exact: true });
   await expect(subjects.getByRole("button", { name: /Physics/ })).toHaveAttribute("aria-pressed", "true");
 

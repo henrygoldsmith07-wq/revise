@@ -61,7 +61,7 @@ async function openTest(page: import("@playwright/test").Page): Promise<void> {
 
 /** Answer one question correctly from its visible content, whatever kind it is. */
 async function answerCorrectly(panel: import("@playwright/test").Locator): Promise<void> {
-  const options = panel.getByRole("button");
+  const options = panel.locator("ul").getByRole("button");
   if (await options.count()) {
     const texts = await options.allTextContents();
     const trueIndex = texts.findIndex((text) => text.trim() === "True");

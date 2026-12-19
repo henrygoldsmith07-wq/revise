@@ -69,9 +69,13 @@ test("WJEC Physics practical stages have supported destinations and Sunday plan 
     expect(url.searchParams.get("question")).toBeTruthy();
     expect([...url.searchParams.keys()].sort()).toEqual(["question", "subject", "topic"]);
   }
+  // Round 15 opens each checkpoint first; Exit restores the roadmap chrome.
   for (const label of lessons) {
     await paths.getByRole("link", { name: label, exact: true }).click();
     await expect(page).toHaveURL(/\/lesson\?subject=wjec-alevel-physics&topic=wjec-alevel-physics\./);
+    await expect(page.locator("main#main").getByText(/^Checkpoint \d+ of \d+\./)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("heading", { name: "Learning roadmap", exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Exit", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Learning roadmap", exact: true })).toBeVisible();
     await page.goto("/practicals");
     await expect(subject).toHaveValue("wjec-alevel-physics");
