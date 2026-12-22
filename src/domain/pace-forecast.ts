@@ -18,7 +18,7 @@
 
 import type { ExamDate, Id, ReviewLog, TopicMastery } from "./types";
 import { allTopics } from "./curriculum";
-import { localDayOfInstant, todayLocal } from "./local-date";
+import { addLocalDays, localDayOfInstant, todayLocal } from "./local-date";
 
 /** How far back the pace is measured, in calendar days (inclusive of today). */
 export const REVIEW_PACE_WINDOW_DAYS = 7;
@@ -107,9 +107,8 @@ export function forecastUntouched(input: PaceForecastInput): PaceForecast | null
   const daysUntilExam = nearest.days;
 
   // --- pace: distinct topics touched per day over the window ----------------
-  const windowStart = new Date(now.getTime() - (REVIEW_PACE_WINDOW_DAYS - 1) * 86_400_000);
-  const startKey = localDayOfInstant(windowStart.toISOString());
   const todayKey = todayLocal(now);
+  const startKey = addLocalDays(todayKey, -(REVIEW_PACE_WINDOW_DAYS - 1));
 
   const firstTouched = new Set([...firstReviewByTopic].filter(([id, day]) => day >= startKey && day <= todayKey && (masteryByTopic.get(id)?.attempts ?? 0) === 0).map(([id]) => id));
   const touchedByDay = new Map<string, Set<Id>>();
