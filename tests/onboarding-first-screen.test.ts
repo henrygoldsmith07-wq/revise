@@ -126,6 +126,17 @@ describe("first screen collects board → subjects → optional exam dates", () 
     expect(beforeNav).toContain('if (diagnosticChoice === "quick" && subjectIds.length)');
     expect(navLine).toContain("/diagnostic?subject=");
   });
+
+  it("keeps a deep-linked page after onboarding instead of pushing a fresh visitor to the diagnostic", () => {
+    // A visitor from a guide page's "Practise this topic in Revise" link
+    // (/practice?topic=…) or a lesson link is shown onboarding first; after it
+    // they keep the page they asked for, and the quick check stays on Today.
+    expect(srcText).toContain("const pathname = usePathname()");
+    expect(srcText).toContain('const deepLink = pathname !== "/"');
+    expect(srcText).toContain("if (!deepLink) router.push(`/diagnostic?subject=");
+    expect(srcText).toContain("Revise will take you to the page you opened");
+    expect(srcText).toContain('"Continue to your page"');
+  });
 });
 
 describe("everything else waits until onboarding completes", () => {

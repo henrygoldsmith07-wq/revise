@@ -89,17 +89,21 @@ export async function completeOnboarding(
   // Phases 4 and 5 — the quick-check choice (left on its recommended default,
   // so Today still offers "Skip, just start revising") and the first-step
   // summary, which ends in the final CTA. Click Continue until it appears.
-  const finalCta = page.getByRole("button", { name: /Start my quick check|Build my plan|Start revising|Finish/i });
+  const finalCta = page.getByRole("button", { name: /Start my quick check|Build my plan|Start revising|Finish|Continue to your page/i });
   for (let step = 0; step < 3 && !(await finalCta.isVisible().catch(() => false)); step++) {
     await page.getByRole("button", { name: /^Continue$/i }).click();
   }
   await finalCta.click();
   await expect(page.locator("main#main")).toBeVisible({ timeout: 60_000 });
-  // "Start my quick check" takes the student straight to /diagnostic. Specs
-  // that need Today (with the check still pending, not skipped) return there;
-  // nothing has been answered, so no evidence is recorded by the detour.
+  // On "/" the quick-check choice takes the student straight to /diagnostic.
+  // A deep-linked visitor keeps the page they opened (the final CTA reads
+  // "Continue to your page" and nothing is pushed). Specs that need Today
+  // (with the check still pending, not skipped) return there; nothing has
+  // been answered, so no evidence is recorded by the detour.
   if (!opts.stayOnQuickCheck) {
-    await page.waitForURL(/\/diagnostic\?subject=/, { timeout: 15_000 }).catch(() => undefined);
+    if (new URL(page.url()).pathname === "/") {
+      await page.waitForURL(/\/diagnostic\?subject=/, { timeout: 15_000 }).catch(() => undefined);
+    }
     if (/\/diagnostic/.test(page.url())) {
       await page.goto("/");
       await expect(page.locator("main#main")).toBeVisible({ timeout: 60_000 });
