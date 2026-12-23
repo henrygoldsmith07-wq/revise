@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { allQualifications, allSubjects, availableBoards, getBoard, getSubject, gradesFor } from "@/domain/curriculum";
 import { isFlagship } from "@/domain/flagship";
 import { followsOwnSpecification, GCSE_SUBJECT_CONTENT_SUBJECTS } from "@/domain/curriculum/honesty";
@@ -144,6 +144,11 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
   // The student pressed the final button before the store was ready.
   const [finishQueued, setFinishQueued] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
+  // A visitor who arrived on a deep link (a guide page's "Practise this topic
+  // in Revise", a lesson link) keeps that page after onboarding: the link they
+  // followed is what they asked for.
+  const deepLink = pathname !== "/";
   const draftTouched = useRef(false);
   const draftTouchedUserId = useRef<string | null>(null);
   const draftOwnerRef = useRef<string | null>(null);
@@ -444,7 +449,9 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
       // is not even the lead. A skipped check stays on Today, whose copy
       // already promises exactly that ("a first step waiting on Today").
       if (diagnosticChoice === "quick" && subjectIds.length) {
-        router.push(`/diagnostic?subject=${encodeURIComponent(subjectIds[0]!)}`);
+        // A deep-linked visitor keeps the page they opened; the quick check
+        // stays on Today, where it is offered as the next step.
+        if (!deepLink) router.push(`/diagnostic?subject=${encodeURIComponent(subjectIds[0]!)}`);
       }
     } catch {
       setSaveError("Your setup could not finish saving on this device. Your choices are still here. Try again; if it keeps happening, check that this browser allows site storage.");
@@ -724,16 +731,20 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
           <Panel className="space-y-3">
             <h2 className="text-sm font-semibold">Your first step is ready</h2>
             <p className="text-sm text-ink2">
-              {diagnosticChoice === "quick"
-                ? firstSubjectName
-                  ? `Revise will start with a quick check in ${firstSubjectName}. Reviewed answers can count as evidence; any unreviewed practice is labelled and cannot prove your skill.`
-                  : "Revise will start with a quick check. Reviewed answers can count as evidence; any unreviewed practice is labelled and cannot prove your skill."
-                : "Revise already has a first step waiting on Today — and you can run the quick check any time to sharpen it."}
+              {deepLink
+                ? diagnosticChoice === "quick"
+                  ? "Revise will take you to the page you opened. You can run the quick check any time from Today."
+                  : "Revise will take you to the page you opened. Your plan is ready on Today whenever you want it."
+                : diagnosticChoice === "quick"
+                  ? firstSubjectName
+                    ? `Revise will start with a quick check in ${firstSubjectName}. Reviewed answers can count as evidence; any unreviewed practice is labelled and cannot prove your skill.`
+                    : "Revise will start with a quick check. Reviewed answers can count as evidence; any unreviewed practice is labelled and cannot prove your skill."
+                  : "Revise already has a first step waiting on Today — and you can run the quick check any time to sharpen it."}
             </p>
             <div className="rounded-xl border border-line bg-surface2/60 px-3 py-2.5">
               <p className="text-[11px] uppercase tracking-wide text-ink3 font-semibold">What happens next</p>
               <ol className="mt-1.5 space-y-1 text-xs text-ink2 list-decimal pl-4">
-                <li>{diagnosticChoice === "quick" ? "Answer a few short questions with no hints; unreviewed practice is labelled." : "Open Today and start the recommended step."}</li>
+                <li>{deepLink ? "Open the page you chose; the quick check and Today are there when you want them." : diagnosticChoice === "quick" ? "Answer a few short questions with no hints; unreviewed practice is labelled." : "Open Today and start the recommended step."}</li>
                 <li>See what Revise found, what counts as evidence, and why it suggested the next step.</li>
                 <li>Mistakes can lead to targeted repair. Proof needs a later, unseen, reviewed question.</li>
               </ol>
@@ -776,11 +787,13 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
                 ? "Finishing setting up your subjects…"
                 : saving
                 ? "Building your plan…"
-                : diagnosticChoice === "quick"
-                  ? "Start my quick check"
-                  : missingDates.length
-                    ? "Build my plan without all dates"
-                    : "Build my plan"}
+                : deepLink
+                  ? "Continue to your page"
+                  : diagnosticChoice === "quick"
+                    ? "Start my quick check"
+                    : missingDates.length
+                      ? "Build my plan without all dates"
+                      : "Build my plan"}
             </Button>
           ) : null}
         </div>
