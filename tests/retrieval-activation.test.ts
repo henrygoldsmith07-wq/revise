@@ -38,7 +38,7 @@ vi.mock("@/components/shortcuts", () => ({ useShortcuts: (shortcuts: typeof hook
 import ReviewPage from "@/app/review/page";
 import { AdaptiveRetrievalBlock } from "@/components/AdaptiveRetrievalBlock";
 
-type Element = ReactElement<{children?: ReactNode; onClick?: () => void; disabled?: boolean; role?: string}>;
+type Element = ReactElement<{children?: ReactNode; onClick?: () => void; disabled?: boolean; role?: string; id?: string; "aria-labelledby"?: string; "aria-label"?: string}>;
 function elements(node: ReactNode): Element[] {
   if (!node || typeof node !== "object") return [];
   if (Array.isArray(node)) return node.flatMap(elements);
@@ -54,6 +54,16 @@ function button(tree: ReactNode, label: string): Element {
   const found = elements(tree).find((element) => element.props?.onClick && text(element.props.children).startsWith(label));
   if (!found) throw new Error(`Missing button: ${label}`);
   return found;
+}
+function expectGroupNamedByVisiblePrompt(tree: ReactNode, prompt: string) {
+  const all = elements(tree);
+  const group = all.find((element) => element.props?.role === "group" && typeof element.props["aria-labelledby"] === "string");
+  expect(group, "confidence group with aria-labelledby missing").toBeDefined();
+  const labelledBy = group!.props["aria-labelledby"] as string;
+  const label = all.find((element) => element.props?.id === labelledBy);
+  expect(label, `aria-labelledby="${labelledBy}" points at no element`).toBeDefined();
+  expect(text(label!.props.children)).toContain(prompt);
+  expect(group!.props["aria-label"]).toBeUndefined();
 }
 function harness(renderComponent: () => ReactNode) {
   return () => {
@@ -86,6 +96,13 @@ function pendingSave() {
 }
 
 describe("retrieval activation and failed-save retention", () => {
+  it("confidence controls are named by their visible prompt, not a different label", () => {
+    const prompt = "How confident are you, before you look? Unsure answers come back sooner.";
+    expectGroupNamedByVisiblePrompt(reviewHarness()(), prompt);
+    hooks.slots = []; hooks.cursor = 0; hooks.effects = [];
+    expectGroupNamedByVisiblePrompt(harness(() => AdaptiveRetrievalBlock({ cards: [card], onComplete: vi.fn() }))(), prompt);
+  });
+
   it("resumes a preview, repeats and finishes without scheduling or saving a grade", () => {
     storage.store.query = "mode=custom&resume=1";
     storage.store.revisionCheckpoint = {

@@ -503,8 +503,8 @@ function ReviewSession() {
         {!revealed ? (
           <div className="mt-5 space-y-3">
             {!isPreview ? <div>
-              <p className="text-[11px] text-ink3 mb-1.5">How confident are you, before you look? Unsure answers come back sooner.</p>
-              <div className="flex gap-1.5">
+              <p id={`confidence-prompt-${current.id}`} className="text-[11px] text-ink3 mb-1.5">How confident are you, before you look? Unsure answers come back sooner.</p>
+              <div className="flex gap-1.5" role="group" aria-labelledby={`confidence-prompt-${current.id}`}>
                 {[1, 2, 3, 4, 5].map((value) => (
                   <button
                     key={value}
@@ -531,7 +531,7 @@ function ReviewSession() {
             </Button>
           </div>
         ) : (
-          <div className="mt-5 grid grid-cols-4 gap-1.5">
+          <div className="mt-5 grid grid-cols-4 gap-1.5" role="group" aria-label="How well did you recall it?">
             {GRADES.map((option, i) => (
               <button
                 key={option.grade}
