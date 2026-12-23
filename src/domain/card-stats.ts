@@ -1,4 +1,5 @@
 import { easeFactor } from "./browser";
+import { localDayOfInstant, localDaysBetween } from "./local-date";
 import { isDue, isDueReview, isStudiedCard, retrievability, todayIso, MASTERED_STABILITY_DAYS } from "./scheduling";
 import { DEFAULT_DESIRED_RETENTION } from "./desired-retention";
 import type { Card, Id, IsoDate, RecallGrade, ReviewLog } from "./types";
@@ -65,13 +66,7 @@ export function cardStats(card: Card, logs: ReviewLog[], now: Date = new Date())
     .sort((a, b) => a.reviewedAt.localeCompare(b.reviewedAt));
 
   const intervalDays = card.lastReviewedAt
-    ? Math.max(
-        0,
-        Math.round(
-          (new Date(`${card.due}T00:00:00Z`).getTime() - new Date(card.lastReviewedAt).getTime()) /
-            86_400_000,
-        ),
-      )
+    ? Math.max(0, localDaysBetween(localDayOfInstant(card.lastReviewedAt), card.due))
     : 0;
 
   const seconds = own.map((l) => l.elapsedMs / 1000);
