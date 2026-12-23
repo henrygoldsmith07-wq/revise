@@ -7,7 +7,7 @@ import { aiGenerateQuestions } from "@/lib/optional-ai";
 import { gateGeneratedQuestions } from "@/domain/generated-question-quality";
 import { remapContentIdString } from "@/data/content-ids";
 import { practiceDraftStorageKey } from "@/data/practice-draft-storage";
-import { getTopic, topicsFor } from "@/domain/curriculum";
+import { getQualification, getSubject, getTopic, topicsFor } from "@/domain/curriculum";
 import { diagnosePrerequisiteWeakness, type PrerequisiteDiagnosis } from "@/domain/prerequisite-diagnosis";
 import { remediationForMistake } from "@/domain/remediation";
 import { rankQuestionsForExposure } from "@/domain/question-exposure";
@@ -572,6 +572,14 @@ function Practice() {
   }
 
   const topics = subjectId ? topicsFor(subjectId) : [];
+  // A guide page's "Practise this topic in Revise" link names a topic whose
+  // subject the visitor may not have picked in onboarding. The queue is built
+  // from enrolled subjects only, so say why it is empty and how to add it
+  // instead of showing the generic "Nothing is stored for this topic" copy.
+  const selectedTopic = topicId ? getTopic(topicId) : undefined;
+  const selectedTopicSubject = selectedTopic ? getSubject(selectedTopic.subjectId) : undefined;
+  const topicOutsideSubjects = Boolean(selectedTopicSubject && !store.settings.subjectIds.includes(selectedTopicSubject.id));
+  const selectedTopicQualification = selectedTopicSubject ? getQualification(selectedTopicSubject.qualificationId) : undefined;
 
   const missionParam = params.get("mission");
   if (missionParam) {
@@ -1006,19 +1014,38 @@ function Practice() {
         </>
       ) : (
         <EmptyState
-          title="No questions here yet"
+          title={topicOutsideSubjects ? "This topic is not in your subjects" : "No questions here yet"}
           body={
-            topicId
-              ? "Nothing is stored for this topic. Generate exam-style questions from the spec content, or upload a past paper to extract real ones."
-              : "Pick a topic, or upload a past paper to extract questions from it."
+            topicOutsideSubjects && selectedTopic && selectedTopicSubject
+              ? `${selectedTopic.title} is a ${[selectedTopicQualification?.name, selectedTopicSubject.name].filter(Boolean).join(" ")} topic. Add it in Settings to practise it, or pick one of your own topics.`
+              : topicId
+                ? "Nothing is stored for this topic. Generate exam-style questions from the spec content, or upload a past paper to extract real ones."
+                : "Pick a topic, or upload a past paper to extract questions from it."
           }
           action={
-            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-              <Button variant="primary" className="w-full sm:w-auto" onClick={() => void generate()} disabled={generating}>
-                Generate questions
-              </Button>
-              <ButtonLink href="/papers">Upload a paper</ButtonLink>
-            </div>
+            topicOutsideSubjects ? (
+              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                <ButtonLink href="/settings" variant="primary" className="w-full sm:w-auto">Open Settings</ButtonLink>
+                <Button
+                  className="w-full sm:w-auto"
+                  onClick={() => {
+                    setTopicId("");
+                    setIndex(0);
+                    setOrder(orderFor(subjectId, ""));
+                    resetSession();
+                  }}
+                >
+                  Practise my subjects
+                </Button>
+              </div>
+            ) : (
+              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                <Button variant="primary" className="w-full sm:w-auto" onClick={() => void generate()} disabled={generating}>
+                  Generate questions
+                </Button>
+                <ButtonLink href="/papers">Upload a paper</ButtonLink>
+              </div>
+            )
           }
         />
       )}
