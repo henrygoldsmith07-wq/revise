@@ -65,6 +65,13 @@ describe("WJEC Physics guide pages", () => {
     expect(page).toContain("No WJEC question or mark-scheme text is reproduced here");
   });
 
+  it("sends past-paper visitors into Revise, like the hub and topic pages do", () => {
+    const page = html("/wjec-a-level-physics/past-papers");
+    expect(page).toContain("<h2>Revise it</h2>");
+    expect(page).toContain('<a href="/">Open Revise</a>');
+    expect(renderMarkdown("/wjec-a-level-physics/past-papers")!.text).toContain(`[Open Revise](${absoluteUrl("/")})`);
+  });
+
   it("lists units only from the past-paper index", () => {
     const units = new Set(index.papers.map((paper) => paper.unit));
     const hub = physicsGuide("/wjec-a-level-physics");

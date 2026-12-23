@@ -264,6 +264,13 @@ function pastPaperPage(): StaticPage {
     blocks.push({ heading: "Questions on content Revise has no topic for" });
     blocks.push(...coverage.gaps.map((row) => ({ heading: row.title, sub: true, items: refsList(row) })));
   }
+  blocks.push({
+    heading: "Revise it",
+    paragraphs: [
+      `[Open Revise](/) to get the one most useful thing to do next, spaced repetition for what you are about to forget, and exam-style questions marked point by point. It is free, needs no account and keeps your work on your device.`,
+      `Or start from [every topic, ranked by how often it is examined](${HUB}) and the [definitions you must learn](${DEFINITIONS}).`,
+    ],
+  });
 
   return {
     path: PAST_PAPERS,
