@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AI_CONSENT_VERSION } from "@/domain/ai-consent";
-import { formatPence, hasPlus, PLUS_PLAN, PLUS_REQUIRED_CODE, PLUS_UNAVAILABLE_CODE } from "@/domain/plus";
+import { formatPence, hasPlus, PLUS_PLAN, PLUS_REQUIRED_CODE, PLUS_THANKS_MESSAGE, PLUS_UNAVAILABLE_CODE, PLUS_UNCHECKED_MESSAGE, plusStatusNotice } from "@/domain/plus";
 
 // Revise Plus billing with mocked edges: the cookie session (anon key), the
 // service-role client and Stripe's HTTP API (global fetch). Asserts on real
@@ -143,6 +143,24 @@ describe("Plus plan facts", () => {
     expect(hasPlus({ status: "active", currentPeriodEnd: "2026-10-01T00:00:00Z", cancelAtPeriodEnd: false }, now)).toBe(false);
     expect(hasPlus({ status: "canceled", currentPeriodEnd: "2026-11-30T00:00:00Z", cancelAtPeriodEnd: false }, now)).toBe(false);
     expect(hasPlus({ status: "unpaid", currentPeriodEnd: null, cancelAtPeriodEnd: false }, now)).toBe(false);
+  });
+});
+
+describe("plusStatusNotice", () => {
+  it("confirms a new subscription even when the status check failed", () => {
+    expect(plusStatusNotice({ justSubscribed: true, status: null })).toBe(PLUS_THANKS_MESSAGE);
+    expect(plusStatusNotice({ justSubscribed: true, status: { enabled: true, plus: false } })).toBe(PLUS_THANKS_MESSAGE);
+  });
+
+  it("says Plus could not be checked when the status call failed on its own", () => {
+    expect(plusStatusNotice({ justSubscribed: false, status: null })).toBe(PLUS_UNCHECKED_MESSAGE);
+  });
+
+  it("says nothing once Plus is on or when the server does not sell Plus", () => {
+    expect(plusStatusNotice({ justSubscribed: true, status: { enabled: true, plus: true } })).toBeNull();
+    expect(plusStatusNotice({ justSubscribed: true, status: { enabled: false, plus: false } })).toBeNull();
+    expect(plusStatusNotice({ justSubscribed: false, status: { enabled: true, plus: false } })).toBeNull();
+    expect(plusStatusNotice({ justSubscribed: false, status: { enabled: false, plus: false } })).toBeNull();
   });
 });
 
