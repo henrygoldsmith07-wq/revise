@@ -52,6 +52,15 @@ describe("no-JS entry point", () => {
     expect(welcomeWords).toMatch(/None of their questions have been signed off by two\s+independent human reviewers/);
   });
 
+  it("gives /welcome a visible way into the app", () => {
+    // The priority-1 sitemap page had no call to action: its only link to the
+    // app was inline in the last section's paragraph.
+    expect(welcome).toContain('<a class="cta" href="/">Open Revise</a>');
+    expect(welcome).toContain("Free, no account needed");
+    expect(welcome).toContain("a.cta {");
+    expect(welcome).toContain("a.cta:hover");
+  });
+
   it("gives /welcome the metadata a shared link needs", () => {
     for (const tag of [
       '<meta name="description"',

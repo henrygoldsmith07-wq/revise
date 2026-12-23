@@ -90,7 +90,7 @@ function welcomeBody(): string {
     }
     return parts.join("\n\n");
   });
-  return [WELCOME.lead, ...sections, `---\n\n${WELCOME.footer}`].join("\n\n");
+  return [WELCOME.lead, `[Open Revise](${absoluteUrl("/")}) — free, no account needed. Five short steps, and you can skip the quick check.`, ...sections, `---\n\n${WELCOME.footer}`].join("\n\n");
 }
 
 const home: Renderer = () => ({

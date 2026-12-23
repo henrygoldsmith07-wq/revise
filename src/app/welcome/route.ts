@@ -56,6 +56,10 @@ const PAGE = `<!doctype html>
   h2 { font-size: 1.125rem; margin: 2.25rem 0 .5rem; }
   p, li { margin: .5rem 0; }
   .lead { font-size: 1.0625rem; color: var(--ink2); }
+  .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin: 1.25rem 0 0; }
+  a.cta { display: inline-flex; align-items: center; min-height: 48px; background: var(--ink); color: var(--bg); font-weight: 700; text-decoration: none; padding: 10px 24px; border-radius: 8px; font-size: 16px; }
+  a.cta:hover { color: var(--bg); opacity: .85; }
+  .cta-note { font-size: .875rem; color: var(--ink2); }
   .honest { border-left: 4px solid var(--accent); padding: .25rem 0 .25rem 1rem; margin: 1.5rem 0; }
   ul { padding-left: 1.25rem; }
   li > a:only-child { display: inline-flex; align-items: center; min-height: 44px; }
@@ -73,6 +77,7 @@ const PAGE = `<!doctype html>
 <main id="main" tabindex="-1">
   <h1>${SITE.name}</h1>
   <p class="lead">${inlineHtml(WELCOME.lead)}</p>
+  <p class="cta-row"><a class="cta" href="/">Open Revise</a><span class="cta-note">Free, no account needed. Five short steps, and you can skip the quick check.</span></p>
 
 ${WELCOME.sections.map(section).join("\n\n")}
 

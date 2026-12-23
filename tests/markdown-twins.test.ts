@@ -149,6 +149,7 @@ describe("rendered twins", () => {
 
   it("says the same words as the /welcome HTML", () => {
     const text = renderMarkdown("/welcome")!.text;
+    expect(text).toContain(`[Open Revise](${SITE.url}/)`);
     for (const section of WELCOME.sections) {
       expect(text).toContain(`## ${section.heading}`);
       // Links compared by their words: the twin's are absolute, the source's relative.
