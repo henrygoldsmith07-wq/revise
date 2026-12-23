@@ -58,6 +58,7 @@ import { POST as checkoutPost } from "@/app/api/billing/checkout/route";
 import { GET as statusGet } from "@/app/api/billing/status/route";
 import { POST as webhookPost } from "@/app/api/billing/webhook/route";
 import { checkoutParams, subscriptionChange, verifyStripeSignature, WEBHOOK_TOLERANCE_SECONDS } from "@/lib/billing/stripe";
+import { plusPurchasable } from "@/lib/billing/on-sale";
 import sitemap from "@/app/sitemap";
 import { renderMarkdown } from "@/lib/md/registry";
 import { PRICING_PATH, pricingPage } from "@/lib/pricing-page";
@@ -319,10 +320,32 @@ describe("POST /api/billing/checkout", () => {
   });
 });
 
+describe("plusPurchasable", () => {
+  it("is true only when billing, checkout, the webhook and accounts are all configured", () => {
+    expect(plusPurchasable()).toBe(true);
+    for (const key of Object.keys(ENV)) {
+      const value = process.env[key];
+      delete process.env[key];
+      expect(plusPurchasable(), `missing ${key}`).toBe(false);
+      process.env[key] = value;
+    }
+  });
+});
+
 describe("GET /api/billing/status", () => {
   it("says Plus is not sold when billing is off", async () => {
     delete process.env.STRIPE_SECRET_KEY;
     expect(await (await statusGet()).json()).toMatchObject({ enabled: false, plus: false });
+  });
+
+  it("does not offer Plus when billing is on but accounts are not configured", async () => {
+    // The live deployment's state on 23 Dec 2026: STRIPE_SECRET_KEY set, no
+    // Supabase settings, so the Settings card rendered nothing while /pricing
+    // advertised Plus for sale.
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const res = await statusGet();
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ enabled: false, signedIn: null, plus: false, subscription: null });
   });
 
   it("reports a signed-out visitor without an error", async () => {
@@ -396,6 +419,22 @@ describe("/pricing", () => {
     expect(html).toContain("Settings → Plus. You need an account");
     delete process.env.STRIPE_SECRET_KEY;
     expect(pricingPage().lead).toContain("not on sale yet");
+  });
+
+  it("does not advertise Plus for sale when billing is on but checkout or accounts are not configured", () => {
+    // 23 Dec 2026: the live deployment had STRIPE_SECRET_KEY set without the
+    // Supabase settings, so /pricing said "Plus adds cloud AI for £2.99 a
+    // month" and sent students to Settings → Plus, where the card rendered
+    // nothing because /api/billing/status answered 503.
+    expect(pricingPage().lead).toContain("Plus adds cloud AI");
+    for (const key of ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "STRIPE_WEBHOOK_SECRET", "STRIPE_PRICE_PLUS_MONTHLY", "STRIPE_PRICE_PLUS_YEARLY"]) {
+      const value = process.env[key];
+      delete process.env[key];
+      expect(pricingPage().lead, `missing ${key}`).toContain("not on sale yet");
+      expect(pricingPage().title, `missing ${key}`).toContain("Plus not on sale yet");
+      expect(renderStaticHtml(pricingPage()), `missing ${key}`).not.toContain("Settings → Plus. You need an account");
+      process.env[key] = value;
+    }
   });
 
   it("keeps title, description and consent wording honest in both sale states (round 6)", () => {

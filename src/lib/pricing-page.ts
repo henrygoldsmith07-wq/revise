@@ -3,19 +3,20 @@
 // trust position allows: Plus buys model marking, not a reviewed bank or a
 // better grade.
 //
-// Until this deployment sells Plus (STRIPE_SECRET_KEY unset) the page says so
-// rather than sending people to a Settings card that is not there, so the
-// page and its links can ship before billing is switched on.
+// Until this deployment can actually sell Plus (checkout, webhook and accounts
+// all configured) the page says so rather than sending people to a Settings
+// card that is not there, so the page and its links can ship before billing is
+// switched on.
 
 import { formatPence, PLUS_PLAN } from "@/domain/plus";
-import { plusOnSale } from "@/lib/billing/on-sale";
+import { plusPurchasable } from "@/lib/billing/on-sale";
 import type { StaticPage } from "@/lib/static-page";
 
 export const PRICING_PATH = "/pricing";
 
 const built = new Map<boolean, StaticPage>();
 
-export function pricingPage(onSale: boolean = plusOnSale()): StaticPage {
+export function pricingPage(onSale: boolean = plusPurchasable()): StaticPage {
   const cached = built.get(onSale);
   if (cached) return cached;
   const month = formatPence(PLUS_PLAN.prices.month);
