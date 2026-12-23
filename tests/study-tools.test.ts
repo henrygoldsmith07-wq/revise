@@ -123,6 +123,22 @@ describe("cardStats", () => {
     expect(stats.intervalDays).toBe(6);
   });
 
+  it("counts the interval in local calendar days, not UTC midnight against the review instant", () => {
+    const previous = process.env.TZ;
+    process.env.TZ = "Europe/London";
+    try {
+      // Reviewed at 15:00 BST on 9 June; the scheduler set a 3-day interval.
+      const afternoon = card("a", { reps: 3, due: "2026-06-12", lastReviewedAt: "2026-06-09T14:00:00.000Z" });
+      expect(cardStats(afternoon, [], NOW).intervalDays).toBe(3);
+      // Reviewed at 23:30 GMT the night before the spring clock change, due 3 days on.
+      const lateNight = card("b", { reps: 3, due: "2026-03-31", lastReviewedAt: "2026-03-28T23:30:00.000Z" });
+      expect(cardStats(lateNight, [], NOW).intervalDays).toBe(3);
+    } finally {
+      if (previous === undefined) delete process.env.TZ;
+      else process.env.TZ = previous;
+    }
+  });
+
   it("reports null retention for an unreviewed card rather than a fake zero", () => {
     const stats = cardStats(card("a"), [], NOW);
     expect(stats.trueRetention).toBeNull();
