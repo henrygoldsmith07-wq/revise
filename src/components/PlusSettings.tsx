@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatPence, PLUS_PLAN, type PlusInterval } from "@/domain/plus";
+import { formatPence, PLUS_PLAN, plusStatusNotice, type PlusInterval } from "@/domain/plus";
 import { Button, Panel, Pill, SectionHeading } from "./ui";
 
 // Settings → Plus. Reads /api/billing/status, which answers for the signed-in
@@ -29,17 +29,19 @@ export function PlusSettings() {
 
   useEffect(() => {
     let live = true;
+    const justSubscribed = new URLSearchParams(window.location.search).get("plus") === "success";
+    const settle = (body: BillingStatus | null) => {
+      if (!live) return;
+      setStatus(body);
+      // Back from Stripe: the webhook may not have landed yet, and the status
+      // call itself can fail — the confirmation must still reach the student.
+      const notice = plusStatusNotice({ justSubscribed, status: body });
+      if (notice) setMessage(notice);
+    };
     fetch("/api/billing/status", { cache: "no-store" })
       .then((res) => (res.ok ? (res.json() as Promise<BillingStatus>) : null))
-      .then((body) => {
-        if (!live) return;
-        setStatus(body);
-        // Back from Stripe: the webhook may not have landed yet.
-        if (new URLSearchParams(window.location.search).get("plus") === "success" && body && !body.plus) {
-          setMessage("Thanks for subscribing. Plus can take a moment to switch on while the payment is confirmed; reload in a minute.");
-        }
-      })
-      .catch(() => undefined);
+      .then(settle)
+      .catch(() => settle(null));
     return () => {
       live = false;
     };
@@ -63,7 +65,19 @@ export function PlusSettings() {
   }
 
   // A server that does not sell Plus shows nothing: every feature is already on.
-  if (!status?.enabled) return null;
+  // A failed status check (status null) still shows its notice — the thanks
+  // message after checkout, or that Plus could not be checked.
+  if (!status?.enabled) {
+    if (!message) return null;
+    return (
+      <section id="plus">
+        <SectionHeading title="Plus" />
+        <Panel>
+          <p className="text-sm text-ink2" role="status">{message}</p>
+        </Panel>
+      </section>
+    );
+  }
 
   const sub = status.subscription;
   const ends = periodEnd(sub?.currentPeriodEnd ?? null);

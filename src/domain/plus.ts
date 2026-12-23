@@ -79,3 +79,19 @@ export function hasPlus(subscription: PlusSubscription | null, now: Date): boole
 export function isPlusInterval(value: unknown): value is PlusInterval {
   return value === "month" || value === "year";
 }
+
+export const PLUS_THANKS_MESSAGE =
+  "Thanks for subscribing. Plus can take a moment to switch on while the payment is confirmed; reload in a minute.";
+export const PLUS_UNCHECKED_MESSAGE = "Plus could not be checked right now. Reload the page to try again.";
+
+/**
+ * What Settings → Plus says about the status check. A student returning from
+ * Stripe (?plus=success) always gets the confirmation, even when the status
+ * call failed; a failed check on its own says so instead of hiding the card.
+ * A server that does not sell Plus (enabled: false) says nothing.
+ */
+export function plusStatusNotice(input: { justSubscribed: boolean; status: { enabled: boolean; plus: boolean } | null }): string | null {
+  if (input.status === null) return input.justSubscribed ? PLUS_THANKS_MESSAGE : PLUS_UNCHECKED_MESSAGE;
+  if (input.justSubscribed && input.status.enabled && !input.status.plus) return PLUS_THANKS_MESSAGE;
+  return null;
+}
