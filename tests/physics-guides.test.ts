@@ -108,6 +108,15 @@ describe("WJEC Physics guide pages", () => {
     expect(page).toContain("https://www.wjec.co.uk/qualifications/physics-as-a-level/");
   });
 
+  it("sends data-booklet visitors to the indexable topic pages, not the noindex app library", () => {
+    const page = html("/wjec-a-level-physics/data-booklet");
+    expect(page).not.toContain("/library?topic=");
+    const links = [...page.matchAll(/<a href="([^"]+)">Revise this topic<\/a>/g)].map((match) => match[1]);
+    expect(links.length).toBeGreaterThan(0);
+    const topicPaths = new Set(physicsTopicPaths());
+    for (const href of links) expect(topicPaths.has(href!), href).toBe(true);
+  });
+
   it("writes powers as superscripts", () => {
     expect(superscriptPowers("1.602176634 × 10^-19")).toBe("1.602176634 × 10⁻¹⁹");
     expect(superscriptPowers("J K^-1 mol^-1")).toBe("J K⁻¹ mol⁻¹");

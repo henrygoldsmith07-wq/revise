@@ -355,7 +355,7 @@ function dataBookletPage(): StaticPage {
         heading: "Key relationships by topic",
         paragraphs: ["Revise's own summaries of each topic's main equations, with what they mean. Learn what each symbol stands for: the booklet will not tell you which equation a question needs."],
       },
-      ...withEquations.map(({ topic, lines }) => ({ heading: topic.title, sub: true, items: [...lines, `[Revise this topic](/library?topic=${topic.id})`] })),
+      ...withEquations.map(({ topic, lines }) => ({ heading: topic.title, sub: true, items: [...lines, `[Revise this topic](${topicPath(topic.id)})`] })),
       {
         heading: "What a data booklet will not give you",
         paragraphs: [`Definitions and laws you are asked to state in words. [Learn the WJEC Physics definitions](${DEFINITIONS}).`],
