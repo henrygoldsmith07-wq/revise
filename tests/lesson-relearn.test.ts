@@ -98,6 +98,16 @@ describe("checkpoint deep link", () => {
     expect(page).toContain('params.get("checkpoint")');
     expect(page).toContain("initialCheckpointId={initialCheckpointId}");
   });
+
+  it("says when a lesson link names a subject that is not in the student's subjects", () => {
+    // A guide page's lesson link names WJEC A Level Physics; a visitor who
+    // picked another board in onboarding has no roadmap for it, so the page
+    // says which subject the link needed instead of silently showing another.
+    const page = readFileSync("src/app/lesson/page.tsx", "utf8");
+    expect(page).toContain("const requestedSubjectOutside = Boolean(requestedSubject && !store.settings.subjectIds.includes(requestedSubject.id));");
+    expect(page).toContain("is not in your subjects, so this lesson is not open. Add it in Settings to learn it.");
+    expect(page).toContain('<ButtonLink href="/settings" variant="primary" className="mt-2 inline-block">Open Settings</ButtonLink>');
+  });
 });
 
 describe("relearnCheckpointFor", () => {

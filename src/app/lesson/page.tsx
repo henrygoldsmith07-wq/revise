@@ -5,10 +5,10 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { LessonMode } from "@/components/LessonMode";
 import { SubjectPicker } from "@/components/SubjectPicker";
-import { allSubjects, allTopics, getTopic } from "@/domain/curriculum";
+import { allSubjects, allTopics, getQualification, getSubject, getTopic } from "@/domain/curriculum";
 import { adaptiveReturnHref, resolveLessonSubject } from "@/domain/study-navigation";
 import { useStoreFields } from "@/state/store";
-import { Pill } from "@/components/ui";
+import { ButtonLink, Panel, Pill } from "@/components/ui";
 
 // /lesson — learn a topic from zero. Lists topics for the selected subject and
 // hands off to LessonMode; entry point for learning before flashcards.
@@ -53,6 +53,13 @@ function LessonBrowserForRequest() {
     topicSubject: topicParam ? getTopic(topicParam)?.subjectId : null,
     rememberedSubject: store.settings.lastLessonSubject,
   }));
+  // A guide page's lesson link names a subject the visitor may not have picked
+  // in onboarding. The roadmap only opens enrolled subjects, so say which
+  // subject the link needed instead of silently showing another roadmap.
+  const requestedSubjectId = params.get("subject") ?? (topicParam ? getTopic(topicParam)?.subjectId : null) ?? null;
+  const requestedSubject = requestedSubjectId ? getSubject(requestedSubjectId) : undefined;
+  const requestedSubjectOutside = Boolean(requestedSubject && !store.settings.subjectIds.includes(requestedSubject.id));
+  const requestedQualification = requestedSubject ? getQualification(requestedSubject.qualificationId) : undefined;
   const topics = useMemo(() => (subjectId ? allTopics([subjectId]) : []), [subjectId]);
   const initialTopicId = topicParam && topics.some((topic) => topic.id === topicParam) ? topicParam : undefined;
   // A marked answer links to the checkpoint that teaches the point it lost
@@ -100,6 +107,15 @@ function LessonBrowserForRequest() {
           <Link href="/study" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink">Choose how to study</Link>
         </nav>
       </header>
+
+      {requestedSubjectOutside && requestedSubject && !lessonActive ? (
+        <Panel className="border-accent/40">
+          <p className="text-sm text-ink">
+            {[requestedQualification?.name, requestedSubject.name].filter(Boolean).join(" ")} is not in your subjects, so this lesson is not open. Add it in Settings to learn it.
+          </p>
+          <ButtonLink href="/settings" variant="primary" className="mt-2 inline-block">Open Settings</ButtonLink>
+        </Panel>
+      ) : null}
 
       <section aria-label="Choose a lesson subject" hidden={lessonActive} className={lessonActive ? "hidden" : "card bg-surface2/40 p-3 sm:p-4"}>
         <div className="flex flex-wrap items-start justify-between gap-3">
