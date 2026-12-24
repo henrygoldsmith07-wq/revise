@@ -185,6 +185,40 @@ describe("delayed far-transfer retesting", () => {
     expect(delayedFarTransferReport(history)).toMatchObject({ scheduled: 1, completed: 1, passed: 0, passRate: 0 });
   });
 
+  it("completes on the scheduled local day, not at UTC midnight", () => {
+    const source = question("q-source", "A satellite orbits a planet. Calculate the force.");
+    const far = question("q-far", "A probe passes a moon. Determine the gravitational field strength.");
+    const sourceAttempt = attempt("a-source", source.id, 2);
+    const link = scheduleDelayedFarTransfer({
+      attempt: sourceAttempt,
+      question: source,
+      questions: [source, far],
+      attemptedQuestionIds: [source.id],
+    });
+    expect(link?.scheduledFor).toBe("2026-08-08");
+    const due = delayedFarTransferRetests({
+      attempts: [{ ...sourceAttempt, farTransfer: link }],
+      questions: [source, far],
+      today: "2026-08-08",
+    })[0]!;
+
+    const previous = process.env.TZ;
+    try {
+      // 00:30 BST on 8 August is 23:30 UTC on 7 August: still the scheduled local day.
+      process.env.TZ = "Europe/London";
+      const earlyBst = attempt("a-early-bst", far.id, 2, 2, { createdAt: "2026-08-07T23:30:00.000Z" });
+      expect(completeDelayedFarTransfer(due, earlyBst)).toMatchObject({ role: "retest", retestId: link?.retestId });
+
+      // 20:30 EDT on 7 August is 00:30 UTC on 8 August: the day before in the student's zone.
+      process.env.TZ = "America/New_York";
+      const earlyEdt = attempt("a-early-edt", far.id, 2, 2, { createdAt: "2026-08-08T00:30:00.000Z" });
+      expect(completeDelayedFarTransfer(due, earlyEdt)).toBeUndefined();
+    } finally {
+      if (previous === undefined) delete process.env.TZ;
+      else process.env.TZ = previous;
+    }
+  });
+
   it("keeps a completed check whose source attempt stored no link", () => {
     // A source answered before its question was reviewed has no stored link;
     // its check is derived on read. Once the candidate is attempted it is no

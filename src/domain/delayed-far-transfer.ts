@@ -217,7 +217,7 @@ export function completeDelayedFarTransfer(
 ): FarTransferAttemptLink | undefined {
   if (!independentAttempt(attempt) || attempt.questionId !== retest.candidateQuestionId ||
     attempt.userId !== retest.userId || attempt.subjectId !== retest.subjectId ||
-    Date.parse(attempt.createdAt) < Date.parse(`${retest.scheduledFor}T00:00:00Z`)) return undefined;
+    localDayOfInstant(attempt.createdAt) < retest.scheduledFor) return undefined;
   if (requiresWjecContentReview(attempt.subjectId)) {
     const question = context?.question;
     if (!question || !context?.questions || !trustedAssessmentAttempt(attempt, question, context.history ?? [attempt], context.questions)) return undefined;
