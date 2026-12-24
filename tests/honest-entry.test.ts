@@ -331,3 +331,18 @@ describe("the marketing site no longer overclaims", () => {
     expect(site).not.toContain('class="product"');
   });
 });
+
+describe("settings account copy", () => {
+  it("tells a student accounts are not switched on instead of naming server variables", () => {
+    // 24 Dec 2026: Settings → Account told a student "No backend is configured…
+    // Set the Supabase environment variables to turn on accounts and sync" —
+    // deployer instructions on a student screen, while /pricing already said
+    // "Accounts and sync are not switched on yet".
+    const settings = read("src/app/settings/page.tsx");
+    expect(settings).not.toContain("Set the Supabase environment variables");
+    expect(settings).not.toContain("No backend is configured");
+    expect(settings).toContain("Accounts and sync are not switched on yet, so your revision stays on this device.");
+    expect(settings).toContain("nothing syncs to another device");
+    expect(settings).toContain("This device only");
+  });
+});

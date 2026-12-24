@@ -725,11 +725,10 @@ function Account() {
 
         <SectionHeading title="Account" />
         <Panel>
-          <Pill>Local profile</Pill>
+          <Pill>This device only</Pill>
           <p className="text-sm text-ink3 mt-2">
-            No backend is configured, so this device holds a single local profile. Everything works — cards, marking,
-            planning, analytics — but nothing syncs to another device. Set the Supabase environment variables to turn
-            on accounts and sync.
+            Accounts and sync are not switched on yet, so your revision stays on this device. Everything works — cards,
+            marking, planning, analytics — but nothing syncs to another device.
           </p>
         </Panel>
       </section>
