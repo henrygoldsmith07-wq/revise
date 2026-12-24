@@ -84,7 +84,7 @@ export default async function ReviewQuestionPage({ params, searchParams }: { par
       )}
 
       {blocking.length ? (
-        <div role="note" className="card p-3 border-l-4 border-l-[var(--review)] text-xs text-ink2">
+        <div role="note" className="card p-3 text-xs text-ink2">
           <p className="font-semibold text-ink">Content gate warnings — consider requesting changes</p>
           <ul className="list-disc pl-4 mt-1">{blocking.map((warning) => <li key={warning.detail}>{warning.detail}</li>)}</ul>
         </div>
@@ -139,7 +139,7 @@ export default async function ReviewQuestionPage({ params, searchParams }: { par
             </article>
           ))}
           {linked ? (
-            <section aria-labelledby="linked-title" className="card p-3 text-sm border-l-4 border-l-[var(--accent)]">
+            <section aria-labelledby="linked-title" className="card p-3 text-sm">
               <h2 id="linked-title" className="text-xs font-semibold text-ink">
                 {linked.role === "transfer" ? "Baseline this question transfers from" : `Transfer question${linked.links.length === 1 ? "" : "s"} built on this baseline`}
               </h2>

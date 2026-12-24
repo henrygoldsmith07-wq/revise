@@ -21,7 +21,7 @@ export function PhaseEntryNotice() {
   const notice = store.examPhaseNotice;
   if (!notice) return null;
   return (
-    <section aria-label="Exam phase notice" role="status" className="card px-4 py-3 border-l-2 border-l-accent">
+    <section aria-label="Exam phase notice" role="status" className="card px-4 py-3">
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
           <p className="text-sm font-semibold text-ink">{notice.title}</p>

@@ -36,6 +36,21 @@ describe("design discipline", () => {
     expect(studio).not.toMatch(/(linear|radial|conic)-gradient\(/);
   });
 
+  it("puts no coloured accent bar on the left of a card, callout or row", () => {
+    const colouredLeft = /(?<![\w-])border-l-(?:\[var\(--[a-z0-9-]+\)\]|accent|review|success|danger|speak|warn|warning|info)\b/;
+    const offenders = sources.filter(({ text }) => colouredLeft.test(text)).map(({ path }) => path);
+    expect(offenders).toEqual([]);
+    const colouredRule = /border-left:\s*[^;]*var\(--(?:accent|speak|review|success|danger)/;
+    for (const [name, css] of [
+      ["globals.css", globals],
+      ["le-studio.css", studio],
+      ["static-page.ts", readFileSync(join(ROOT, "src/lib/static-page.ts"), "utf8")],
+      ["welcome/route.ts", readFileSync(join(ROOT, "src/app/welcome/route.ts"), "utf8")],
+    ] as const) {
+      expect(css, name).not.toMatch(colouredRule);
+    }
+  });
+
   it("every colour utility in a component maps to a Le Studio token", () => {
     // bg-accentsoft was used in thirty places before --color-accentsoft
     // existed; Tailwind generates nothing for an unknown colour, so those
