@@ -63,6 +63,22 @@ describe("start, pause and resume", () => {
     expect(focusTimerRemaining(resumed, NOW + 61_000, SHORT)).toBe(6_000);
   });
 
+  it("starts a full phase when the saved remainder is zero instead of finishing instantly", () => {
+    const running = startFocusTimer(initialFocusTimer(), NOW, SHORT);
+    // Paused at the exact end: the phase is at rest with nothing left.
+    const atRest = pauseFocusTimer(running, NOW + 10_000, SHORT);
+    expect(atRest.remainingMs).toBe(0);
+    const restarted = startFocusTimer(atRest, NOW + 20_000, SHORT);
+    expect(restarted.running).toBe(true);
+    expect(restarted.remainingMs).toBe(10_000);
+    expect(restarted.endsAt).toBe(NOW + 20_000 + 10_000);
+    expect(focusTimerRemaining(restarted, NOW + 20_000, SHORT)).toBe(10_000);
+    // A persisted paused state with a zero remainder behaves the same way.
+    const parsed = parseFocusTimer(JSON.stringify(atRest), SHORT);
+    expect(parsed.remainingMs).toBe(0);
+    expect(startFocusTimer(parsed, NOW + 30_000, SHORT).endsAt).toBe(NOW + 30_000 + 10_000);
+  });
+
   it("never shows more than the phase budget after a clock correction", () => {
     const running = startFocusTimer(initialFocusTimer(), NOW, SHORT);
     expect(focusTimerRemaining(running, NOW - 500_000, SHORT)).toBe(10_000);
