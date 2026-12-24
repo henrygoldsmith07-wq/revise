@@ -439,6 +439,12 @@ export default function SettingsPage() {
       <section>
         <SectionHeading title="Sync encryption" hint="End-to-end encryption for everything that leaves this device." />
         <Panel>
+          {!isSupabaseConfigured ? (
+            <p className="mb-3 rounded-lg border border-line bg-surface2/60 px-3 py-2 text-[11px] text-ink3">
+              Accounts and sync are not switched on yet, so nothing leaves this device. This setting applies when sync
+              is on.
+            </p>
+          ) : null}
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm text-ink">Encrypt synced data (AES-GCM)</p>
