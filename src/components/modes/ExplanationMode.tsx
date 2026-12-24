@@ -198,7 +198,7 @@ function PointGroup({
       </div>
       <ul className="space-y-2">
         {points.map((point) => (
-          <li key={point.point} className="text-sm text-ink2 pl-3 border-l-2 border-line">
+          <li key={point.point} className="text-sm text-ink2 rounded-lg bg-surface2/60 px-3 py-2">
             <RichText>{point.point}</RichText>
           </li>
         ))}

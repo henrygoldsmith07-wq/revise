@@ -905,7 +905,7 @@ function Practice() {
       ) : null}
 
       {retestMistake && current ? (
-        <Panel className="card-2 border-l-4 border-l-accent">
+        <Panel className="card-2">
           <div className="flex flex-wrap items-center gap-2">
             <Pill tone={retestMistake.resolved ? "success" : "danger"}>
               {retestMistake.resolved ? "Resolved mistake" : "Open mistake"}

@@ -5,7 +5,7 @@ export function DecisionNotice({ recorded }: { recorded: string | string[] | und
   const text = decisionNoticeText(recorded);
   if (!text) return null;
   return (
-    <p role="status" className="card px-3 py-2 text-xs text-ink2 border-l-4 border-l-[var(--accent)]">
+    <p role="status" className="card px-3 py-2 text-xs text-ink2">
       {text}
     </p>
   );

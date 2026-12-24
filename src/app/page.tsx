@@ -224,7 +224,7 @@ function EmptyToday({ name, greeting, pace, supplyNote }: { name: string; greeti
         {/* Nothing here is ranked yet. Say which of the two reasons applies, rather
             than letting "nothing to do" look like an unfinished setup. */}
         {supplyNote ? (
-          <p className="mt-3 border-l-2 border-ink3 pl-3 text-sm leading-6 text-ink2">{supplyNote}</p>
+          <p className="mt-3 rounded-lg bg-surface2/60 px-3 py-2 text-sm leading-6 text-ink2">{supplyNote}</p>
         ) : null}
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           <ButtonLink href="/diagnostic" variant="primary" size="md" className="w-full sm:w-auto min-h-[3rem] text-base">Start quick check</ButtonLink>
