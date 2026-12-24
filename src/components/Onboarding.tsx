@@ -745,7 +745,7 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
               <p className="text-[11px] uppercase tracking-wide text-ink3 font-semibold">What happens next</p>
               <ol className="mt-1.5 space-y-1 text-xs text-ink2 list-decimal pl-4">
                 <li>{deepLink ? "Open the page you chose; the quick check and Today are there when you want them." : diagnosticChoice === "quick" ? "Answer a few short questions with no hints; unreviewed practice is labelled." : "Open Today and start the recommended step."}</li>
-                <li>See what Revise found, what counts as evidence, and why it suggested the next step.</li>
+                <li>{deepLink ? "See what counts as evidence, and what Revise can and cannot prove yet." : "See what Revise found, what counts as evidence, and why it suggested the next step."}</li>
                 <li>Mistakes can lead to targeted repair. Proof needs a later, unseen, reviewed question.</li>
               </ol>
             </div>

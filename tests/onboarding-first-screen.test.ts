@@ -136,6 +136,10 @@ describe("first screen collects board → subjects → optional exam dates", () 
     expect(srcText).toContain("if (!deepLink) router.push(`/diagnostic?subject=");
     expect(srcText).toContain("Revise will take you to the page you opened");
     expect(srcText).toContain('"Continue to your page"');
+    // A deep-linked visitor did not run the quick check, so the last step does
+    // not promise "what Revise found"; the fresh-visitor copy is unchanged.
+    expect(srcText).toContain("See what counts as evidence, and what Revise can and cannot prove yet.");
+    expect(srcText).toContain("See what Revise found, what counts as evidence, and why it suggested the next step.");
   });
 });
 
