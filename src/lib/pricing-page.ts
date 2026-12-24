@@ -8,20 +8,22 @@
 // card that is not there, so the page and its links can ship before billing is
 // switched on.
 
-import { formatPence, PLUS_PLAN } from "@/domain/plus";
-import { plusPurchasable } from "@/lib/billing/on-sale";
+import { formatPence, PLUS_PLAN, PLUS_SYNC_FEATURE } from "@/domain/plus";
+import { accountsConfigured, plusPurchasable } from "@/lib/billing/on-sale";
 import type { StaticPage } from "@/lib/static-page";
 
 export const PRICING_PATH = "/pricing";
 
-const built = new Map<boolean, StaticPage>();
+const built = new Map<string, StaticPage>();
 
-export function pricingPage(onSale: boolean = plusPurchasable()): StaticPage {
-  const cached = built.get(onSale);
+export function pricingPage(onSale: boolean = plusPurchasable(), accounts: boolean = onSale || accountsConfigured()): StaticPage {
+  const cacheKey = `${onSale}:${accounts}`;
+  const cached = built.get(cacheKey);
   if (cached) return cached;
   const month = formatPence(PLUS_PLAN.prices.month);
   const year = formatPence(PLUS_PLAN.prices.year);
   const yearPerMonth = formatPence(Math.round(PLUS_PLAN.prices.year / 12));
+  const sync = accounts ? " and sync" : "";
   const page: StaticPage = {
     path: PRICING_PATH,
     // Title and description follow the same on-sale switch as the lead, so a
@@ -29,8 +31,8 @@ export function pricingPage(onSale: boolean = plusPurchasable()): StaticPage {
     title: onSale ? `Revise pricing: free, or Plus for ${month} a month` : "Revise pricing: free, Plus not on sale yet",
     heading: "Pricing",
     description: onSale
-      ? `Revise is free: spaced repetition, exam practice with the offline marker, lessons and sync. Plus adds cloud AI marking and feedback for ${month} a month or ${year} a year.`
-      : `Revise is free: spaced repetition, exam practice with the offline marker, lessons and sync. Plus, at ${month} a month or ${year} a year, is not on sale yet.`,
+      ? `Revise is free: spaced repetition, exam practice with the offline marker, lessons${sync}. Plus adds cloud AI marking and feedback for ${month} a month or ${year} a year.`
+      : `Revise is free: spaced repetition, exam practice with the offline marker, lessons${sync}. Plus, at ${month} a month or ${year} a year, is not on sale yet.`,
     lead: onSale
       ? `Revise is free. Plus adds cloud AI for ${month} a month or ${year} a year.`
       : `Revise is free. Plus, which will add cloud AI for ${month} a month or ${year} a year, is not on sale yet.`,
@@ -40,18 +42,31 @@ export function pricingPage(onSale: boolean = plusPurchasable()): StaticPage {
         table: {
           head: ["", "Free", "Plus"],
           rows: [
-            ...PLUS_PLAN.free.map((feature) => [feature, "Yes", "Yes"]),
+            ...PLUS_PLAN.free.map((feature) => {
+              const available = accounts || feature !== PLUS_SYNC_FEATURE;
+              return [feature, available ? "Yes" : "Not yet", available ? "Yes" : "Not yet"];
+            }),
             ...PLUS_PLAN.unlocks.map((feature) => [feature, "No", "Yes"]),
             ["Price", "£0", `${month} a month, or ${year} a year`],
           ],
         },
       },
+      ...(accounts
+        ? []
+        : [
+            {
+              heading: "Accounts and sync",
+              paragraphs: ["Accounts and sync are not switched on yet, so your work stays on this device. Everything else on this page works without an account."],
+            },
+          ]),
       {
         heading: "Plus",
         items: [
           `**${month} a month**, or **${year} a year** (${yearPerMonth} a month).`,
           "Cancel any time from Settings → Plus. You keep Plus until the end of the period you paid for.",
-          "Cancelling deletes nothing: your revision stays on your device, and sync stays free.",
+          accounts
+            ? "Cancelling deletes nothing: your revision stays on your device, and sync stays free."
+            : "Cancelling deletes nothing: your revision stays on your device.",
           "Payments are handled by Stripe. Revise never sees your card details.",
           "Cloud AI marking only runs with Plus, and only after you switch AI on in Settings.",
           "Without Plus, every AI feature falls back to its offline version, so nothing stops working.",
@@ -83,6 +98,6 @@ export function pricingPage(onSale: boolean = plusPurchasable()): StaticPage {
       { label: "What Revise can and cannot do yet", path: "/welcome" },
     ],
   };
-  built.set(onSale, page);
+  built.set(cacheKey, page);
   return page;
 }

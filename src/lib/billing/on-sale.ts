@@ -27,3 +27,10 @@ export function plusPurchasable(): boolean {
       process.env.SUPABASE_SERVICE_ROLE_KEY,
   );
 }
+
+// Whether accounts exist on this deployment. Without them the app is a single
+// local profile (Settings → Account says so) and nothing syncs, so the public
+// pricing page may not list sync as included.
+export function accountsConfigured(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+}

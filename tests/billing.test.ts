@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AI_CONSENT_VERSION } from "@/domain/ai-consent";
-import { formatPence, hasPlus, PLUS_PLAN, PLUS_REQUIRED_CODE, PLUS_THANKS_MESSAGE, PLUS_UNAVAILABLE_CODE, PLUS_UNCHECKED_MESSAGE, plusStatusNotice } from "@/domain/plus";
+import { formatPence, hasPlus, PLUS_PLAN, PLUS_REQUIRED_CODE, PLUS_SYNC_FEATURE, PLUS_THANKS_MESSAGE, PLUS_UNAVAILABLE_CODE, PLUS_UNCHECKED_MESSAGE, plusStatusNotice } from "@/domain/plus";
 
 // Revise Plus billing with mocked edges: the cookie session (anon key), the
 // service-role client and Stripe's HTTP API (global fetch). Asserts on real
@@ -453,6 +453,30 @@ describe("/pricing", () => {
       expect(renderStaticHtml(pricingPage()), `missing ${key}`).not.toContain("Settings → Plus. You need an account");
       process.env[key] = value;
     }
+  });
+
+  it("does not offer sync when accounts are not configured on this deployment", () => {
+    // 24 Dec 2026: the live deployment has no Supabase settings, so Settings →
+    // Account says "Local profile — No backend is configured" and nothing
+    // syncs; /pricing still listed sync as included in Free and Plus.
+    const noAccounts = renderStaticHtml(pricingPage(false, false));
+    expect(noAccounts).toContain(PLUS_SYNC_FEATURE);
+    expect(noAccounts).toContain("Not yet");
+    expect(noAccounts).not.toContain("lessons and sync");
+    expect(noAccounts).toContain("Accounts and sync are not switched on yet");
+    expect(noAccounts).not.toContain("sync stays free");
+    const withAccounts = renderStaticHtml(pricingPage(false, true));
+    expect(withAccounts).toContain("lessons and sync");
+    expect(withAccounts).toContain("sync stays free");
+    expect(withAccounts).not.toContain("Accounts and sync are not switched on yet");
+    // The default follows the deployment's own settings.
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    expect(renderStaticHtml(pricingPage())).toContain("Accounts and sync are not switched on yet");
+    process.env.NEXT_PUBLIC_SUPABASE_URL = url;
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = key;
   });
 
   it("keeps title, description and consent wording honest in both sale states (round 6)", () => {
