@@ -37,7 +37,7 @@ describe("design discipline", () => {
   });
 
   it("puts no coloured accent bar on the left of a card, callout or row", () => {
-    const colouredLeft = /(?<![\w-])border-l-(?:\[var\(--[a-z0-9-]+\)\]|accent|review|success|danger|speak|warn|warning|info)\b/;
+    const colouredLeft = /(?<![\w-])border-l-(?:\[var\(--[a-z0-9-]+\)\]|(?:accent|review|success|danger|speak|warn|warning|info)\b)/;
     const offenders = sources.filter(({ text }) => colouredLeft.test(text)).map(({ path }) => path);
     expect(offenders).toEqual([]);
     const colouredRule = /border-left:\s*[^;]*var\(--(?:accent|speak|review|success|danger)/;
