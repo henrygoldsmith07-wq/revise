@@ -90,7 +90,7 @@ export function pricingPage(onSale: boolean = plusPurchasable(), accounts: boole
           }
         : {
             heading: "Subscribing",
-            paragraphs: ["Plus is not on sale yet, so every feature in the table is free for now. [Open Revise](/) to start."],
+            paragraphs: ["Plus is not on sale yet, so the features marked No for Free are not available yet. Everything marked Yes for Free works now. [Open Revise](/) to start."],
           },
     ],
     related: [
