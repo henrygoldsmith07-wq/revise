@@ -309,6 +309,13 @@ function definitionsPage(): StaticPage {
       paragraphs: [...teachingFor(point.id)!.explain, lessonLink(topic, point, "Learn and practise this in Revise")],
     });
   }
+  blocks.push({
+    heading: "Revise it",
+    paragraphs: [
+      `[Open Revise](/) to get the one most useful thing to do next, spaced repetition for what you are about to forget, and exam-style questions marked point by point. It is free, needs no account and keeps your work on your device.`,
+      `Then practise with [past paper questions by topic](${PAST_PAPERS}), check the [data booklet constants](${DATA_BOOKLET}) and see [every topic](${HUB}), ranked by how often it is examined.`,
+    ],
+  });
 
   return {
     path: DEFINITIONS,
@@ -359,6 +366,13 @@ function dataBookletPage(): StaticPage {
       {
         heading: "What a data booklet will not give you",
         paragraphs: [`Definitions and laws you are asked to state in words. [Learn the WJEC Physics definitions](${DEFINITIONS}).`],
+      },
+      {
+        heading: "Revise it",
+        paragraphs: [
+          `[Open Revise](/) to get the one most useful thing to do next, spaced repetition for what you are about to forget, and exam-style questions marked point by point. It is free, needs no account and keeps your work on your device.`,
+          `Then practise with [past paper questions by topic](${PAST_PAPERS}), learn the [definitions](${DEFINITIONS}) and see [every topic](${HUB}), ranked by how often it is examined.`,
+        ],
       },
     ],
     related: related(DATA_BOOKLET),
