@@ -139,7 +139,7 @@ export function AnswerInput({
       const image = await imageForAi(file);
       const result = await aiOcr(image.base64, image.mediaType, "handwriting");
       if (!result.data.text) {
-        setStatus(result.note ?? "Could not transcribe that image — type your answer instead.");
+        setStatus(result.note ? `${result.note} Type your answer instead.` : "Could not transcribe that image — type your answer instead.");
         return;
       }
       setPhotoDraft(result.data.text);
