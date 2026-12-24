@@ -439,6 +439,18 @@ describe("/pricing", () => {
     expect(pricingPage().lead).toContain("not on sale yet");
   });
 
+  it("does not call the Plus-only features free while Plus is not on sale", () => {
+    // 24 Dec 2026: the off-sale Subscribing paragraph said "every feature in
+    // the table is free for now", while the table right above it marks AI
+    // marking, AI feedback and photo-to-text as No for Free, and the live
+    // /api/ai answers 503 because no AI provider is configured.
+    const presale = renderStaticHtml(pricingPage(false));
+    expect(presale).not.toContain("every feature in the table is free for now");
+    expect(presale).toContain("the features marked No for Free are not available yet");
+    expect(presale).toContain("Everything marked Yes for Free works now");
+    expect(presale).toContain("Open Revise");
+  });
+
   it("does not advertise Plus for sale when billing is on but checkout or accounts are not configured", () => {
     // 23 Dec 2026: the live deployment had STRIPE_SECRET_KEY set without the
     // Supabase settings, so /pricing said "Plus adds cloud AI for £2.99 a
