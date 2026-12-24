@@ -98,6 +98,6 @@ export function pricingPage(onSale: boolean = plusPurchasable(), accounts: boole
       { label: "What Revise can and cannot do yet", path: "/welcome" },
     ],
   };
-  built.set(onSale, page);
+  built.set(cacheKey, page);
   return page;
 }
