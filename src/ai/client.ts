@@ -17,6 +17,7 @@ import { sendAiTask } from "./transport";
 import { assessMarkConfidence } from "@/domain/marking-confidence";
 import { AI_CONSENT_REQUIRED_MESSAGE } from "@/domain/ai-consent";
 import { PLUS_REQUIRED_MESSAGE } from "@/domain/plus";
+import { aiFailureNote, AI_UNREACHABLE_NOTE } from "@/domain/ai-failure";
 import { getTopic } from "@/domain/curriculum";
 import { checkExtractionInput } from "@/domain/paper-extraction";
 import { localClassifyError } from "@/domain/error-local-classifier";
@@ -70,7 +71,7 @@ async function call<T>(task: AiTask, payload: unknown, fallback: () => T): Promi
     const res = sent.response;
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as { error?: string };
-      return { data: fallback(), source: "fallback", note: body.error ?? `HTTP ${res.status}` };
+      return { data: fallback(), source: "fallback", note: aiFailureNote(res.status, body.error) };
     }
     const body = (await res.json()) as { data?: unknown; source?: unknown; [key: string]: unknown };
     const parsed = RESPONSE_SCHEMAS[task].safeParse(body?.data);
@@ -82,11 +83,11 @@ async function call<T>(task: AiTask, payload: unknown, fallback: () => T): Promi
       };
     }
     return { ...body, data: parsed.data } as AiEnvelope<T>;
-  } catch (error) {
+  } catch {
     return {
       data: fallback(),
       source: "fallback",
-      note: error instanceof Error ? error.message : "request failed",
+      note: AI_UNREACHABLE_NOTE,
     };
   }
 }

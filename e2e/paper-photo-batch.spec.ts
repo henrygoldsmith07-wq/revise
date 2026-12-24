@@ -108,7 +108,7 @@ test("paper photo batches preserve readable pages and explain every outcome", as
   for (let index = 0; index < 3; index += 1) await expect(fileInputs.nth(index)).toBeEnabled();
   await expect(page.getByRole("button", { name: "Extract questions", exact: true })).toBeEnabled();
   await expect(partialStatus).toContainText("2 photos read and added");
-  await expect(partialStatus).toContainText("Note: test unreadable");
+  await expect(partialStatus).toContainText("Note: Cloud AI is not switched on yet.");
   await expect(partialStatus).toContainText("Note: blank page");
   const partialText = await paperText.inputValue();
   expect(partialText).toContain("Existing draft");
@@ -148,7 +148,7 @@ test("paper photo batches preserve readable pages and explain every outcome", as
   await expect(errorStatus).toBeVisible({ timeout: 30_000 });
   expect(await paperText.inputValue()).toBe(beforeFailure);
   expect(ocrCalls).toBe(18);
-  expect((await errorStatus.textContent())?.match(/test unreadable/g)).toHaveLength(1);
+  expect((await errorStatus.textContent())?.match(/Cloud AI is not switched on yet\./g)).toHaveLength(1);
   await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 390);
   await errorStatus.scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath("paper-photo-error-phone.png") });
