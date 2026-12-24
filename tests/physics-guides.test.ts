@@ -117,6 +117,16 @@ describe("WJEC Physics guide pages", () => {
     for (const href of links) expect(topicPaths.has(href!), href).toBe(true);
   });
 
+  it("ends the definitions and data-booklet pages with the same Revise it block as the hub", () => {
+    for (const path of ["/wjec-a-level-physics/definitions", "/wjec-a-level-physics/data-booklet"] as const) {
+      const page = html(path);
+      const text = renderMarkdown(path)!.text;
+      expect(page, path).toContain("<h2>Revise it</h2>");
+      expect(page, path).toContain('<a href="/">Open Revise</a>');
+      expect(text, path).toContain(`[Open Revise](${SITE.url}/)`);
+    }
+  });
+
   it("writes powers as superscripts", () => {
     expect(superscriptPowers("1.602176634 × 10^-19")).toBe("1.602176634 × 10⁻¹⁹");
     expect(superscriptPowers("J K^-1 mol^-1")).toBe("J K⁻¹ mol⁻¹");
