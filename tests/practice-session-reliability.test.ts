@@ -140,6 +140,18 @@ describe("practice session reliability", () => {
     expect(initialPracticeSubject({ enrolledSubjectIds: [] })).toBe("");
   });
 
+  it("explains a deep-linked topic that is not in the student's subjects instead of claiming nothing is stored", () => {
+    // A guide page's "Practise this topic in Revise" link names a WJEC topic;
+    // a visitor who picked another board in onboarding has no questions for it
+    // because the queue is built from enrolled subjects only.
+    expect(source).toContain("const topicOutsideSubjects = Boolean(selectedTopicSubject && !store.settings.subjectIds.includes(selectedTopicSubject.id));");
+    expect(source).toContain('title={topicOutsideSubjects ? "This topic is not in your subjects" : "No questions here yet"}');
+    expect(source).toContain("topic. Add it in Settings to practise it, or pick one of your own topics.");
+    expect(source).toContain('<ButtonLink href="/settings" variant="primary" className="w-full sm:w-auto">Open Settings</ButtonLink>');
+    const reset = source.match(/onClick=\{\(\) => \{\s*setTopicId\(""\);\s*setIndex\(0\);\s*setOrder\(orderFor\(subjectId, ""\)\);\s*resetSession\(\);\s*\}\}\s*>\s*Practise my subjects/);
+    expect(reset).not.toBeNull();
+  });
+
   it("uses a valid explicit enrolled subject and falls back to enrolled retest subject", () => {
     expect(initialPracticeSubject({ enrolledSubjectIds: ["maths", "biology"], subjectParam: "maths", topicSubjectId: "biology" })).toBe("maths");
     expect(initialPracticeSubject({ enrolledSubjectIds: ["maths", "biology"], retestSubjectId: "biology" })).toBe("biology");
