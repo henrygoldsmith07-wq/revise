@@ -446,9 +446,16 @@ describe("/pricing", () => {
     // /api/ai answers 503 because no AI provider is configured.
     const presale = renderStaticHtml(pricingPage(false));
     expect(presale).not.toContain("every feature in the table is free for now");
-    expect(presale).toContain("the features marked No for Free are not available yet");
-    expect(presale).toContain("Everything marked Yes for Free works now");
+    expect(presale).toContain("the features marked Not yet are not available");
+    expect(presale).toContain("Everything marked Yes works now");
     expect(presale).toContain("Open Revise");
+    // The table itself must not mark a Plus-only feature as available, or quote
+    // a price as if it could be paid, while Plus is not on sale.
+    expect(presale).not.toContain("<td>No</td><td>Yes</td>");
+    expect(presale).toContain("<td>No</td><td>Not yet</td>");
+    expect(presale).toContain("<td>not on sale yet</td>");
+    expect(html).toContain("<td>No</td><td>Yes</td>");
+    expect(html).toContain("<td>£2.99 a month, or £24 a year</td>");
   });
 
   it("does not advertise Plus for sale when billing is on but checkout or accounts are not configured", () => {

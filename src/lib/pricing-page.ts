@@ -46,8 +46,8 @@ export function pricingPage(onSale: boolean = plusPurchasable(), accounts: boole
               const available = accounts || feature !== PLUS_SYNC_FEATURE;
               return [feature, available ? "Yes" : "Not yet", available ? "Yes" : "Not yet"];
             }),
-            ...PLUS_PLAN.unlocks.map((feature) => [feature, "No", "Yes"]),
-            ["Price", "£0", `${month} a month, or ${year} a year`],
+            ...PLUS_PLAN.unlocks.map((feature) => [feature, "No", onSale ? "Yes" : "Not yet"]),
+            ["Price", "£0", onSale ? `${month} a month, or ${year} a year` : "not on sale yet"],
           ],
         },
       },
@@ -90,7 +90,7 @@ export function pricingPage(onSale: boolean = plusPurchasable(), accounts: boole
           }
         : {
             heading: "Subscribing",
-            paragraphs: ["Plus is not on sale yet, so the features marked No for Free are not available yet. Everything marked Yes for Free works now. [Open Revise](/) to start."],
+            paragraphs: ["Plus is not on sale yet, so the features marked Not yet are not available. Everything marked Yes works now. [Open Revise](/) to start."],
           },
     ],
     related: [
