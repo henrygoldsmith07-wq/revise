@@ -33,13 +33,14 @@ describe("AI failure notes", () => {
     expect(aiFailureNote(500, "TypeError: cannot read properties of undefined")).toBe(AI_FAILED_NOTE);
     expect(aiFailureNote(400, "Invalid payload: foo bar")).toBe(AI_FAILED_NOTE);
     expect(aiFailureNote(502, undefined)).toBe(AI_FAILED_NOTE);
+    expect(AI_UNREACHABLE_NOTE).toBe("Cloud AI could not be reached.");
   });
 
   it("the client routes every failed response through aiFailureNote and never passes body.error raw", () => {
     const client = read("src/ai/client.ts");
     expect(client).toContain("aiFailureNote(res.status, body.error)");
     expect(client).not.toContain("note: body.error");
-    expect(client).toContain("AI_UNREACHABLE_NOTE");
+    expect(client).toContain("note: AI_UNREACHABLE_NOTE");
     expect(client).not.toContain("error instanceof Error ? error.message : \"request failed\"");
     const input = read("src/components/AnswerInput.tsx");
     expect(input).toContain("Type your answer instead.");
