@@ -16,6 +16,9 @@
 
 export type PlusInterval = "month" | "year";
 
+/** The one free feature that needs accounts: the pricing page may only offer it when they exist. */
+export const PLUS_SYNC_FEATURE = "Sync and backup across your devices, with an account";
+
 export const PLUS_PLAN = {
   name: "Revise Plus",
   currency: "GBP",
@@ -29,7 +32,7 @@ export const PLUS_PLAN = {
     "Spaced repetition, the plan and the one thing to do next",
     "Exam-style practice with the offline marker",
     "Lessons, the library and the WJEC Physics guides",
-    "Sync and backup across your devices, with an account",
+    PLUS_SYNC_FEATURE,
     "The in-browser AI model, which runs on your device",
   ],
 } as const;
