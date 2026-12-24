@@ -625,7 +625,7 @@ export async function ocr(image: string, mediaType: string, hint: "handwriting" 
       data: fallback,
       source: "fallback" as const,
       provider: null,
-      note: "No AI provider configured — type or dictate your answer instead.",
+      note: "Cloud AI is not switched on yet.",
     };
   }
 

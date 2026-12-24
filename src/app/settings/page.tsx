@@ -527,7 +527,7 @@ export default function SettingsPage() {
             <div>
               <p className="text-sm text-ink">Grade answers with the on-device model</p>
               <p className="text-[11px] text-ink3 mt-0.5">
-                When the AI provider is unreachable, a small language model running in this browser (WebGPU) can
+                When cloud AI is unreachable, a small language model running in this browser (WebGPU) can
                 grade practice answers instead. The first use downloads about 2GB of model weights once; nothing is
                 sent anywhere. Cloud AI is still preferred whenever it is reachable.
               </p>
@@ -680,16 +680,16 @@ function AiConsentSection({ ai }: { ai: { available: boolean; name: string | nul
         </div>
         <div className="flex items-center gap-2">
           {ai?.available ? (
-            <Pill tone="success">Provider configured · {ai.name}</Pill>
+            <Pill tone="success">Cloud AI available · {ai.name}</Pill>
           ) : (
-            <Pill tone="review">No provider configured</Pill>
+            <Pill tone="review">Cloud AI not switched on</Pill>
           )}
         </div>
         <p className="text-[11px] text-ink3">
           {enabled
             ? ai?.available
               ? "AI marks are checked against the mark scheme on this device and labelled provisional when the checks disagree."
-              : "No AI provider is configured on the server, so everything below still runs on this device."
+              : "Cloud AI is not switched on yet, so everything below still runs on this device."
             : "With AI off, marking uses the mark scheme on this device, explanations come from the stored specification content, and question generation serves the authored bank."}
         </p>
         {message ? <p className="text-[11px] text-ink2" role="status">{message}</p> : null}
@@ -1293,7 +1293,7 @@ function DataControls() {
         <p className="text-[11px] text-ink3">
           {isSupabaseConfigured
             ? `${LOCAL_ERASE_EXPLANATION} To delete the account and its server data, use Delete account under Account.`
-            : "Sync is not configured, so this device holds the only copy — export before erasing."}
+            : "Sync is not switched on yet, so this device holds the only copy — export before erasing."}
         </p>
       </Panel>
     </section>

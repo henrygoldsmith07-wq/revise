@@ -33,7 +33,7 @@ export function explainFallback(topicId: string, question?: string): ExplainResp
   if (!topic) {
     return {
       explanation:
-        "No AI provider is configured, and this topic is not in the local curriculum, so there is nothing to explain offline. Add a provider key in settings, or pick a topic from the library.",
+        "Cloud AI is not switched on yet, and this topic is not in the local curriculum, so there is nothing to explain offline. Pick a topic from the library.",
     };
   }
   const parts = [
@@ -47,7 +47,7 @@ export function explainFallback(topicId: string, question?: string): ExplainResp
   ];
   if (question) {
     parts.unshift(
-      `You asked: "${question}". No AI provider is available, so here is the spec content for **${topic.title}** — the answer is almost certainly in the key points below.`,
+      `You asked: "${question}". Cloud AI is not available right now, so here is the spec content for **${topic.title}** — the answer is almost certainly in the key points below.`,
       "",
     );
   }
