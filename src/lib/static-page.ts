@@ -58,7 +58,7 @@ const STYLE = `
   h3 { font-size: 1.0625rem; margin: 1.75rem 0 .25rem; }
   p, li { margin: .5rem 0; }
   .lead { font-size: 1.0625rem; color: var(--ink2); }
-  .honest { border-left: 4px solid var(--accent); padding: .25rem 0 .25rem 1rem; margin: 1.5rem 0; }
+  .honest { background: rgba(127, 127, 127, .08); border-radius: 8px; padding: .75rem 1rem; margin: 1.5rem 0; }
   ul { padding-left: 1.25rem; }
   a { color: inherit; text-underline-offset: 3px; }
   a:hover { color: var(--accent); }

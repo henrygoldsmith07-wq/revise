@@ -35,7 +35,7 @@ export function PrerequisiteCheck({
   const tone = verdict.kind === "prereq-first" ? "review" : undefined;
 
   return (
-    <Panel className={tone === "review" ? "border-l-4 border-l-review" : "border-l-4 border-l-accent"}>
+    <Panel>
       <div className="flex flex-wrap items-center gap-2">
         <Pill tone={tone === "review" ? "review" : "accent"}>Prerequisite check</Pill>
         <span className="text-xs text-ink3">

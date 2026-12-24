@@ -35,7 +35,7 @@ function SubjectProgress({ priority, slug }: { priority: ReviewPriorityIndex; sl
   const path = priority.fastestProof;
   return (
     <section aria-labelledby="impact-title" className="card p-3 text-xs text-ink2 space-y-1">
-      <h2 id="impact-title" className="text-sm font-semibold text-ink">What your reviews unlock for students</h2>
+      <h2 id="impact-title" className="text-sm font-semibold text-ink">What your reviews add for students</h2>
       <p>
         Topics with enough verified questions for proof to begin: <span className="font-semibold text-ink tabular-nums">{summary.topicsWithProof} of {summary.topics}</span>
         {" "}(with a third for the delayed check: <span className="tabular-nums">{summary.delayedProofTopics}</span>).

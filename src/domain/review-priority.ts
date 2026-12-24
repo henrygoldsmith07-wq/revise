@@ -47,7 +47,7 @@ export const UNLOCK_POINTS: Record<Capability, number> = {
 };
 
 export const CAPABILITY_LABEL: Record<Capability, string> = {
-  "cold-start-diagnostic": "helps unlock the cold-start diagnostic",
+  "cold-start-diagnostic": "helps open the cold-start diagnostic",
   "first-trusted-question": "first trusted question for this topic",
   "second-distinct-question": "second distinct trusted question (topic can be proven)",
   "exam-mission-proof": "Exam Mission proof for this topic",

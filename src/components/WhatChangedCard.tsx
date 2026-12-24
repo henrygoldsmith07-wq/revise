@@ -37,7 +37,7 @@ export function WhatChangedCard({ change, subjectName, topicTitle }: { change: W
         <p className="text-sm text-ink">{change.nextProof}</p>
       </div>
 
-      {change.caveat ? <p className="text-xs text-ink3 border-l-2 border-line pl-3">{change.caveat}</p> : null}
+      {change.caveat ? <p className="text-xs text-ink3 rounded-lg bg-surface2/60 px-3 py-2">{change.caveat}</p> : null}
 
       <details>
         <summary className="cursor-pointer select-none text-sm font-medium text-ink2 min-h-11 inline-flex items-center">From problem to proof</summary>

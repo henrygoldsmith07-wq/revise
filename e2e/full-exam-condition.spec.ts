@@ -21,6 +21,6 @@ test("past papers exposes the full exam-condition workflow", async ({ page }) =>
     await expect(today).toContainText(/No hints.*model answers/i);
     await expect(today).toContainText("Start full exam");
   } else {
-    await expect(today).toContainText("Extract one to unlock full exam conditions.");
+    await expect(today).toContainText("Extract one to sit it under full exam conditions.");
   }
 });

@@ -392,7 +392,7 @@ function Study() {
           title="Nothing in this selection"
           body="No cards match this filter, so there is nothing to study in this way yet."
           why="Every method here works from your cards."
-          after="Widen the filter, or add cards from your notes, and the methods unlock."
+          after="Widen the filter, or add cards from your notes, and the methods become available."
           action={<Button onClick={() => { setQuery(""); setSubjectId(""); setTopicId(""); }}>Clear filter</Button>}
         />
       )}

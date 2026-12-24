@@ -206,12 +206,14 @@ describe("the marketing site no longer overclaims", () => {
     expect(staticPage).toContain("Georgia");
     expect(staticPage).toContain(":focus-visible");
     expect(staticPage).toContain("Skip to content");
-    expect(staticPage).toContain("border-left: 4px solid var(--accent)");
+    expect(staticPage).toContain(".honest { background: rgba(127, 127, 127, .08); border-radius: 8px;");
+    expect(staticPage).not.toContain("border-left: 4px solid var(--accent)");
     expect(staticPage).toContain('<link rel="icon" href="/icon.svg">');
     // /welcome has its own renderer; it must not drift back to the old look.
     const welcomeRoute = read("src/app/welcome/route.ts");
     expect(welcomeRoute).toContain("Georgia");
     expect(welcomeRoute).toContain("Skip to content");
+    expect(welcomeRoute).not.toContain("border-left: 4px solid var(--accent)");
     expect(welcomeRoute).toContain('<link rel="icon" href="/icon.svg">');
   });
 

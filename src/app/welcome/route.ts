@@ -60,7 +60,7 @@ const PAGE = `<!doctype html>
   a.cta { display: inline-flex; align-items: center; min-height: 48px; background: var(--ink); color: var(--bg); font-weight: 700; text-decoration: none; padding: 10px 24px; border-radius: 8px; font-size: 16px; }
   a.cta:hover { color: var(--bg); opacity: .85; }
   .cta-note { font-size: .875rem; color: var(--ink2); }
-  .honest { border-left: 4px solid var(--accent); padding: .25rem 0 .25rem 1rem; margin: 1.5rem 0; }
+  .honest { background: rgba(127, 127, 127, .08); border-radius: 8px; padding: .75rem 1rem; margin: 1.5rem 0; }
   ul { padding-left: 1.25rem; }
   li > a:only-child { display: inline-flex; align-items: center; min-height: 44px; }
   a { color: inherit; text-underline-offset: 3px; }

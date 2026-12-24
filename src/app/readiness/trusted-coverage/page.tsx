@@ -80,7 +80,7 @@ export default function TrustedCoveragePage() {
       </div>
 
       <section aria-labelledby="queue-heading" className="space-y-3">
-        <SectionHeading title="Verify next" hint="Ordered by how much new trusted coverage each review unlocks, assuming earlier ones in the list are approved." />
+        <SectionHeading title="Verify next" hint="Ordered by how much new trusted coverage each review adds, assuming earlier ones in the list are approved." />
         <h2 id="queue-heading" className="sr-only">Verify next</h2>
         <Panel>
           {data.queue.length ? (

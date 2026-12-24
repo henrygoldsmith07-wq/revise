@@ -365,7 +365,7 @@ function Papers() {
         ) : (
           <EmptyState
             title="No papers uploaded"
-            body="Paste the text of a past paper, or photograph its pages. Questions are split out, mapped to topics and marked against the scheme. Extract one to unlock full exam conditions."
+            body="Paste the text of a past paper, or photograph its pages. Questions are split out, mapped to topics and marked against the scheme. Extract one to sit it under full exam conditions."
           />
         )}
       </section>

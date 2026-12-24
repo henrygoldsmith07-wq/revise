@@ -369,7 +369,7 @@ export function KnowledgeMap({
                 <>
                   <p className="text-sm font-medium text-ink3 mt-1">No honest band yet</p>
                   <p className="text-[11px] text-ink3 mt-0.5">
-                    Marked answers in this subject unlock the estimate — practise exam questions.
+                    Marked answers in this subject make the estimate possible — practise exam questions.
                   </p>
                 </>
               )}
