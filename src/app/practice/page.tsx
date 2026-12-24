@@ -566,7 +566,7 @@ function Practice() {
           }. AI-generated questions are not checked by a person, so treat their marking as a guide.`
         : result.note?.startsWith("AI features are off")
           ? "AI features are off, so this is showing questions from the authored bank instead. You can switch AI on in Settings."
-          : "No AI provider available, so this is showing questions from the authored bank instead.",
+          : "Cloud AI is not available right now, so this is showing questions from the authored bank instead.",
     );
     setGenerating(false);
   }
