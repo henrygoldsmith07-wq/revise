@@ -205,7 +205,11 @@ function Library() {
           })}
 
           {!units.length ? (
-            <EmptyState title="No subject selected" body="Choose your subjects in settings to see their curriculum here." />
+            <EmptyState
+              title="No subject selected"
+              body="Choose your subjects in settings to see their curriculum here."
+              action={<ButtonLink href="/settings" variant="primary">Open Settings</ButtonLink>}
+            />
           ) : null}
 
           <ManualCard key={subjectId} subjectId={subjectId} />

@@ -111,7 +111,10 @@ function Diagnostic() {
       ) : null}
 
       {!active ? (
-        <Panel><p className="text-sm text-ink3">Choose a subject in Settings first.</p></Panel>
+        <Panel className="space-y-3">
+          <p className="text-sm text-ink3">Choose a subject in Settings first.</p>
+          <ButtonLink href="/settings" variant="primary">Open Settings</ButtonLink>
+        </Panel>
       ) : quick && !records.length ? (
         <QuickDiagnostic key={active} subjectId={active} autoStart={requested === active} practiceTier={params.get("tier") === "practice"} onRunningChange={setQuickRun} />
       ) : items.length === 0 ? (

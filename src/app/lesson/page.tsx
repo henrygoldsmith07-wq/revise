@@ -140,9 +140,10 @@ function LessonBrowserForRequest() {
             />
           </div>
         ) : (
-          <p className="mt-3 rounded-xl border border-dashed border-line px-3 py-2.5 text-xs text-ink3">
-            Add a subject in Settings to open its roadmap.
-          </p>
+          <div className="mt-3 rounded-xl border border-dashed border-line px-3 py-2.5 text-xs text-ink3">
+            <p>Add a subject in Settings to open its roadmap.</p>
+            <ButtonLink href="/settings" variant="primary" className="mt-2 inline-block">Open Settings</ButtonLink>
+          </div>
         )}
       </section>
 
