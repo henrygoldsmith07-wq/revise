@@ -164,7 +164,10 @@ function Tutor() {
             ) : null}
           </div>
         ) : (
-          <p className="text-sm text-ink3">Add a subject in Settings and the tutor can teach from its specification.</p>
+          <div className="space-y-3">
+            <p className="text-sm text-ink3">Add a subject in Settings and the tutor can teach from its specification.</p>
+            <ButtonLink href="/settings" variant="primary">Open Settings</ButtonLink>
+          </div>
         )}
       </Panel>
 
