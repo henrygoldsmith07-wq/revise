@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { AI_OFFLINE_NOTE } from "@/domain/ai-failure";
 
 // The shared vocabulary every screen is built from. Le Studio's tokens carry
 // all the colour, so nothing here needs a `dark:` variant — components stay
@@ -287,7 +288,7 @@ export function SourceBadge({ source, note }: { source: "ai" | "fallback"; note?
   if (source === "ai") return <Pill tone="speak">AI generated</Pill>;
   return (
     <Pill title={note}>
-      {note === "offline" ? "Offline — from your device" : "From the spec content on this device"}
+      {note === AI_OFFLINE_NOTE ? "Offline — from your device" : "From the spec content on this device"}
     </Pill>
   );
 }

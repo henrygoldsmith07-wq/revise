@@ -21,6 +21,7 @@ import type { AiEnvelope, AiTask, SocraticExaminerPayload, SocraticResponse } fr
 import { RESPONSE_SCHEMAS, socraticExaminerPayloadSchema } from "./types";
 import { checkSocraticReply } from "@/domain/socratic-examiner";
 import { EXTRACTION_LIMITS, splitLegacyExtractionText } from "@/domain/paper-extraction";
+import { AI_NO_REPLY_NOTE, AI_UNREADABLE_NOTE } from "@/domain/ai-failure";
 
 // ---------------------------------------------------------------------------
 // One place where prompts live, one place where responses are validated, one
@@ -145,9 +146,9 @@ async function run<T>(
 export function fallbackNote(error: unknown): string {
   const message = error instanceof Error ? error.message : "";
   if (message.startsWith("schema:") || message === "no JSON in model reply") {
-    return "the AI reply did not match its required format";
+    return AI_UNREADABLE_NOTE;
   }
-  return "the AI provider did not respond";
+  return AI_NO_REPLY_NOTE;
 }
 
 // --- payload contracts -----------------------------------------------------

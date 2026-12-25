@@ -18,6 +18,7 @@ vi.mock("@/ai/transport", () => ({
 }));
 
 import { aiExplain } from "@/ai/client";
+import { AI_TIMEOUT_NOTE } from "@/domain/ai-failure";
 
 const AI_TIMEOUT_MS = 30_000;
 
@@ -30,7 +31,7 @@ describe("AI client timeout", () => {
       await vi.advanceTimersByTimeAsync(AI_TIMEOUT_MS);
       const result = await pending;
       expect(result.source).toBe("fallback");
-      expect(result.note).toBe("timeout");
+      expect(result.note).toBe(AI_TIMEOUT_NOTE);
     } finally {
       vi.useRealTimers();
       vi.unstubAllGlobals();

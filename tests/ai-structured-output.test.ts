@@ -5,6 +5,7 @@ import { AI_CONSENT_VERSION, aiConsentSettingsPatch } from "@/domain/ai-consent"
 import { defaultSettings } from "@/data/repository";
 import { getDb } from "@/data/db";
 import { AI_TASKS, RESPONSE_SCHEMAS } from "@/ai/types";
+import { AI_UNREADABLE_NOTE } from "@/domain/ai-failure";
 
 // The transport checks consent before any request, so a test that exercises
 // the response path must first record the opt-in the same way Settings does.
@@ -34,7 +35,7 @@ describe("AI structured output contracts", () => {
 
     const result = await aiExplain("missing-topic");
     expect(result.source).toBe("fallback");
-    expect(result.note).toContain("structured output contract");
+    expect(result.note).toBe(AI_UNREADABLE_NOTE);
     vi.unstubAllGlobals();
   });
 });
