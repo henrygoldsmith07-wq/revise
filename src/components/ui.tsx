@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { AI_OFFLINE_NOTE } from "@/domain/ai-failure";
 
 // The shared vocabulary every screen is built from. Le Studio's tokens carry
 // all the colour, so nothing here needs a `dark:` variant — components stay
@@ -283,12 +282,17 @@ export function Field({
   );
 }
 
+// The offline note is kept as a literal here (pinned to AI_OFFLINE_NOTE by
+// tests/ai-note-sentences.test.ts) so this shared component does not pull the
+// AI note module and its consent/Plus imports into every route bundle.
+const OFFLINE_NOTE = "You appear to be offline, so cloud AI could not be reached.";
+
 /** Honest labelling of anything a model produced, or didn't. */
 export function SourceBadge({ source, note }: { source: "ai" | "fallback"; note?: string }) {
   if (source === "ai") return <Pill tone="speak">AI generated</Pill>;
   return (
     <Pill title={note}>
-      {note === AI_OFFLINE_NOTE ? "Offline — from your device" : "From the spec content on this device"}
+      {note === OFFLINE_NOTE ? "Offline — from your device" : "From the spec content on this device"}
     </Pill>
   );
 }

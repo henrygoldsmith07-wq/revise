@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { AI_OFFLINE_NOTE } from "@/domain/ai-failure";
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
 
@@ -37,10 +38,13 @@ describe("every AI failure note is a sentence a student can read", () => {
     expect(tasks).not.toContain("the AI reply did not match its required format");
   });
 
-  it("SourceBadge still labels an offline fallback from the sentence note", () => {
+  it("SourceBadge still labels an offline fallback without pulling the AI note module into the bundle", () => {
     const ui = read("src/components/ui.tsx");
-    expect(ui).toContain('note === AI_OFFLINE_NOTE ? "Offline — from your device"');
+    const literal = ui.match(/const OFFLINE_NOTE = "([^"]+)";/)?.[1];
+    expect(literal).toBe(AI_OFFLINE_NOTE);
+    expect(ui).toContain('note === OFFLINE_NOTE ? "Offline — from your device"');
     expect(ui).not.toContain('note === "offline"');
+    expect(ui).not.toContain("@/domain/ai-failure");
   });
 
   it("the papers page appends its hint after the note instead of naming an AI provider", () => {
