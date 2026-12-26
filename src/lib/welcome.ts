@@ -66,7 +66,7 @@ export const WELCOME = {
     {
       heading: "Using it",
       paragraphs: [
-        "The app needs JavaScript, because your revision history lives in your browser's own database and nothing is sent to a server to read it back. Turn JavaScript on and open [the app](/), or add your exam dates in Settings at any point — a plan without exam dates is still a plan.",
+        "The app needs JavaScript, because your revision history lives in your browser's own database and nothing is sent to a server to read it back. Open [the app](/) with JavaScript on, or add your exam dates in Settings at any point — a plan without exam dates is still a plan.",
       ],
     },
   ] satisfies WelcomeSection[],
