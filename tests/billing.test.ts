@@ -439,6 +439,23 @@ describe("/pricing", () => {
     expect(pricingPage().lead).toContain("not on sale yet");
   });
 
+  it("heads every column and only points at Settings for cancelling while Plus is on sale", () => {
+    // 26 Dec 2026: the first header cell was empty, so a screen reader named a
+    // blank column for every row; and the cancel line pointed at a Settings card
+    // that renders nothing until billing is configured, off sale.
+    const presale = renderStaticHtml(pricingPage(false));
+    for (const page of [html, presale]) {
+      expect(page).toContain("<th>Feature</th><th>Free</th><th>Plus</th>");
+      expect(page).not.toContain("<th></th>");
+    }
+    expect(renderMarkdown(PRICING_PATH)!.text).toContain("| Feature | Free | Plus |");
+    expect(renderMarkdown(PRICING_PATH)!.text).not.toContain("|  | Free | Plus |");
+
+    expect(html).toContain("Cancel any time from Settings → Plus.");
+    expect(presale).toContain("When Plus is on sale, you cancel any time from Settings → Plus.");
+    expect(presale).not.toContain(">Cancel any time");
+  });
+
   it("does not call the Plus-only features free while Plus is not on sale", () => {
     // 24 Dec 2026: the off-sale Subscribing paragraph said "every feature in
     // the table is free for now", while the table right above it marks AI

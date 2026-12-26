@@ -40,7 +40,7 @@ export function pricingPage(onSale: boolean = plusPurchasable(), accounts: boole
       {
         heading: "Free and Plus",
         table: {
-          head: ["", "Free", "Plus"],
+          head: ["Feature", "Free", "Plus"],
           rows: [
             ...PLUS_PLAN.free.map((feature) => {
               const available = accounts || feature !== PLUS_SYNC_FEATURE;
@@ -63,7 +63,9 @@ export function pricingPage(onSale: boolean = plusPurchasable(), accounts: boole
         heading: "Plus",
         items: [
           `**${month} a month**, or **${year} a year** (${yearPerMonth} a month).`,
-          "Cancel any time from Settings → Plus. You keep Plus until the end of the period you paid for.",
+          onSale
+            ? "Cancel any time from Settings → Plus. You keep Plus until the end of the period you paid for."
+            : "When Plus is on sale, you cancel any time from Settings → Plus. You keep Plus until the end of the period you paid for.",
           accounts
             ? "Cancelling deletes nothing: your revision stays on your device, and sync stays free."
             : "Cancelling deletes nothing: your revision stays on your device.",
