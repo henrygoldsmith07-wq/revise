@@ -639,9 +639,11 @@ function AiConsentSection({ ai }: { ai: { available: boolean; name: string | nul
       const { serverConfirmed } = await recordAiConsentChoice({ userId: store.userId, enabled: next, updateSettings: store.updateSettings });
       setMessage(
         next
-          ? serverConfirmed
-            ? "AI features are on for this account."
-            : "AI features are on for this device. Your account will be updated when you are back online; until then the server keeps refusing AI requests."
+          ? !isSupabaseConfigured
+            ? "AI features are on for this device."
+            : serverConfirmed
+              ? "AI features are on for this account."
+              : "AI features are on for this device. Your account will be updated when you are back online; until then the server keeps refusing AI requests."
           : serverConfirmed
             ? "AI features are off. Nothing more is sent to the AI service, and queued re-grades were discarded."
             : "AI features are off on this device. Your account will be updated when you are back online.",
@@ -665,7 +667,8 @@ function AiConsentSection({ ai }: { ai: { available: boolean; name: string | nul
               your work) are sent to the cloud AI service{ai?.available && ai.name ? ` (${ai.name})` : ""}. Names, emails, phone
               numbers, postcodes, school names and addresses are replaced with placeholders before anything is sent, and
               photo location data is removed — but a photo of your handwriting cannot be masked. Turning this off takes
-              effect straight away: the server refuses AI requests for your account until you switch it back on.
+              effect straight away:{" "}
+              {isSupabaseConfigured ? "the server refuses AI requests for your account" : "this device stops sending AI requests"} until you switch it back on.
             </p>
           </div>
           <Button
