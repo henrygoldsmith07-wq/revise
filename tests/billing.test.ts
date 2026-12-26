@@ -508,6 +508,21 @@ describe("/pricing", () => {
     expect(html).toContain("only after you switch AI on in Settings");
   });
 
+  it("gives the comparison table a real first column header and keeps the cancel line conditional", () => {
+    // 26 Dec 2026: the live /pricing table rendered <th></th><th>Free</th><th>Plus</th>
+    // (an empty column header for screen readers), and the off-sale page still
+    // said "Cancel any time from Settings → Plus" while the Settings → Plus
+    // card renders nothing until Plus is on sale.
+    expect(html).toContain("<th>Feature</th><th>Free</th><th>Plus</th>");
+    expect(html).not.toContain("<th></th>");
+    const presale = renderStaticHtml(pricingPage(false));
+    expect(presale).toContain("<th>Feature</th><th>Free</th><th>Plus</th>");
+    expect(presale).toContain("When Plus is on sale, you cancel any time from Settings → Plus.");
+    expect(presale).not.toContain("Cancel any time from Settings → Plus. You keep Plus");
+    expect(html).toContain("Cancel any time from Settings → Plus. You keep Plus until the end of the period you paid for.");
+    expect(renderMarkdown(PRICING_PATH)!.text).toContain("| Feature | Free | Plus |");
+  });
+
   it("claims nothing the trust position cannot back", () => {
     expect(html).not.toMatch(/\bproven\b|guarantee|boost|improves? (your )?grades?/i);
     expect(html).toContain("It is not a human review");
