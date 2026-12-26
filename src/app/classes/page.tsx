@@ -8,6 +8,7 @@ import { allTopics } from "@/domain/curriculum";
 import { loadClassEvidenceSnapshot } from "@/data/class-sharing";
 import { buildClassHeatmap, type Classroom, type ClassMembership, type ClassAssignment, type ClassEvidence } from "@/domain/classes";
 import * as classes from "@/data/classes";
+import { isSupabaseConfigured } from "@/data/supabase";
 import { Button, ButtonLink, Panel, SectionHeading } from "@/components/ui";
 
 const inputClass = "w-full rounded-lg border border-line bg-surface p-2 text-sm";
@@ -77,7 +78,9 @@ export default function ClassesPage() {
     <Panel><p className="text-sm text-ink2">Class sharing is separate from AI consent. Your teacher sees your class alias, assigned question/topic IDs, practice marks, misconception tags and attempt dates — not your answers, email, date of birth or other revision history. Leave a class to stop sharing and delete its shared evidence. These are practice signals, not examiner-approved marks.</p></Panel>
     {error && <p role="alert" className="text-danger">{error}</p>}
     {notice && <p role="status" className="text-success">{notice}</p>}
-    {account.kind !== "account" ? <Panel><h2 className="font-semibold">Sign in to use real classes</h2><p className="text-sm text-ink2 my-3">Classes need a configured online school account. Local revision still works without sharing anything.</p><ButtonLink href="/settings">Open account settings</ButtonLink></Panel> : <>
+    {account.kind !== "account" ? (isSupabaseConfigured
+      ? <Panel><h2 className="font-semibold">Sign in to use real classes</h2><p className="text-sm text-ink2 my-3">Classes need an online school account. Local revision still works without sharing anything.</p><ButtonLink href="/settings">Open account settings</ButtonLink></Panel>
+      : <Panel><h2 className="font-semibold">Classes are not switched on yet</h2><p className="text-sm text-ink2 my-3">Classes need accounts, and accounts are not switched on yet. Local revision still works without sharing anything.</p><ButtonLink href="/settings">Open account settings</ButtonLink></Panel>) : <>
       <div className="grid md:grid-cols-2 gap-5">
         <Panel><SectionHeading title="Join your class" hint="Ask your teacher for the join code." />
           <form className="space-y-3" onSubmit={(event) => { event.preventDefault(); if (ageBand === "under13") { setError("Class sharing is not available for under-13s."); return; } void run(() => classes.joinClass(code.trim(), alias.trim(), ageBand, consent), "Join request saved. Under-18 sharing stays off until your teacher confirms authorization."); }}>

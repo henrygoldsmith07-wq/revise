@@ -111,7 +111,9 @@ test("anonymous classes entry shows the real account boundary, never a demo rost
   // A new browser profile enters classes directly without seeding or bypassing onboarding.
   await page.goto("/classes");
   await expect(page.getByRole("heading", { name: "Your classes", exact: true })).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByRole("heading", { name: "Sign in to use real classes", exact: true })).toBeVisible();
+  // The e2e build has no Supabase settings, so accounts are not switched on yet.
+  await expect(page.getByRole("heading", { name: "Classes are not switched on yet", exact: true })).toBeVisible();
+  await expect(page.getByText(/Classes need accounts, and accounts are not switched on yet\./)).toBeVisible();
   await expect(page.getByText(/No demo roster\./)).toBeVisible();
   await expect(page.getByRole("button", { name: "Join class", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Create class", exact: true })).toHaveCount(0);
