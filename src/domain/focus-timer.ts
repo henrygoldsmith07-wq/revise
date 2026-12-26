@@ -85,7 +85,7 @@ export function startFocusTimer(
 ): FocusTimerState {
   if (state.running) return state;
   const budget = phaseBudget(state.phase, config);
-  const remaining = Math.min(budget, Math.max(1, state.remainingMs)) || budget;
+  const remaining = state.remainingMs > 0 ? Math.min(budget, Math.max(1, state.remainingMs)) : budget;
   return { ...state, remainingMs: remaining, running: true, endsAt: now + remaining };
 }
 
