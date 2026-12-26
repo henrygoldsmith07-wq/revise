@@ -547,7 +547,7 @@ function UploadPaper({ subjectId }: { subjectId: string }) {
         result.tooLong
           ? result.note ?? null
           : result.note
-            ? `Extraction needs an AI provider — ${result.note}. The original is saved in Your papers under View original text, so you can copy it and retry.`
+            ? `${result.note} The original is saved in Your papers under View original text, so you can copy it and retry.`
             : "No questions could be extracted from that text. The original is saved in Your papers under View original text.",
       );
     }

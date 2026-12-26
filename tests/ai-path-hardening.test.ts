@@ -18,6 +18,7 @@ vi.mock("@/ai/provider", async (importOriginal) => {
 });
 
 import { extractQuestions, fallbackNote, payloadSchemas, tutor } from "@/ai/tasks";
+import { AI_NO_REPLY_NOTE, AI_UNREADABLE_NOTE } from "@/domain/ai-failure";
 import { prepareAiEgress } from "@/ai/egress";
 import {
   EXTRACTION_LIMITS,
@@ -180,10 +181,10 @@ describe("provider error text never reaches the browser", () => {
     complete.mockRejectedValue(new Error("openai-compatible 429: {\"error\":\"quota for sk-live-123 exceeded; prompt was: My name is Anna\"}"));
     const result = await tutor("unknown-topic", [{ role: "user", content: "hi" }], { openMistakes: [] });
     expect(result.source).toBe("fallback");
-    expect(result.note).toBe("the AI provider did not respond");
+    expect(result.note).toBe(AI_NO_REPLY_NOTE);
     expect(JSON.stringify(result)).not.toMatch(/sk-live|Anna|quota/);
-    expect(fallbackNote(new Error("schema: reply too long"))).toBe("the AI reply did not match its required format");
-    expect(fallbackNote("weird")).toBe("the AI provider did not respond");
+    expect(fallbackNote(new Error("schema: reply too long"))).toBe(AI_UNREADABLE_NOTE);
+    expect(fallbackNote("weird")).toBe(AI_NO_REPLY_NOTE);
   });
 
   it("the provider error itself carries the status only, not the response body", async () => {

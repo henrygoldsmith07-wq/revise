@@ -282,12 +282,17 @@ export function Field({
   );
 }
 
+// The offline note is kept as a literal here (pinned to AI_OFFLINE_NOTE by
+// tests/ai-note-sentences.test.ts) so this shared component does not pull the
+// AI note module and its consent/Plus imports into every route bundle.
+const OFFLINE_NOTE = "You appear to be offline, so cloud AI could not be reached.";
+
 /** Honest labelling of anything a model produced, or didn't. */
 export function SourceBadge({ source, note }: { source: "ai" | "fallback"; note?: string }) {
   if (source === "ai") return <Pill tone="speak">AI generated</Pill>;
   return (
     <Pill title={note}>
-      {note === "offline" ? "Offline — from your device" : "From the spec content on this device"}
+      {note === OFFLINE_NOTE ? "Offline — from your device" : "From the spec content on this device"}
     </Pill>
   );
 }

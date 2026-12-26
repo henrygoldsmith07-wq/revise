@@ -17,7 +17,7 @@ import { sendAiTask } from "./transport";
 import { assessMarkConfidence } from "@/domain/marking-confidence";
 import { AI_CONSENT_REQUIRED_MESSAGE } from "@/domain/ai-consent";
 import { PLUS_REQUIRED_MESSAGE } from "@/domain/plus";
-import { aiFailureNote, AI_UNREACHABLE_NOTE } from "@/domain/ai-failure";
+import { aiFailureNote, AI_OFFLINE_NOTE, AI_TIMEOUT_NOTE, AI_UNREADABLE_NOTE, AI_UNREACHABLE_NOTE } from "@/domain/ai-failure";
 import { getTopic } from "@/domain/curriculum";
 import { checkExtractionInput } from "@/domain/paper-extraction";
 import { localClassifyError } from "@/domain/error-local-classifier";
@@ -61,12 +61,12 @@ function withTimeout<T>(promise: Promise<T>, ms: number, onTimeout: () => T): Pr
 
 async function call<T>(task: AiTask, payload: unknown, fallback: () => T): Promise<AiEnvelope<T>> {
   if (typeof navigator !== "undefined" && !navigator.onLine) {
-    return { data: fallback(), source: "fallback", note: "offline" };
+    return { data: fallback(), source: "fallback", note: AI_OFFLINE_NOTE };
   }
   try {
     // Consent gate + egress policy + request, in that order (src/ai/transport.ts).
     const sent = await withTimeout(sendAiTask(task, payload), AI_TIMEOUT_MS,
-      () => ({ ok: false as const, blocked: "egress" as const, note: "timeout" }));
+      () => ({ ok: false as const, blocked: "egress" as const, note: AI_TIMEOUT_NOTE }));
     if (!sent.ok) return { data: fallback(), source: "fallback", note: sent.note };
     const res = sent.response;
     if (!res.ok) {
@@ -79,7 +79,7 @@ async function call<T>(task: AiTask, payload: unknown, fallback: () => T): Promi
       return {
         data: fallback(),
         source: "fallback",
-        note: "The AI response did not match its structured output contract.",
+        note: AI_UNREADABLE_NOTE,
       };
     }
     return { ...body, data: parsed.data } as AiEnvelope<T>;
@@ -128,7 +128,7 @@ export async function aiSocraticExaminer(input: {
     fallback,
   );
   return withTimeout(request, input.timeoutMs ?? 8000,
-    () => ({ data: fallback(), source: "fallback" as const, note: "timeout" }));
+    () => ({ data: fallback(), source: "fallback" as const, note: AI_TIMEOUT_NOTE }));
 }
 
 /**
