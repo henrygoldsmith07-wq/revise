@@ -661,8 +661,8 @@ function AiConsentSection({ ai }: { ai: { available: boolean; name: string | nul
           <div>
             <p className="text-sm text-ink">Use AI for marking, explanations, generated questions and photo reading</p>
             <p className="text-[11px] text-ink3 mt-0.5">
-              When on, the question, the mark scheme and your answer (or notes, or a photo of your work) are sent to the
-              AI service this app is set up with{ai?.available && ai.name ? ` (${ai.name})` : ""}. Names, emails, phone
+              When on and cloud AI is available, the question, the mark scheme and your answer (or notes, or a photo of
+              your work) are sent to the cloud AI service{ai?.available && ai.name ? ` (${ai.name})` : ""}. Names, emails, phone
               numbers, postcodes, school names and addresses are replaced with placeholders before anything is sent, and
               photo location data is removed — but a photo of your handwriting cannot be masked. Turning this off takes
               effect straight away: the server refuses AI requests for your account until you switch it back on.
