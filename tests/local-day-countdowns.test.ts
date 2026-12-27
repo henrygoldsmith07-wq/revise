@@ -45,6 +45,22 @@ describe("calendar days in Europe/London just after midnight (BST)", () => {
     expect(rows[0]!.daysUntil).toBe(0);
   });
 
+  it("counts only the last seven local days of planned sessions", () => {
+    const intel = buildLearnerIntelligence({
+      topicIds: ["t"], topicSubject: () => "s",
+      mastery: [], attempts: [], mistakes: [], examDates: [],
+      plannedSessions: [
+        { status: "done", date: "2026-05-28", minutes: 20 }, // seven days before 4 June
+        { status: "done", date: "2026-05-29", minutes: 20 },
+        { status: "missed", date: "2026-06-03", minutes: 20 },
+        { status: "done", date: "2026-06-10", minutes: 20 }, // planned ahead
+      ],
+      now: EXAM_DAY_0030_BST,
+    });
+    expect(intel.behaviour.sessionsCompleted7d).toBe(2);
+    expect(intel.behaviour.missedSessions7d).toBe(1);
+  });
+
   it("learner intelligence counts an exam today as today", () => {
     const intel = buildLearnerIntelligence({
       topicIds: ["t"], topicSubject: () => "s",
