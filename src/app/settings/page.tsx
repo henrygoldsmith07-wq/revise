@@ -551,10 +551,10 @@ export default function SettingsPage() {
             <div>
               <p className="text-sm text-ink">Share study history with Pulse</p>
               <p className="text-[11px] text-ink3 mt-0.5">
-                When on, Pulse can connect to this account and correlate your reviews and attempts with outcomes
-                like mood or study accuracy. Turning it off revokes access immediately — Pulse is refused at the
-                source until it is switched back on.
-                {settings.e2eeEnabled ? " Sync encryption is on, so the server cannot read your history and Pulse cannot connect until you turn encryption off." : ""}
+                {isSupabaseConfigured
+                  ? "When on, Pulse can connect to this account and correlate your reviews and attempts with outcomes like mood or study accuracy. Turning it off revokes access immediately — Pulse is refused at the source until it is switched back on."
+                  : "Accounts are not switched on yet, so Pulse cannot connect to this device and nothing is shared. When accounts are on, Pulse can connect to your account and correlate your reviews and attempts with outcomes like mood or study accuracy."}
+                {isSupabaseConfigured && settings.e2eeEnabled ? " Sync encryption is on, so the server cannot read your history and Pulse cannot connect until you turn encryption off." : ""}
               </p>
             </div>
             <Button
