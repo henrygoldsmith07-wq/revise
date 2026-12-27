@@ -96,6 +96,38 @@ describe("pairPredictionsWithActuals", () => {
     const pairs = pairPredictionsWithActuals([prediction({})], [actual({})]);
     expect(pairs[0].daysBeforeExam).toBe(75); // Mar 1 → May 15: measured from prediction, not actual
   });
+
+  it("counts days before the exam in local calendar days, not UTC midnight against the prediction instant", () => {
+    const previous = process.env.TZ;
+    try {
+      // 14:00 BST on 14 April is 13:00 UTC: 31 local days before the 15 May exam,
+      // but only 30.46 days before UTC midnight of the exam date.
+      process.env.TZ = "Europe/London";
+      const bst = pairPredictionsWithActuals(
+        [prediction({ createdAt: "2026-04-14T13:00:00.000Z", examDate: "2026-05-15" })],
+        [actual({ takenAt: "2026-04-20T00:00:00.000Z" })],
+      );
+      expect(bst[0].daysBeforeExam).toBe(31);
+
+      // 13:00 GMT on 13 February is 91 local days before the 15 May exam.
+      const beyond = pairPredictionsWithActuals(
+        [prediction({ createdAt: "2026-02-13T13:00:00.000Z", examDate: "2026-05-15" })],
+        [actual({ takenAt: "2026-02-20T00:00:00.000Z" })],
+      );
+      expect(beyond[0].daysBeforeExam).toBe(91);
+
+      // 20:30 EDT on 14 April is 00:30 UTC on 15 April: still 31 local days before.
+      process.env.TZ = "America/New_York";
+      const edt = pairPredictionsWithActuals(
+        [prediction({ createdAt: "2026-04-15T00:30:00.000Z", examDate: "2026-05-15" })],
+        [actual({ takenAt: "2026-04-20T00:00:00.000Z" })],
+      );
+      expect(edt[0].daysBeforeExam).toBe(31);
+    } finally {
+      if (previous === undefined) delete process.env.TZ;
+      else process.env.TZ = previous;
+    }
+  });
 });
 
 describe("analyseGradeLoop", () => {
@@ -159,6 +191,29 @@ describe("analyseGradeLoop", () => {
       ],
     });
     expect(report.byEvidence.under25.mae).toBeGreaterThan(report.byEvidence.over60.mae!);
+  });
+
+  it("buckets predictions by their local distance from the exam", () => {
+    const previous = process.env.TZ;
+    try {
+      process.env.TZ = "Europe/London";
+      const report = analyseGradeLoop({
+        predictions: [
+          prediction({ id: "p31", createdAt: "2026-04-14T13:00:00.000Z", examDate: "2026-05-15" }),
+          prediction({ id: "p91", createdAt: "2026-02-13T13:00:00.000Z", examDate: "2026-05-15", subjectId: "wjec-alevel-biology" }),
+        ],
+        actuals: [
+          actual({ id: "a31", takenAt: "2026-04-20T00:00:00.000Z" }),
+          actual({ id: "a91", subjectId: "wjec-alevel-biology", takenAt: "2026-02-20T00:00:00.000Z" }),
+        ],
+      });
+      expect(report.byDistance.within30Days.pairs).toBe(0);
+      expect(report.byDistance.days31to90.pairs).toBe(1);
+      expect(report.byDistance.beyond90Days.pairs).toBe(1);
+    } finally {
+      if (previous === undefined) delete process.env.TZ;
+      else process.env.TZ = previous;
+    }
   });
 
   it("stays quiet below five pairs", () => {
