@@ -12,6 +12,7 @@
 // confidence - "predicted B" is never dressed up as precision.
 // ---------------------------------------------------------------------------
 
+import { localDayOfInstant, localDaysBetween } from "./local-date";
 import type { Id, IsoDate, IsoInstant } from "./types";
 
 export interface GradePredictionRecord {
@@ -114,7 +115,7 @@ export function pairPredictionsWithActuals(
     // the prediction was made, not when the exam was sat.
     const daysBeforeExam =
       latest.examDate != null
-        ? Math.round((new Date(latest.examDate).getTime() - new Date(latest.createdAt).getTime()) / 86_400_000)
+        ? localDaysBetween(localDayOfInstant(latest.createdAt), latest.examDate)
         : null;
     out.push({
       actualId: actual.id,
