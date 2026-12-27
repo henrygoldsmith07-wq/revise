@@ -12,7 +12,7 @@ import { formatExamDate } from "@/domain/pace-forecast";
 import { useStoreFields } from "@/state/store";
 import { useCommandCentre, useLearnerModels } from "./learner-model";
 import { ForwardIcon } from "./icons";
-import { ButtonLink, EmptyState, Panel, Pill } from "./ui";
+import { ButtonLink, EmptyState, Panel, Pill, Skeleton } from "./ui";
 
 const RISK_TONE: Record<RiskLevel, "danger" | "review" | "success" | "neutral"> = {
   "at-risk": "danger",
@@ -57,7 +57,7 @@ function CommandCentreLoading() {
       <p className="text-[11px] uppercase tracking-[0.13em] text-ink3 font-bold">Your exams</p>
       <p className="text-sm text-ink3" role="status">Loading your exams…</p>
       <div className="grid gap-3 lg:grid-cols-2" aria-hidden="true">
-        {[0, 1].map((i) => <div key={i} className="card h-40 animate-pulse bg-surface2" />)}
+        {[0, 1].map((i) => <Skeleton key={i} className="card h-40" />)}
       </div>
     </section>
   );

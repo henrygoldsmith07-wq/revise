@@ -296,3 +296,8 @@ export function SourceBadge({ source, note }: { source: "ai" | "fallback"; note?
     </Pill>
   );
 }
+
+/** The one loading skeleton: same surface, radius and pulse everywhere. */
+export function Skeleton({ className }: { className?: string }) {
+  return <span aria-hidden="true" className={cx("block bg-surface2 animate-pulse", className ?? "rounded-md")} />;
+}

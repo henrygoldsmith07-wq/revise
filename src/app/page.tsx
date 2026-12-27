@@ -11,7 +11,7 @@ import { ExamOutlook } from "@/components/ExamOutlook";
 import { CountdownPhaseBanner } from "@/components/CountdownPhaseBanner";
 import { PhaseEntryNotice } from "@/components/PhaseEntryNotice";
 import { useStoreFields } from "@/state/store";
-import { ButtonLink } from "@/components/ui";
+import { ButtonLink, Skeleton } from "@/components/ui";
 import { ResumeRevisionCard } from "@/components/ResumeRevisionCard";
 import { BestNextStep } from "@/components/BestNextStep";
 import { CommandCentreCard } from "@/components/CommandCentreCard";
@@ -269,7 +269,7 @@ function TodayRoadmapLoading() {
           <p className="text-[11px] uppercase tracking-[0.14em] text-ink3 font-bold">Learning roadmap</p>
           <p className="mt-1 text-sm text-ink3">Loading your next checkpoints…</p>
         </div>
-        <span className="h-2 w-20 rounded-full bg-surface2 animate-pulse" aria-hidden="true" />
+        <Skeleton className="h-2 w-20 rounded-full" />
       </div>
     </section>
   );
