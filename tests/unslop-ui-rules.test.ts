@@ -47,6 +47,17 @@ describe("unslop UI rules", () => {
     expect(tag).toContain("title={view.detail}");
   });
 
+  it("rule 10: one skeleton — loading placeholders pulse only through the shared Skeleton", () => {
+    const tsx = files(join(ROOT, "src"), ".tsx").map((path) => ({ path: rel(path), text: readFileSync(path, "utf8") }));
+    const pulsing = tsx.filter(({ text }) => /animate-pulse/.test(text)).map(({ path }) => path).sort();
+    // DiagramMode pulses a picked hotspot while an answer is being placed: a live
+    // selection state, not a loading placeholder.
+    expect(pulsing).toEqual(["src/components/modes/DiagramMode.tsx", "src/components/ui.tsx"]);
+    const ui = read("src/components/ui.tsx");
+    expect(ui).toContain("export function Skeleton");
+    expect(ui).toContain('aria-hidden="true"');
+  });
+
   it("records the ten rules in DESIGN_RULES.md", () => {
     expect(existsSync(join(ROOT, "DESIGN_RULES.md"))).toBe(true);
     const rules = read("DESIGN_RULES.md");
