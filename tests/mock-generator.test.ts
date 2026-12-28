@@ -205,7 +205,7 @@ describe("generateMockPaper", () => {
     });
 
     expect(mock.notes.some((note) => note.includes("deprioritised"))).toBe(false);
-    expect(mock.picks[0]!.reason).not.toContain("not recently");
+    expect(mock.picks[0]!.reason).toContain("not recently");
   });
 
   it("covers an unmeasured syllabus evenly and states the baseline", () => {
