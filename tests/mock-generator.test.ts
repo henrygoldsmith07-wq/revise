@@ -187,6 +187,27 @@ describe("generateMockPaper", () => {
     expect(mock.notes.some((note) => note.includes("deprioritised"))).toBe(true);
   });
 
+  it("measures the recent window from now instead of the UTC day boundary", () => {
+    const questions = [question("boundary", [TOPIC_A], { difficulty: 2 })];
+    const attempts = [
+      // 21 days and 8.5 hours before NOW: inside the UTC day 21 days back, but
+      // outside a rolling 21-day window — the window buildUnitMock uses.
+      attempt("at-boundary", "boundary", [TOPIC_A], 2, 2, "2026-09-15T00:30:00.000Z"),
+    ];
+    const mock = generateMockPaper({
+      subjectId: SUBJECT,
+      questions,
+      topics: [topic(TOPIC_A, "Algebra", 1)],
+      mastery: [],
+      attempts,
+      targetMarks: 2,
+      now: NOW,
+    });
+
+    expect(mock.notes.some((note) => note.includes("deprioritised"))).toBe(false);
+    expect(mock.picks[0]!.reason).not.toContain("not recently");
+  });
+
   it("covers an unmeasured syllabus evenly and states the baseline", () => {
     const questions = [
       ...Array.from({ length: 5 }, (_, i) => question(`a${i}`, [TOPIC_A])),
