@@ -21,7 +21,7 @@ import type { RecallMasteryRow } from "./recall-mastery";
 import type { Attempt, ExamDate, Id, Mistake, TopicMastery } from "./types";
 import type { LearnerState } from "./learner-state";
 import type { TopicProof } from "./proof-of-improvement";
-import { localDayOfInstant, todayLocal } from "./local-date";
+import { isLocalDateKey, localDayOfInstant, localDaysBetween, todayLocal } from "./local-date";
 
 export type EvidenceLabel =
   | "no-evidence"
@@ -315,10 +315,10 @@ export function buildLearnerIntelligence(
       .map((l) => localDayOfInstant(l.reviewedAt)),
   );
   const sessions = input.plannedSessions ?? [];
-  const weekAgo = now.getTime() - 7 * DAY_MS;
+  const today = todayLocal(now);
   const sessionsInWeek = sessions.filter((s) => {
-    const t = Date.parse(`${s.date}T00:00:00Z`);
-    return Number.isFinite(t) && t >= weekAgo;
+    if (!isLocalDateKey(s.date)) return false;
+    return localDaysBetween(s.date, today) <= 6;
   });
   // Preferred session length is the median of completed planned minutes.
   // Null when nothing completed: unknown, never zero.
