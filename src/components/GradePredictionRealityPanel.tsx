@@ -247,12 +247,9 @@ export function GradePredictionRealityPanel() {
               return (
                 <li key={actual.id} className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-semibold text-ink">{subject?.name ?? actual.subjectId}</p>
-                      <Pill>{RESULT_KIND_LABEL[actual.kind]}</Pill>
-                    </div>
+                    <p className="text-sm font-semibold text-ink">{subject?.name ?? actual.subjectId}</p>
                     <p className="text-[11px] text-ink3 mt-0.5">
-                      {actual.label ? actual.label + " · " : ""}
+                      {RESULT_KIND_LABEL[actual.kind]} · {actual.label ? actual.label + " · " : ""}
                       {new Date(actual.takenAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
                     </p>
                   </div>

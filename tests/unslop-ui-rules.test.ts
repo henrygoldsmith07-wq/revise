@@ -58,6 +58,12 @@ describe("unslop UI rules", () => {
     expect(ui).toContain('aria-hidden="true"');
   });
 
+  it("rule 6: a recorded outcome's kind is plain text, not a chip", () => {
+    const panel = read("src/components/GradePredictionRealityPanel.tsx");
+    expect(panel).not.toContain("<Pill>{RESULT_KIND_LABEL");
+    expect(panel).toContain("{RESULT_KIND_LABEL[actual.kind]} · ");
+  });
+
   it("records the ten rules in DESIGN_RULES.md", () => {
     expect(existsSync(join(ROOT, "DESIGN_RULES.md"))).toBe(true);
     const rules = read("DESIGN_RULES.md");
