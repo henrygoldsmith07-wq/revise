@@ -235,12 +235,12 @@ export function generateMockPaper(input: MockGeneratorInput): GeneratedMock {
     trustedAttempts.set(attempt.questionId, rows);
   }
 
-  const recentDay = Math.floor(now.getTime() / 86_400_000) - MOCK_RECENT_WINDOW_DAYS;
+  const recentCutoff = now.getTime() - MOCK_RECENT_WINDOW_DAYS * 86_400_000;
   const satRecently = (questionId: Id): boolean => {
     const attempts = trustedAttempts.get(questionId) ?? [];
     return attempts.some((attempt) => {
       const time = Date.parse(attempt.createdAt);
-      return Number.isFinite(time) && time / 86_400_000 >= recentDay;
+      return Number.isFinite(time) && time >= recentCutoff;
     });
   };
   const recentlySatCount = bank.filter((question) => satRecently(question.id)).length;
