@@ -19,6 +19,7 @@ import { syncWireIdValue } from "@/data/sync-contract";
 import { SubjectPicker } from "./SubjectPicker";
 import { OnboardingSchoolStep } from "./OnboardingSchoolStep";
 import { OnboardingExamDatesStep } from "./OnboardingExamDatesStep";
+import { OnboardingIntro } from "./OnboardingIntro";
 
 // ---------------------------------------------------------------------------
 // First screen. Not a dialog over the app — the app itself waits (AppShell
@@ -135,6 +136,9 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
   const [yearGroup, setYearGroup] = useState<YearGroup | undefined>(undefined);
   const [unit4Option, setUnit4Option] = useState<Unit4Option | undefined>(undefined);
   const [showReference, setShowReference] = useState(false);
+  // The three intro screens play once, before the first setup question; a
+  // returning profile with a saved draft goes straight to its answers.
+  const [introDone, setIntroDone] = useState(false);
   const [draftReady, setDraftReady] = useState(false);
   const [draftOwner, setDraftOwner] = useState<string | null>(null);
   const [restoredDraft, setRestoredDraft] = useState(false);
@@ -474,6 +478,8 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
     // finish reads this render's choices; it runs once when the store arrives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finishQueued, actions]);
+
+  if (!introDone && !restoredDraft) return <OnboardingIntro onDone={() => setIntroDone(true)} />;
 
   return (
     <div
