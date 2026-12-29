@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { completeOnboarding } from "./helpers";
+import { completeOnboarding, waitForOnboarding } from "./helpers";
 
 interface SeededCard {
   id: string;
@@ -41,7 +41,7 @@ async function seedSiblingCards(page: import("@playwright/test").Page): Promise<
 
 test("a study round keeps one card per shared spec point, not the cloze twin", async ({ page }) => {
   await page.goto("/");
-  await page.getByText("Revision that knows what to do next").waitFor({ state: "visible", timeout: 60_000 });
+  await waitForOnboarding(page);
   await completeOnboarding(page, { subjectNames: ["Biology"], skipExamDates: true });
   await seedSiblingCards(page);
   await page.goto("/study?q=tag:sibling-fixture&mode=test");

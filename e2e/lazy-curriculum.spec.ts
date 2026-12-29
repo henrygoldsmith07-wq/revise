@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { completeOnboarding } from "./helpers";
+import { completeOnboarding, waitForOnboarding } from "./helpers";
 
 // Reference subjects' topic trees load on demand. A learner enrolled only on a
 // WJEC flagship never downloads OCR Chemistry's topics at boot; opening a link
@@ -8,7 +8,7 @@ import { completeOnboarding } from "./helpers";
 
 test("a link to a subject the learner does not study loads that subject's topics", async ({ page }) => {
   await page.goto("/");
-  await page.getByText("Revision that knows what to do next").waitFor({ state: "visible", timeout: 60_000 });
+  await waitForOnboarding(page);
   await completeOnboarding(page, { board: "WJEC", subjectNames: ["Physics"], skipExamDates: true });
   await expect(page.locator("main#main")).toBeVisible({ timeout: 60_000 });
 

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { completeOnboarding } from "./helpers";
+import { completeOnboarding, waitForOnboarding } from "./helpers";
 
 /**
  * Quizlet offers a 25:00 Pomodoro with a Start button; Anki's Aura add-on
@@ -10,7 +10,7 @@ import { completeOnboarding } from "./helpers";
  */
 test("a focus timer can be started, paused, resumed after reload and reset", async ({ page }) => {
   await page.goto("/");
-  await page.getByText("Revision that knows what to do next").waitFor({ state: "visible", timeout: 60_000 });
+  await waitForOnboarding(page);
   await completeOnboarding(page, { subjectNames: ["Biology"], skipExamDates: true });
 
   await page.goto("/study");

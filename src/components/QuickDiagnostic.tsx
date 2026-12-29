@@ -281,21 +281,36 @@ export function QuickDiagnostic({ subjectId, autoStart = false, practiceTier: fo
     return (
       <Panel className="space-y-3">
         <p className="text-sm text-ink3">Revise does not have enough reviewed, unseen questions across different topics to run a reliable quick check in this subject yet, so it will not guess where to start. Practice is still available.</p>
-        <ButtonLink href={`/practice?subject=${encodeURIComponent(subjectId)}`} variant="primary">Practise this subject</ButtonLink>
+        <ButtonLink href={`/practice?subject=${encodeURIComponent(subjectId)}`} variant="primary" className="btn-pill min-h-[3rem] px-6">Practise this subject</ButtonLink>
       </Panel>
     );
   }
   if (!started) {
     return (
-      <Panel className="space-y-3">
+      <Panel className="space-y-4 rounded-cardlg p-5 sm:p-7">
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[13px] font-semibold text-speak">Quick check</p>
+            <p className="mt-1.5 text-[17px] font-semibold leading-snug text-ink">
+              {countLabel(selection.items.length, "question")} across {countLabel(new Set(selection.items.map((i) => i.topicId)).size, "topic")}
+            </p>
+          </div>
+          {selection.minutes > 0 ? (
+            <p className="shrink-0 text-right leading-none" aria-label={`About ${selection.minutes} minutes`}>
+              <span className="text-[2.5rem] font-extrabold tracking-[-0.04em] tabular-nums text-ink">{selection.minutes}</span>
+              <span className="ml-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink3">min</span>
+            </p>
+          ) : null}
+        </div>
         {selection.practiceTier ? (
-          <p className="rounded-lg border border-review/40 bg-reviewsoft px-3 py-2 text-xs font-medium text-ink" role="note">
+          <p className="rounded-cardlg border border-review/40 bg-reviewsoft px-3.5 py-2.5 text-xs font-medium leading-relaxed text-ink" role="note">
             Practice, not proof: there are not enough reviewed questions for a broad check, so this check uses authored questions and cannot count as evidence.
           </p>
         ) : null}
-        <p className="text-sm text-ink2">{countLabel(selection.items.length, "question")} across {countLabel(new Set(selection.items.map((i) => i.topicId)).size, "topic")}, about {countLabel(selection.minutes, "minute")}. No hints.</p>
-        <p className="text-sm text-ink2">This is an initial signal about where to start, not a predicted grade. You can skip it from Today.</p>
-        {selection.uncovered.length ? <p className="text-xs text-ink3">Not enough reviewed questions to sample: {selection.uncovered.join(", ")}.</p> : null}
+        <p className="text-sm leading-relaxed text-ink2">
+          No hints. This is an initial signal about where to start, not a predicted grade — you can skip it from Today.
+        </p>
+        {selection.uncovered.length ? <p className="text-xs leading-relaxed text-ink3">Not enough reviewed questions to sample: {selection.uncovered.join(", ")}.</p> : null}
         {saveFailure === "start" ? (
           <div role="alert" className="space-y-1">
             <p className="text-sm text-danger">We couldn’t save your quick check.</p>
@@ -305,7 +320,7 @@ export function QuickDiagnostic({ subjectId, autoStart = false, practiceTier: fo
         {savePending ? <p className="text-sm text-ink3" role="status" aria-live="polite">Saving your quick check…</p> : null}
         <Button
           variant="primary"
-          className="min-h-11"
+          className="btn-pill min-h-[3.5rem] w-full text-base font-semibold sm:w-auto sm:px-8"
           disabled={savePending}
           onClick={() => void (saveFailure === "start" ? retrySave() : begin(selection))}
         >

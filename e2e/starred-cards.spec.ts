@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { completeOnboarding } from "./helpers";
+import { completeOnboarding, waitForOnboarding } from "./helpers";
 
 interface SeededCard {
   id: string;
@@ -52,7 +52,7 @@ async function seedOneDueCard(page: Page): Promise<void> {
 
 test("a starred card can be studied on its own and unstarred", async ({ page }) => {
   await page.goto("/");
-  await page.getByText("Revision that knows what to do next").waitFor({ state: "visible", timeout: 60_000 });
+  await waitForOnboarding(page);
   await completeOnboarding(page, { subjectNames: ["Biology"], skipExamDates: true });
   await seedOneDueCard(page);
 

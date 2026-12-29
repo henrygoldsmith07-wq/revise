@@ -19,7 +19,11 @@ import { syncWireIdValue } from "@/data/sync-contract";
 import { SubjectPicker } from "./SubjectPicker";
 import { OnboardingSchoolStep } from "./OnboardingSchoolStep";
 import { OnboardingExamDatesStep } from "./OnboardingExamDatesStep";
-import { OnboardingIntro } from "./OnboardingIntro";
+import dynamic from "next/dynamic";
+
+// The three intro screens play once and only on the onboarding route; a
+// dynamic chunk keeps them out of the "/" entry bundle (perf:budget).
+const OnboardingIntro = dynamic(() => import("./OnboardingIntro").then((m) => m.OnboardingIntro), { ssr: false });
 
 // ---------------------------------------------------------------------------
 // First screen. Not a dialog over the app — the app itself waits (AppShell
@@ -483,7 +487,7 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
 
   return (
     <div
-      className="min-h-dvh bg-bg flex items-center justify-center p-4"
+      className="min-h-dvh bg-bg"
       onClickCapture={() => {
         draftTouched.current = true;
         draftTouchedUserId.current = actions?.userId ?? null;
@@ -493,37 +497,39 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
         draftTouchedUserId.current = actions?.userId ?? null;
       }}
     >
-      <div className="w-full max-w-xl space-y-4 app-enter motion-safe:app-enter">
-        <header className="text-center space-y-1">
-          <p className="text-[11px] uppercase tracking-wide text-ink3 font-semibold">Welcome</p>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Revision that knows what to do next</h1>
-          <p className="text-sm text-ink2">
-            Tell us your year, where you study and your subjects — Revise works out your board and exam dates, then
-            the plan, flashcards and questions follow. Five short steps, with no account needed. A quick check near
-            the end shows where to start, and you can skip it.
-          </p>
-          {restoredDraft ? <p className="text-xs text-success" role="status">Your saved setup is back. You can change any answer before continuing.</p> : null}
-        </header>
+      <div className="mx-auto w-full max-w-xl px-4 pb-4 pt-6 sm:px-6 sm:pt-10">
+        <div className="app-enter space-y-5">
+          <header className="space-y-1.5 text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink3">Welcome</p>
+            <h1 className="mx-auto max-w-[21rem] text-[1.75rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-ink sm:max-w-none sm:text-4xl">
+              Revision that knows what to do next
+            </h1>
+            <p className="mx-auto max-w-[25rem] text-sm leading-relaxed text-ink3">
+              Five short steps, with no account needed. Revise works out your board and exam dates — a quick check
+              near the end shows where to start, and you can skip it.
+            </p>
+            {restoredDraft ? <p className="text-xs text-success" role="status">Your saved setup is back. You can change any answer before continuing.</p> : null}
+          </header>
 
-        <div>
-          <p className="text-[11px] uppercase tracking-wide text-ink3 font-semibold mb-2" aria-live="polite">
-            Step {phase + 1} of {PHASES.length} · {PHASES[phase]}
-          </p>
-          {/* One segment per step, so the length of the setup is visible at a glance. */}
-          <div
-            className="grid gap-1.5"
-            style={{ gridTemplateColumns: `repeat(${PHASES.length}, minmax(0, 1fr))` }}
-            role="progressbar"
-            aria-valuenow={phase + 1}
-            aria-valuemin={1}
-            aria-valuemax={PHASES.length}
-            aria-label={`Step ${phase + 1} of ${PHASES.length}`}
-          >
-            {PHASES.map((name, step) => (
-              <span key={name} className={cx("h-2 rounded-full transition-colors", step <= phase ? "bg-accent" : "bg-surface2")} />
-            ))}
+          <div>
+            <p className="mb-2 text-xs font-semibold text-ink" aria-live="polite">
+              <span className="text-ink3">Step {phase + 1} of {PHASES.length}</span> · {PHASES[phase]}
+            </p>
+            {/* One segment per step, so the length of the setup is visible at a glance. */}
+            <div
+              className="grid gap-1.5"
+              style={{ gridTemplateColumns: `repeat(${PHASES.length}, minmax(0, 1fr))` }}
+              role="progressbar"
+              aria-valuenow={phase + 1}
+              aria-valuemin={1}
+              aria-valuemax={PHASES.length}
+              aria-label={`Step ${phase + 1} of ${PHASES.length}`}
+            >
+              {PHASES.map((name, step) => (
+                <span key={name} className={cx("h-1.5 rounded-full transition-colors", step <= phase ? "bg-accent" : "bg-line")} />
+              ))}
+            </div>
           </div>
-        </div>
 
         {phase === 0 ? (
           <OnboardingSchoolStep
@@ -544,28 +550,24 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
         ) : null}
 
         {phase === 1 && board ? (
-          <Panel className="space-y-4">
+          <Panel className="space-y-5 rounded-cardlg p-5 sm:p-6">
             <div>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="text-sm font-semibold">Which subjects do you take with {board.name}?</h2>
-                  <p className="text-xs text-ink3 mt-0.5">
-                    Choose every subject you&apos;re sitting. Flagship subjects are authored against the spec;
-                    other subjects reuse that outline and are offered behind an unverified-preview choice.
-                  </p>
+                  <h2 className="text-[1.35rem] font-bold leading-tight tracking-tight text-ink">Which subjects do you take with {board.name}?</h2>
+                  <p className="mt-1 text-sm text-ink3">Pick every subject you&apos;re sitting.</p>
                 </div>
-                <div className="shrink-0 rounded-xl border border-line bg-surface2 px-3 py-2 text-center" aria-live="polite">
-                  <p className="text-lg font-semibold leading-none tabular-nums">{subjectIds.length}</p>
-                  <p className="mt-1 text-[10px] uppercase tracking-wide text-ink3 font-semibold">
-                    {subjectIds.length === 1 ? "subject" : "subjects"} selected
+                <div className="shrink-0 rounded-full border border-line bg-surface2 px-3.5 py-2 text-center" aria-live="polite">
+                  <p className="text-xs font-semibold text-ink2">
+                    <span className="tabular-nums text-ink">{subjectIds.length}</span> {subjectIds.length === 1 ? "subject" : "subjects"} selected
                   </p>
                 </div>
               </div>
 
               {chosenSubjects.length ? (
-                <div className="mt-3 rounded-xl border border-line bg-surface2/60 px-3 py-2.5">
+                <div className="mt-4 rounded-cardlg border border-line bg-surface2/60 px-3.5 py-3">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-[10px] uppercase tracking-wide text-ink3 font-semibold">Your selection</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink3">Your selection</p>
                     <Button size="sm" variant="ghost" className="px-2 py-1 text-[11px]" onClick={() => setSubjectIds([])}>
                       Clear all
                     </Button>
@@ -579,15 +581,15 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
                   </div>
                 </div>
               ) : (
-                <p className="mt-3 rounded-xl border border-dashed border-line bg-surface2/40 px-3 py-2.5 text-xs text-ink3" role="status">
+                <p className="mt-4 rounded-cardlg border border-dashed border-line bg-surface2/40 px-3.5 py-3 text-xs text-ink3" role="status">
                   Start by choosing at least one subject below.
                 </p>
               )}
             </div>
             {flagshipRows.map((row) => (
-              <section key={row.qualificationId} className="rounded-xl border border-line bg-surface2/40 p-3">
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <p className="text-[11px] uppercase tracking-wide text-ink3 font-semibold">
+              <section key={row.qualificationId} className="rounded-cardlg border border-line bg-surface2/50 p-3.5">
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink3">
                     {board.name} {row.level}
                   </p>
                   <p className="text-[11px] text-ink3 tabular-nums">
@@ -606,7 +608,7 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
             {hiddenReferenceCount > 0 ? (
               showReference ? (
                 referenceRows.map((row) => (
-                  <section key={`ref-${row.qualificationId}`} className="rounded-xl border border-line bg-surface2/40 p-3">
+                  <section key={`ref-${row.qualificationId}`} className="rounded-cardlg border border-line bg-surface2/50 p-3.5">
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <p className="text-[11px] uppercase tracking-wide text-ink3 font-semibold">
                         Unverified preview &mdash; {board.name} {row.level}
@@ -638,7 +640,7 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
               ) : (
                 <button
                   type="button"
-                  className="w-full rounded-xl border border-dashed border-line bg-surface2/40 px-3 py-3 text-left text-sm text-ink2 hover:text-ink"
+                  className="w-full rounded-cardlg border border-dashed border-line bg-surface2/40 px-4 py-3.5 text-left text-sm text-ink2 hover:text-ink"
                   onClick={() => setShowReference(true)}
                 >
                   <span className="font-semibold">Show {hiddenReferenceCount} more subjects — unverified preview</span>
@@ -666,19 +668,20 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
         ) : null}
 
         {phase === 3 ? (
-          <Panel className="space-y-3">
-            <h2 className="text-sm font-semibold">Start with a short diagnostic?</h2>
-            <p className="text-xs text-ink3">
-              A 5–10 minute quick check can help you choose where to start. Reviewed questions count
-              as evidence; if there are not enough, Revise may offer authored questions labelled
-              “practice, not proof”. It is not a grade and never tests everything.
-            </p>
-            <ul className="space-y-2" role="radiogroup" aria-label="Diagnostic choice">
+          <Panel className="space-y-4 rounded-cardlg p-5 sm:p-6">
+            <div>
+              <h2 className="text-[1.35rem] font-bold leading-tight tracking-tight text-ink">Start with a short diagnostic?</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink3">
+                A 5–10 minute check so Revise can pick your first step. No hints, not a grade, and it never tests
+                everything — anything unreviewed is labelled practice, not proof.
+              </p>
+            </div>
+            <ul className="space-y-2.5" role="radiogroup" aria-label="Diagnostic choice">
               <li>
                 <label
                   className={cx(
-                    "w-full text-left card px-4 py-3 min-h-[3.5rem] flex items-start gap-3 cursor-pointer",
-                    diagnosticChoice === "quick" ? "border-ink3 bg-surface2" : "hover:border-ink3",
+                    "flex min-h-[4rem] w-full cursor-pointer items-start gap-3 rounded-cardlg border px-4 py-3.5 text-left transition-colors",
+                    diagnosticChoice === "quick" ? "border-accent bg-accentsoft" : "border-line hover:border-ink3",
                   )}
                 >
                   <input
@@ -690,16 +693,16 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
                     className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]"
                   />
                   <span>
-                    <span className="block text-sm font-medium text-ink">Yes — find where I should start</span>
-                    <span className="block text-xs text-ink3 mt-0.5">Recommended. About 5–10 minutes, then a suggested next step.</span>
+                    <span className="block text-[15px] font-semibold leading-snug text-ink">Yes — find where I should start</span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-ink3">Recommended. About 5–10 minutes, then a suggested next step.</span>
                   </span>
                 </label>
               </li>
               <li>
                 <label
                   className={cx(
-                    "w-full text-left card px-4 py-3 min-h-[3.5rem] flex items-start gap-3 cursor-pointer",
-                    diagnosticChoice === "skip" ? "border-ink3 bg-surface2" : "hover:border-ink3",
+                    "flex min-h-[4rem] w-full cursor-pointer items-start gap-3 rounded-cardlg border px-4 py-3.5 text-left transition-colors",
+                    diagnosticChoice === "skip" ? "border-accent bg-accentsoft" : "border-line hover:border-ink3",
                   )}
                 >
                   <input
@@ -711,21 +714,21 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
                     className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]"
                   />
                   <span>
-                    <span className="block text-sm font-medium text-ink">Skip for now</span>
-                    <span className="block text-xs text-ink3 mt-0.5">Start revising directly. You can run the check later from Today.</span>
+                    <span className="block text-[15px] font-semibold leading-snug text-ink">Skip for now</span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-ink3">Start revising directly. You can run the check later from Today.</span>
                   </span>
                 </label>
               </li>
             </ul>
             {flagshipChosen.length ? (
-              <p className="text-xs text-ink2" role="status">
+              <p className="text-xs leading-relaxed text-ink3" role="status">
                 {flagshipChosen.length === subjectIds.length
                   ? "Flagship subjects have authored question banks. If reviewed questions are not available, the check is labelled practice, not proof."
                   : `Flagship: ${flagshipChosen.map((id) => getSubject(id)?.name ?? id).join(", ")} use reviewed questions where available; any unreviewed practice is labelled.`}
               </p>
             ) : null}
             {referenceChosen.length ? (
-              <p className="text-xs text-ink3" role="note">
+              <p className="text-xs leading-relaxed text-ink3" role="note">
                 Reference subjects ({referenceChosen.map((id) => getSubject(id)?.name ?? id).join(", ")}) are good for
                 practice, but unreviewed questions cannot provide trusted evidence — Revise will say so rather than guess.
               </p>
@@ -734,9 +737,9 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
         ) : null}
 
         {phase === 4 ? (
-          <Panel className="space-y-3">
-            <h2 className="text-sm font-semibold">Your first step is ready</h2>
-            <p className="text-sm text-ink2">
+          <Panel className="space-y-4 rounded-cardlg p-5 sm:p-6">
+            <h2 className="text-[1.35rem] font-bold leading-tight tracking-tight text-ink">Your first step is ready</h2>
+            <p className="text-sm leading-relaxed text-ink2">
               {deepLink
                 ? diagnosticChoice === "quick"
                   ? "Revise will take you to the page you opened. You can run the quick check any time from Today."
@@ -747,9 +750,9 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
                     : "Revise will start with a quick check. Reviewed answers can count as evidence; any unreviewed practice is labelled and cannot prove your skill."
                   : "Revise already has a first step waiting on Today — and you can run the quick check any time to sharpen it."}
             </p>
-            <div className="rounded-xl border border-line bg-surface2/60 px-3 py-2.5">
-              <p className="text-[11px] uppercase tracking-wide text-ink3 font-semibold">What happens next</p>
-              <ol className="mt-1.5 space-y-1 text-xs text-ink2 list-decimal pl-4">
+            <div className="rounded-cardlg border border-line bg-surface2/60 p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink3">What happens next</p>
+              <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-[13px] leading-relaxed text-ink2">
                 <li>{deepLink ? "Open the page you chose; the quick check and Today are there when you want them." : diagnosticChoice === "quick" ? "Answer a few short questions with no hints; unreviewed practice is labelled." : "Open Today and start the recommended step."}</li>
                 <li>{deepLink ? "See what counts as evidence, and what Revise can and cannot prove yet." : "See what Revise found, what counts as evidence, and why it suggested the next step."}</li>
                 <li>Mistakes can lead to targeted repair. Proof needs a later, unseen, reviewed question.</li>
@@ -763,16 +766,29 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
         {/* The way on stays in reach on a phone as a solid docked bar (the same
             grammar as the diagnostic's sticky footer), so content scrolls under
             a deliberate surface instead of through a floating button. */}
-        <div className={cx("flex gap-2 sticky bottom-3 z-20 card card-2 p-2 bg-surface elev-nav", onFinalPhase && "flex-col sm:flex-row")}>
+        <div
+          className={cx(
+            "sticky bottom-3 z-20 flex gap-2 border border-line bg-surface p-2 elev-nav",
+            onFinalPhase ? "flex-col rounded-cardlg sm:flex-row sm:rounded-full" : "rounded-full",
+          )}
+        >
           {phase > 0 ? (
-            <Button className="min-h-[3rem]" disabled={saving} onClick={() => { setSaveError(null); setPhase(phase - 1); }}>
+            <button
+              type="button"
+              className="press min-h-[3.25rem] rounded-full bg-surface2 px-5 text-[0.95rem] font-semibold text-ink2 hover:text-ink disabled:opacity-50"
+              disabled={saving}
+              onClick={() => {
+                setSaveError(null);
+                setPhase(phase - 1);
+              }}
+            >
               Back
-            </Button>
+            </button>
           ) : null}
           {!onFinalPhase ? (
-            <Button
-              variant="primary"
-              className="flex-1 min-h-[3rem]"
+            <button
+              type="button"
+              className="press min-h-[3.25rem] flex-1 rounded-full bg-accent px-5 text-[0.95rem] font-semibold text-onaccent elev-card disabled:bg-accentsoft disabled:text-ink3"
               disabled={!canContinue}
               onClick={() => {
                 completedPhases.current.add(phase);
@@ -780,12 +796,12 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
               }}
             >
               Continue
-            </Button>
+            </button>
           ) : null}
           {onFinalPhase ? (
-            <Button
-              variant="primary"
-              className="flex-1 min-h-[3rem]"
+            <button
+              type="button"
+              className="press min-h-[3.25rem] flex-1 rounded-full bg-accent px-5 text-[0.95rem] font-semibold text-onaccent elev-card disabled:bg-accentsoft disabled:text-ink3"
               disabled={saving || !canContinue}
               onClick={requestFinish}
             >
@@ -800,8 +816,9 @@ export function OnboardingFlow({ actions, onDone }: { actions: OnboardingActions
                     : missingDates.length
                       ? "Build my plan without all dates"
                       : "Build my plan"}
-            </Button>
+            </button>
           ) : null}
+        </div>
         </div>
       </div>
     </div>

@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { completeOnboarding } from "./helpers";
+import { completeOnboarding, waitForOnboarding } from "./helpers";
 
 async function onboard(page: Page) {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByText("Revision that knows what to do next").waitFor({ state: "visible", timeout: 60_000 });
+  await waitForOnboarding(page);
   await completeOnboarding(page, { board: "WJEC", subjectNames: ["Physics"], skipExamDates: true });
 }
 

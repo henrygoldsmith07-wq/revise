@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { completeOnboarding } from "./helpers";
+import { completeOnboarding, waitForOnboarding } from "./helpers";
 
 // A learner's own labelled diagram (image occlusion): photograph a figure,
 // tap numbered points onto it, name them, and the card then works in
@@ -7,7 +7,7 @@ import { completeOnboarding } from "./helpers";
 
 test("a learner builds a diagram card from their own image and labels it in Label a diagram", async ({ page }) => {
   await page.goto("/");
-  await page.getByText("Revision that knows what to do next").waitFor({ state: "visible", timeout: 60_000 });
+  await waitForOnboarding(page);
   await completeOnboarding(page, { subjectNames: ["Biology"], skipExamDates: true });
   await expect(page.locator("main#main")).toBeVisible({ timeout: 60_000 });
 

@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { waitForOnboarding } from "./helpers";
 
 test("subject picker shows clear multi-select state during onboarding", async ({ page }) => {
   await page.goto("/");
-  await page.getByText("Revision that knows what to do next").waitFor({ state: "visible", timeout: 60_000 });
+  await waitForOnboarding(page);
 
   await page.getByRole("button", { name: /AQA/i }).first().click();
   await page.getByRole("button", { name: /Continue/i }).click();
@@ -32,7 +33,7 @@ test("subject picker shows clear multi-select state during onboarding", async ({
 
 test("flagship subjects are offered without an unverified-preview detour", async ({ page }) => {
   await page.goto("/");
-  await page.getByText("Revision that knows what to do next").waitFor({ state: "visible", timeout: 60_000 });
+  await waitForOnboarding(page);
 
   await page.getByRole("button", { name: /WJEC/i }).first().click();
   await page.getByRole("button", { name: /Continue/i }).click();

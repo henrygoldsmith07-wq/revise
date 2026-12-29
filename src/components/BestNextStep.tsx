@@ -55,15 +55,21 @@ export function BestNextStep({ action, plan }: { action: RevisionAction; plan: R
   return (
     <section aria-label="What to do now" className="grid gap-4">
       <div className="min-w-0">
-        {/* One eyebrow line: what this is, and how long; state pills follow it. */}
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="today-focus-eyebrow text-sm font-semibold text-speak">
-            Do this now <span className="font-medium text-ink3 tabular-nums">· {focus.duration}</span>
-          </p>
-          {action.proofStatus && action.proofStatus !== "not-checked" ? <Pill tone={TONE[action.proofStatus]}>{LEARNER_STATE_LABEL[action.proofStatus]}</Pill> : null}
-          {isProof ? <Pill tone="review">Proof check</Pill> : null}
+        {/* One eyebrow line, with the time as the card's big numeral; state pills follow it. */}
+        <div className="flex items-end justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <p className="today-focus-eyebrow text-[13px] font-semibold text-speak">Do this now</p>
+            {action.proofStatus && action.proofStatus !== "not-checked" ? <Pill tone={TONE[action.proofStatus]}>{LEARNER_STATE_LABEL[action.proofStatus]}</Pill> : null}
+            {isProof ? <Pill tone="review">Proof check</Pill> : null}
+          </div>
+          {action.minutes > 0 ? (
+            <p className="shrink-0 text-right leading-none" aria-label={`About ${Math.round(action.minutes)} minutes`}>
+              <span className="text-[2.5rem] font-extrabold tracking-[-0.04em] tabular-nums text-ink">{Math.round(action.minutes)}</span>
+              <span className="ml-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink3">min</span>
+            </p>
+          ) : null}
         </div>
-        <h2 className="mt-2 text-xl font-semibold tracking-tight text-ink sm:mt-3 sm:text-3xl">{focus.title}</h2>
+        <h2 className="mt-2 text-[1.9rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink sm:text-4xl">{focus.title}</h2>
         {/* The engine's titles name the topic or the subject; the subline only
             earns its line when it adds something the title has not said. */}
         {(() => {
@@ -87,7 +93,7 @@ export function BestNextStep({ action, plan }: { action: RevisionAction; plan: R
           href={focus.cta.href}
           variant="primary"
           size="md"
-          className="mt-4 min-h-[3rem] w-full text-base sm:w-auto"
+          className="btn-pill mt-5 min-h-[3.5rem] w-full text-base font-semibold sm:w-auto sm:px-8"
           onClick={() => {
             void recordFunnel("recommendation_accepted", action.id);
             captureProductEvent("recommendation.accepted", { kind: action.type, minutes: Math.ceil(action.minutes) });
@@ -112,7 +118,7 @@ export function BestNextStep({ action, plan }: { action: RevisionAction; plan: R
             Skip, just start revising
           </Button>
         ) : null}
-        <p className="mt-3 max-w-2xl text-sm text-ink2">{focus.why}</p>
+        <p className="mt-5 max-w-2xl border-t border-line pt-4 text-[13px] leading-5 text-ink2">{focus.why}</p>
         {strength ? <p className="mt-1 max-w-2xl text-xs text-ink3">{strength}</p> : null}
         <details className="mt-4 max-w-2xl">
           <summary className="cursor-pointer select-none text-sm font-medium text-ink2 min-h-11 inline-flex items-center">Why this?</summary>
