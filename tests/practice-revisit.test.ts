@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildMarkRecovery, PRACTICE_REVISIT_MAX_DAYS } from "@/domain/mark-recovery";
 import { rankRevisionActions } from "@/domain/revision-engine";
 import { unseenSupplyByTopic } from "@/domain/supply";
@@ -38,6 +38,25 @@ function plan(attempts: Attempt[], day: number, bank: Question[] = questions, mi
     }),
   };
 }
+
+describe("practice revisit dates in Europe/London just after midnight (BST)", () => {
+  let previous: string | undefined;
+  beforeAll(() => {
+    previous = process.env.TZ;
+    process.env.TZ = "Europe/London";
+  });
+  afterAll(() => {
+    if (previous === undefined) delete process.env.TZ;
+    else process.env.TZ = previous;
+  });
+
+  it("names the local day the spaced check opens, not the UTC day before it", () => {
+    const fixBeforeMidnight = mkAttempt("fix-bst", "physics-circuits-2", 3, 3, at(START, 0, 23.5), { subjectId: PHY, topicIds: ["circuits"] });
+    const { plan: p } = plan([lossAttempt, fixBeforeMidnight], 2);
+    const waiting = p.deferred.find((d) => d.action.id.endsWith(":practice-revisit"));
+    expect(waiting?.reason).toBe("Waiting for the delay to pass: recovered in practice, so Revise brings it back for a spaced check from 2026-10-05.");
+  });
+});
 
 describe("practice revisit schedule (mark recovery)", () => {
   it("schedules the first spaced check three days after a recovery on unreviewed questions", () => {
