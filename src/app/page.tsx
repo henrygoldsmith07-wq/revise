@@ -29,6 +29,13 @@ import { todayLocal } from "@/domain/local-date";
 // larger client chunk than Today needs for its bounded review action. Load it
 // after the shell hydrates so the home route stays quick while the path still
 // appears in the same screen.
+// Secondary panels sit in the collapsed "Plan, pace and outlook" section: load
+// them as chunks so the Today entry stays under its perf:budget.
+const ExamOutlook = dynamic(() => import("@/components/ExamOutlook").then((m) => m.ExamOutlook), { ssr: false });
+const CommandCentreCard = dynamic(() => import("@/components/CommandCentreCard").then((m) => m.CommandCentreCard), { ssr: false });
+const TodayOverview = dynamic(() => import("@/components/TodayOverview").then((m) => m.TodayOverview), { ssr: false });
+const SundayPlan = dynamic(() => import("@/components/SundayPlan").then((m) => m.SundayPlan), { ssr: false });
+
 const TodayRoadmap = dynamic(() => import("@/components/TodayRoadmap"), {
   ssr: false,
   loading: () => <TodayRoadmapLoading />,
