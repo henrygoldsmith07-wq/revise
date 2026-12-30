@@ -7,22 +7,18 @@ import { forecastUntouched } from "@/domain/pace-forecast";
 import { AdaptiveSessionHero } from "@/components/AdaptiveSessionHero";
 import { PaceForecastLine } from "@/components/PaceForecast";
 import { LazyBoundary } from "@/components/LazyBoundary";
-import { ExamOutlook } from "@/components/ExamOutlook";
 import { CountdownPhaseBanner } from "@/components/CountdownPhaseBanner";
 import { PhaseEntryNotice } from "@/components/PhaseEntryNotice";
 import { useStoreFields } from "@/state/store";
 import { ButtonLink, Skeleton } from "@/components/ui";
 import { ResumeRevisionCard } from "@/components/ResumeRevisionCard";
 import { BestNextStep } from "@/components/BestNextStep";
-import { CommandCentreCard } from "@/components/CommandCentreCard";
 import { useRevisionPlan } from "@/components/recovery-evidence";
 import { todayPick } from "@/domain/today-pick";
 import { checkpointHasProgress, checkpointLeadsToday } from "@/domain/revision-checkpoint";
 import { WeekLine } from "@/components/RecoverySummary";
 import { StudyWeek } from "@/components/StudyWeek";
 import { ExamDateNudge } from "@/components/ExamDateNudge";
-import { TodayOverview } from "@/components/TodayOverview";
-import { SundayPlan } from "@/components/SundayPlan";
 import { todayLocal } from "@/domain/local-date";
 
 // The roadmap derives lessons from the authored curriculum, which is a much
