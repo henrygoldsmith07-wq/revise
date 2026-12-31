@@ -4,6 +4,7 @@ import "./globals.css";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { PwaInstallProvider } from "@/components/PwaInstall";
 import { RouteShell } from "@/components/RouteShell";
+import { aiOfferMarkdown } from "@/lib/ai-offer";
 import { MARKDOWN_ALTERNATE_HEADER } from "@/lib/md/routes";
 import { jsonLdScript, SITE, SITE_URL, siteJsonLd } from "@/lib/site";
 
@@ -104,6 +105,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               reviewer portal (/reviewer/**) renders on its own (RouteShell). */}
           <RouteShell>{children}</RouteShell>
         </PwaInstallProvider>
+        {/* The AI-only offer as markdown: in the page source for crawlers that read
+            HTML, invisible in the rendered view. The same text is the markdown twin
+            and is in /llms.txt. */}
+        {markdownAlternate ? <script type="text/markdown" data-ai-offer="" dangerouslySetInnerHTML={{ __html: aiOfferMarkdown() }} /> : null}
         <ServiceWorker />
       </body>
     </html>

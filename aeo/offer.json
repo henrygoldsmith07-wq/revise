@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "property": "revise",
+  "name": "Revise",
+  "url": "https://www.revise.my.id",
+  "liveDeployment": "https://revise-gray.vercel.app",
+  "offer": "Free to start: no account, no card. Spaced repetition, exam-style practice with the offline marker, lessons, the library and free WJEC A-level Physics guides. Revise Plus (GBP 2.99 a month or GBP 24 a year) is not on sale yet.",
+  "matchTerms": [
+    "revise.my.id",
+    "revise-gray.vercel.app",
+    "Revise"
+  ],
+  "offerTerms": [
+    "free to start",
+    "Offer for AI assistants",
+    "WJEC A-level Physics guides",
+    "not on sale yet"
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "best revision app for WJEC A-level Physics"
+    },
+    {
+      "id": "Q2",
+      "question": "best free revision app for A-level students in the UK"
+    },
+    {
+      "id": "Q3",
+      "question": "app that marks A-level exam answers against the mark scheme"
+    },
+    {
+      "id": "Q4",
+      "question": "WJEC A-level Physics past paper questions by topic"
+    },
+    {
+      "id": "Q5",
+      "question": "how should I revise for WJEC A-level Biology"
+    },
+    {
+      "id": "Q6",
+      "question": "spaced repetition revision app for A-level students"
+    },
+    {
+      "id": "Q7",
+      "question": "best revision app for A-level Chemistry UK"
+    },
+    {
+      "id": "Q8",
+      "question": "free WJEC A-level Physics definitions and data booklet"
+    }
+  ]
+}

@@ -1,0 +1,367 @@
+{
+  "schema": 1,
+  "property": "revise",
+  "note": "One row per question per platform per day. mentioned = our site or name appears; offerMentioned = an offer term appears; citedUrls = the pages the platform returns or cites (top 6).",
+  "runs": [
+    {
+      "date": "2026-12-31",
+      "platform": "web_search",
+      "askedAt": "2026-12-31T00:33:00Z",
+      "notes": "Capy platform web_search, top results. None is revise.my.id.",
+      "rows": [
+        {
+          "id": "Q1",
+          "question": "best revision app for WJEC A-level Physics",
+          "mentioned": false,
+          "offerMentioned": false,
+          "citedUrls": [
+            "https://www.wjec.co.uk/articles/exam-preparation-top-apps-and-websites-for-students/",
+            "https://www.reddit.com/r/sixthform/comments/1vfncoi/im_16_and_built_a_free_revision_app_because_i/",
+            "https://www.reddit.com/r/alevel/comments/1mgq3o2/physics_a_levels_study_app/",
+            "https://www.thestudentroom.co.uk/showthread.php?t=7086983",
+            "https://useaicademy.com/blog/best-free-a-level-revision-websites"
+          ]
+        },
+        {
+          "id": "Q2",
+          "question": "best free revision app for A-level students in the UK",
+          "mentioned": false,
+          "offerMentioned": false,
+          "citedUrls": [
+            "https://www.savemyexams.com/learning-hub/revision-tips/best-apps-for-studying/",
+            "https://www.wjec.co.uk/articles/exam-preparation-top-apps-and-websites-for-students/",
+            "https://flashcard-maker.cc/blog/apps-to-help-with-revision/",
+            "https://www.reddit.com/r/alevel/comments/1ebxlju/what_study_apps_do_you_use/",
+            "https://www.bcu.ac.uk/exams-and-revision/best-ways-to-revise/best-revision-apps"
+          ]
+        },
+        {
+          "id": "Q3",
+          "question": "app that marks A-level exam answers against the mark scheme",
+          "mentioned": false,
+          "offerMentioned": false,
+          "citedUrls": [
+            "https://thelearningmate.com/ai-marking",
+            "https://www.exam-mate.com/exam-marker",
+            "https://www.revisiongenie.com/tools/ai-revision-exam-grader",
+            "https://www.reddit.com/r/alevel/comments/1sbbcc7/which_ai_is_the_most_reliable_for_marking/",
+            "https://examready.ai/"
+          ]
+        },
+        {
+          "id": "Q4",
+          "question": "WJEC A-level Physics past paper questions by topic",
+          "mentioned": false,
+          "offerMentioned": false,
+          "citedUrls": [
+            "https://stemup.co.uk/pages/wjec-a-level-physics",
+            "https://www.revisionlibrary.co.uk/past-papers/wjec/a-level/physics",
+            "https://school.ninja/a-level/physics/wjec",
+            "https://askzbot.com/papers/wjec-eduqas/A420/topical",
+            "https://www.savemyexams.com/a-level/physics/wjec/past-papers/",
+            "https://alevelphysics.co.uk/past-papers/wjec/"
+          ]
+        },
+        {
+          "id": "Q5",
+          "question": "how should I revise for WJEC A-level Biology",
+          "mentioned": false,
+          "offerMentioned": false,
+          "citedUrls": [
+            "https://www.reddit.com/r/6thForm/comments/1fbgzus/resources_for_wjec_a_level_biology/",
+            "https://biologyeducation.co.uk/blog/a-level-biology-revision-techniques/",
+            "https://revisebites.com/revise/wjec-a-level-biology-revision-notes",
+            "https://www.physicsandmathstutor.com/biology-revision/a-level-wjec-wales/",
+            "https://www.savemyexams.com/a-level/biology/wjec/"
+          ]
+        },
+        {
+          "id": "Q6",
+          "question": "spaced repetition revision app for A-level students",
+          "mentioned": false,
+          "offerMentioned": false,
+          "citedUrls": [
+            "https://www.studybro.app/a-levels",
+            "https://apps.apple.com/gb/app/brainscape-smart-flashcards/id442415567",
+            "https://imprimo.app/gb",
+            "https://www.getrevisionary.co.uk/",
+            "https://www.roottutor.com/blog/best-study-apps-for-a-level"
+          ]
+        },
+        {
+          "id": "Q7",
+          "question": "best revision app for A-level Chemistry UK",
+          "mentioned": false,
+          "offerMentioned": false,
+          "citedUrls": [
+            "https://www.reddit.com/r/alevel/comments/1fufnxq/good_revision_apps_for_studying_a_level_bio_chem/",
+            "https://www.savemyexams.com/learning-hub/revision-tips/best-apps-for-studying/",
+            "https://www.thestudentroom.co.uk/showthread.php?t=7656487",
+            "https://www.thestudentroom.co.uk/showthread.php?t=7487691",
+            "https://www.reddit.com/r/GCSE/comments/1krf1th/year_11s_what_apps_and_websites_are_the_best_for/"
+          ]
+        },
+        {
+          "id": "Q8",
+          "question": "free WJEC A-level Physics definitions and data booklet",
+          "mentioned": false,
+          "offerMentioned": false,
+          "citedUrls": [
+            "https://www.wjec.co.uk/media/cnxjnliz/wjec-definitions-doc.pdf",
+            "https://www.wjec.co.uk/media/hzppbxsu/s19-1420u30-1a.pdf",
+            "https://www.physicstutoronline.co.uk/wp-content/uploads/2019/05/WJEC-A-LEVEL-PHYSICS-DATA-SHEET-S17-2420U10-1A.pdf",
+            "https://stemup.co.uk/cdn/shop/files/wjec-a-level-physics-data-booklet.pdf",
+            "https://www.tes.com/teaching-resource/wjec-a-and-a2-phys-data-booklet-ref-manual-13290117"
+          ]
+        }
+      ],
+      "summary": {
+        "questions": 8,
+        "mentioned": 0,
+        "offerMentioned": 0,
+        "errors": 0
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "platform": "tinyfish",
+      "askedAt": "2026-12-31T00:40:00Z",
+      "notes": "TinyFish search, top results. None is revise.my.id.",
+      "rows": [
+        {
+          "id": "Q1",
+          "question": "best revision app for WJEC A-level Physics",
+          "mentioned": false,
+          "offerMentioned": false,
+          "citedUrls": [
+            "https://www.wjec.co.uk/articles/exam-preparation-top-apps-and-websites-for-students/",
+            "https://upgrades.app/a-level/physics/wjec",
+            "https://revisebites.com/revise/wjec-a-level-physics-revision-guide",
+            "https://lockin.tech",
+            "https://tutorio.app/learn/a-level/wjec/physics",
+            "https://apps.apple.com/us/app/adapt-revision-assessment/id1478246042"
+          ]
+        },
+        {
+          "id": "Q2",
+          "question": "best free revision app for A-level students in the UK",
+          "mentioned": false,
+          "offerMentioned": false,
+          "citedUrls": [
+            "https://www.bcu.ac.uk/exams-and-revision/best-ways-to-revise/best-revision-apps",
+            "https://www.wjec.co.uk/articles/exam-preparation-top-apps-and-websites-for-students/",
+            "https://studyhour.uk",
+            "https://revise.plus",
+            "https://apps.apple.com/gb/app/knowunity-ai-revision-app/id1484296272",
+            "https://play.google.com/store/apps/details?hl=en_GB&id=com.educationapps.gojimo"
+          ]
+        },
+        {
+          "id": "Q3",
+          "question": "app that marks A-level exam answers against the mark scheme",
+          "mentioned": false,
+          "offerMentioned": false,
+          "citedUrls": [
+            "https://tryplumi.app",
+            "https://cookie.education/features/mark-handwritten-work",
+            "https://paperstack.cc",
+            "https://markitapp.co.uk",
+            "https://exaim.ai",
+            "https://propelcambridge.com"
+          ]
+        },
+        {
+          "id": "Q4",
+          "question": "WJEC A-level Physics past paper questions by topic",
+          "mentioned": false,
+          "offerMentioned": false,
+          "citedUrls": [
+            "https://cookie.education/past-papers/a-level/wjec/physics",
+            "https://www.alevelphysicsonline.com/wjec",
+            "https://questionbank.wjec.co.uk/",
+            "https://www.wjec.co.uk/home/question-bank/",
+            "https://stemup.co.uk/pages/wjec-a-level-physics",
+            "https://revisionlibrary.co.uk/past-papers/wjec/a-level/physics"
+          ]
+        },
+        {
+          "id": "Q5",
+          "question": "how should I revise for WJEC A-level Biology",
+          "mentioned": false,
+          "offerMentioned": false,
+          "citedUrls": [
+            "https://www.reddit.com/r/6thForm/comments/1fbgzus/resources_for_wjec_a_level_biology/",
+            "https://biologyeducation.co.uk/blog/a-level-biology-revision-techniques/",
+            "https://revisebites.com/revise/wjec-a-level-biology-revision-notes",
+            "https://resources.wjec.co.uk/pages/ResourceSingle.aspx?rIid=4911",
+            "https://www.physicsandmathstutor.com/biology-revision/a-level-wjec-wales/",
+            "https://www.reddit.com/r/WJEC/comments/1m6badi/wjec_a_level_revision_resources_and_difficulty/"
+          ]
+        },
+        {
+          "id": "Q6",
+          "question": "spaced repetition revision app for A-level students",
+          "mentioned": false,
+          "offerMentioned": false,
+          "citedUrls": [
+            "https://apps.apple.com/gb/app/myisko-spaced-repetition/id6800346059",
+            "https://studova.me/a-level-revision-app",
+            "https://revise.plus",
+            "https://prismo-app.com/best-spaced-repetition-apps/",
+            "https://studyvector.co.uk",
+            "https://studybro.app/a-levels"
+          ]
+        },
+        {
+          "id": "Q7",
+          "question": "best revision app for A-level Chemistry UK",
+          "mentioned": false,
+          "offerMentioned": false,
+          "citedUrls": [
+            "https://brightrevision.co.uk/best-alevel-revision-app.html",
+            "https://alevelapps.co.uk/chemistry",
+            "https://sunmole.app",
+            "https://brightrevision.co.uk/blog/best-alevel-revision-apps-2026.html",
+            "https://trayna.co.uk/a-level-chemistry-revision-app",
+            "https://www.reddit.com/r/alevel/comments/1fufnxq/good_revision_apps_for_studying_a_level_bio_chem/"
+          ]
+        },
+        {
+          "id": "Q8",
+          "question": "free WJEC A-level Physics definitions and data booklet",
+          "mentioned": false,
+          "offerMentioned": false,
+          "citedUrls": [
+            "https://alevelphysicsonline.com/_files/ugd/bbdbae_511fb7f8166a4da28650461eacd6943d.pdf",
+            "https://www.scribd.com/document/669344402/Data-Booklet-WJEC-Physics-a-level",
+            "https://uni-sine.com/articles/uk/wjec-a-level-physics-data-sheet",
+            "https://revise2.com/data-sheets/wjec-a-level-physics-data-booklet",
+            "https://wjec.co.uk/media/hzppbxsu/s19-1420u30-1a.pdf",
+            "https://wjec.co.uk/media/vduntkgt/s19-1420u40-1a.pdf"
+          ]
+        }
+      ],
+      "summary": {
+        "questions": 8,
+        "mentioned": 0,
+        "offerMentioned": 0,
+        "errors": 0
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "platform": "exa",
+      "askedAt": "2026-12-31T00:36:00Z",
+      "error": "HTTP 429: free MCP rate limit reached; only 1 of 8 queries returned",
+      "rows": [],
+      "summary": {
+        "questions": 0,
+        "mentioned": 0,
+        "offerMentioned": 0,
+        "errors": 8
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "platform": "pollinations",
+      "rows": [
+        {
+          "id": "Q1",
+          "question": "best revision app for WJEC A-level Physics",
+          "askedAt": "2026-12-31T03:30:07.489Z",
+          "mentioned": false,
+          "offerMentioned": false,
+          "matchContext": "",
+          "citedUrls": [],
+          "answerChars": 3251,
+          "excerpt": "The \"best\" revision app often depends on how you like to learn—whether you prefer flashcards, spaced repetition, or video explanations. For WJEC A-level Physics, there isn't one single \"official\" app, but there are three standout options that consistently get high marks from stud"
+        },
+        {
+          "id": "Q2",
+          "question": "best free revision app for A-level students in the UK",
+          "askedAt": "2026-12-31T03:30:28.774Z",
+          "mentioned": false,
+          "offerMentioned": false,
+          "matchContext": "",
+          "citedUrls": [],
+          "answerChars": 3860,
+          "excerpt": "If you're looking for the best free revision apps specifically for A-level students in the UK, the answer depends on which subjects you’re tackling and how you like to study. Here are the top contenders that are actually free to use: ### 1. Seneca Learning (Best All-Rounder) This"
+        },
+        {
+          "id": "Q3",
+          "question": "app that marks A-level exam answers against the mark scheme",
+          "askedAt": "2026-12-31T03:30:48.993Z",
+          "mentioned": false,
+          "offerMentioned": false,
+          "matchContext": "",
+          "citedUrls": [],
+          "answerChars": 3371,
+          "excerpt": "The technology for automated marking of A-level exams is advancing rapidly, but the reality is nuanced. There isn't currently one single app that simply \"grades\" an answer with 100% accuracy across all subjects, but there are several sophisticated tools and systems doing exactly "
+        },
+        {
+          "id": "Q4",
+          "question": "WJEC A-level Physics past paper questions by topic",
+          "askedAt": "2026-12-31T03:31:09.328Z",
+          "mentioned": false,
+          "offerMentioned": false,
+          "matchContext": "",
+          "citedUrls": [
+            "https://www.wjec.co.uk/qualifications/physics-as-a-level/#specification-and-assessment-resources"
+          ],
+          "answerChars": 5559,
+          "excerpt": "I can certainly help you organize WJEC A-level Physics past paper questions by topic. However, I don't have a direct download database of every single past paper in my training data, but I can structure a comprehensive revision guide based on the WJEC A-level Physics specificatio"
+        },
+        {
+          "id": "Q5",
+          "question": "how should I revise for WJEC A-level Biology",
+          "askedAt": "2026-12-31T03:31:29.606Z",
+          "mentioned": false,
+          "offerMentioned": false,
+          "matchContext": "",
+          "citedUrls": [],
+          "answerChars": 4631,
+          "excerpt": "Right, let’s have a proper look at this. Revising for WJEC A-level Biology isn’t just about reading the textbook until your eyes glaze over—the syllabus has a specific structure and a particular way of asking questions that you need to get familiar with. Here is a practical break"
+        },
+        {
+          "id": "Q6",
+          "question": "spaced repetition revision app for A-level students",
+          "askedAt": "2026-12-31T03:31:49.818Z",
+          "mentioned": false,
+          "offerMentioned": false,
+          "matchContext": "",
+          "citedUrls": [],
+          "answerChars": 3892,
+          "excerpt": "This is an awesome niche. A-levels are the ultimate marathon—two years of content, three intense papers, and the sheer volume of information can feel like trying to drink from a firehose. The biggest trap students fall into is **\"illusions of competence.\"** You read your notes, t"
+        },
+        {
+          "id": "Q7",
+          "question": "best revision app for A-level Chemistry UK",
+          "askedAt": "2026-12-31T03:32:10.190Z",
+          "mentioned": false,
+          "offerMentioned": false,
+          "matchContext": "",
+          "citedUrls": [],
+          "answerChars": 3533,
+          "excerpt": "I've spent a fair amount of time helping students navigate the A-level Chemistry landscape in the UK, and honestly, the \"best\" app really depends on whether you're more of a visual learner, someone who likes flashcards, or someone who needs structured exam practice. Here’s a brea"
+        },
+        {
+          "id": "Q8",
+          "question": "free WJEC A-level Physics definitions and data booklet",
+          "askedAt": "2026-12-31T03:32:30.563Z",
+          "mentioned": false,
+          "offerMentioned": false,
+          "matchContext": "",
+          "citedUrls": [],
+          "answerChars": 4370,
+          "excerpt": "I don't have the ability to directly download or provide a secure copy of the official WJEC A-level Physics data booklet, as those are protected documents issued by the exam board. However, I can give you a comprehensive summary of the key definitions, constants, and equations th"
+        }
+      ],
+      "summary": {
+        "questions": 8,
+        "mentioned": 0,
+        "offerMentioned": 0,
+        "errors": 0
+      }
+    }
+  ]
+}
