@@ -44,8 +44,8 @@ function ChoiceRow<T extends string>({
             aria-pressed={on}
             onClick={() => onChange(option.value)}
             className={cx(
-              "min-h-[44px] min-w-[44px] rounded-xl border px-4 text-sm font-semibold transition-colors",
-              on ? "border-accent bg-accentsoft text-ink" : "border-line text-ink2 hover:border-ink3 hover:text-ink",
+              "press min-h-[44px] min-w-[44px] rounded-full border px-5 text-[15px] font-semibold transition-colors",
+              on ? "border-accent bg-accent text-onaccent" : "border-line text-ink2 hover:border-ink3 hover:text-ink",
             )}
           >
             {option.label}
@@ -84,13 +84,13 @@ export function OnboardingSchoolStep(props: OnboardingSchoolStepProps) {
   const showSummary = Boolean(board && boardInferred && !pickingBoard);
 
   return (
-    <Panel className="space-y-5">
-      <section className="space-y-2">
-        <h2 id={yearLabel} className="text-sm font-semibold">Which year are you in?</h2>
-        <p className="text-xs text-ink3">Revise uses it to find your exam dates. Year 12 plans start with the AS units.</p>
+    <Panel className="space-y-6 rounded-cardlg p-5 sm:p-6">
+      <section className="space-y-2.5">
+        <h2 id={yearLabel} className="text-[1.15rem] font-bold leading-snug tracking-tight text-ink">Which year are you in?</h2>
+        <p className="text-[13px] leading-relaxed text-ink3">Revise uses it to find your exam dates. Year 12 plans start with the AS units.</p>
         <ChoiceRow<YearChoice>
           labelId={yearLabel}
-          value={yearGroup ?? "unknown"}
+          value={yearGroup}
           onChange={(value) => props.onYearGroup(value === "unknown" ? undefined : value)}
           options={[
             { value: "year-12", label: "Year 12" },
@@ -101,9 +101,9 @@ export function OnboardingSchoolStep(props: OnboardingSchoolStepProps) {
       </section>
 
       {yearGroup === "year-13" ? (
-        <section className="space-y-2">
-          <h3 id={unit4Label} className="text-xs font-semibold text-ink2">Your Unit 4 option (optional)</h3>
-          <p className="text-[11px] text-ink3">Your plan then uses only that option&apos;s topics.</p>
+        <section className="space-y-2.5">
+          <h3 id={unit4Label} className="text-[13px] font-semibold text-ink2">Your Unit 4 option (optional)</h3>
+          <p className="text-xs text-ink3">Your plan then uses only that option&apos;s topics.</p>
           <ChoiceRow<Unit4Option | "unknown">
             labelId={unit4Label}
             value={props.unit4Option ?? "unknown"}
@@ -113,8 +113,8 @@ export function OnboardingSchoolStep(props: OnboardingSchoolStepProps) {
         </section>
       ) : null}
 
-      <section className="space-y-2">
-        <h2 id={regionLabel} className="text-sm font-semibold">Where&apos;s your school?</h2>
+      <section className="space-y-2.5">
+        <h2 id={regionLabel} className="text-[1.15rem] font-bold leading-snug tracking-tight text-ink">Where&apos;s your school?</h2>
         <ChoiceRow<SchoolRegion>
           labelId={regionLabel}
           value={region}
@@ -123,9 +123,9 @@ export function OnboardingSchoolStep(props: OnboardingSchoolStepProps) {
         />
       </section>
 
-      <section className="space-y-2" aria-live="polite">
+      <section className="space-y-2.5" aria-live="polite">
         {showSummary && board ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent bg-accentsoft px-3 py-2.5" role="status">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-cardlg border border-accent bg-accentsoft px-4 py-3" role="status">
             <p className="text-sm text-ink">
               Exam board: <span className="font-semibold">{board.name}</span>
               <span className="block text-xs text-ink3">Schools in {region ? SCHOOL_REGION_LABEL[region] : "your area"} sit {board.name} A levels.</span>
@@ -133,20 +133,20 @@ export function OnboardingSchoolStep(props: OnboardingSchoolStepProps) {
             <button
               type="button"
               onClick={props.onChangeBoard}
-              className="min-h-[44px] rounded-xl border border-line bg-surface px-3 text-sm font-semibold text-ink hover:border-ink3"
+              className="press min-h-[44px] rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink hover:border-ink3"
             >
               Not {board.name}? Change board
             </button>
           </div>
         ) : (
           <>
-            <h2 className="text-sm font-semibold">Which exam board are you studying with?</h2>
-            <p className="text-xs text-ink3 -mb-1">
+            <h2 className="text-[1.15rem] font-bold leading-snug tracking-tight text-ink">Which exam board are you studying with?</h2>
+            <p className="text-[13px] leading-relaxed text-ink3">
               {props.regionBoardMissing
                 ? "CCEA isn't in Revise yet. If your school uses one of these boards for a subject, pick it."
-                : "Your specification, questions and past papers follow your board's syllabus. Pick the one your school uses."}
+                : "Pick the one your school uses."}
             </p>
-            <ul className="grid grid-cols-2 gap-2 pt-2">
+            <ul className="grid grid-cols-2 gap-2.5 pt-1.5">
               {boards.map((option) => {
                 const on = boardId === option.id;
                 return (
@@ -156,7 +156,7 @@ export function OnboardingSchoolStep(props: OnboardingSchoolStepProps) {
                       onClick={() => props.onBoard(option.id)}
                       aria-pressed={on}
                       className={cx(
-                        "relative w-full h-full text-left card p-3 min-h-[7rem] flex flex-col gap-3 transition-all active:scale-[0.98]",
+                        "relative flex h-full min-h-[8rem] w-full flex-col gap-3 rounded-cardlg p-4 text-left card transition-all active:scale-[0.98]",
                         on ? "border-accent bg-accentsoft" : "hover:border-ink3",
                       )}
                     >
@@ -164,14 +164,14 @@ export function OnboardingSchoolStep(props: OnboardingSchoolStepProps) {
                       <span
                         aria-hidden
                         className={cx(
-                          "grid h-11 min-w-11 place-items-center self-start rounded-xl px-2 text-sm font-bold tracking-tight",
+                          "grid h-12 min-w-12 place-items-center self-start rounded-cardlg px-2.5 text-[15px] font-bold tracking-tight",
                           on ? "bg-accent text-onaccent" : "bg-surface2 text-ink",
                         )}
                       >
                         {boardMonogram(option.name)}
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-sm font-semibold text-ink">{option.name}</span>
+                        <span className="block text-[15px] font-semibold text-ink">{option.name}</span>
                       </span>
                       {on ? (
                         <span className="absolute right-3 top-3 grid h-5 w-5 place-items-center rounded-full bg-accent text-onaccent">

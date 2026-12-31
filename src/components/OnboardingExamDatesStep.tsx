@@ -39,16 +39,16 @@ export function OnboardingExamDatesStep({ subjects, values, autoFilled, today, o
     estimated ? `${estimated === 1 ? "1 estimated date" : `${estimated} estimated dates`}` : "",
   ].filter(Boolean);
   return (
-    <Panel className="space-y-3">
+    <Panel className="space-y-4 rounded-cardlg p-5 sm:p-6">
       <div>
-        <h2 className="text-sm font-semibold">When are the exams? <span className="text-ink3 font-normal">(optional)</span></h2>
-        <p className="text-xs text-ink3 mt-0.5">
+        <h2 className="text-[1.35rem] font-bold leading-tight tracking-tight text-ink">When are the exams? <span className="text-sm font-normal text-ink3">(optional)</span></h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-ink3">
           The plan paces revision towards these dates. Change any that are wrong, or leave a date blank and add it
           later in Settings.
         </p>
       </div>
       {filled.length ? (
-        <p className="text-xs text-ink2" role="status" aria-live="polite">
+        <p className="text-[13px] leading-relaxed text-ink2" role="status" aria-live="polite">
           {`Filled in ${parts.join(" and ")}`}
           {" "}for your year. Check them against your school&apos;s exam timetable.
         </p>
@@ -63,7 +63,7 @@ export function OnboardingExamDatesStep({ subjects, values, autoFilled, today, o
               min={today}
               value={values[subject.id] ?? ""}
               onChange={(e) => onChange(subject.id, e.target.value)}
-              className="field min-h-[44px]"
+              className="field min-h-[48px] text-[15px]"
               aria-label={`${subject.name} exam date`}
               aria-describedby={sitting ? noteId : undefined}
             />

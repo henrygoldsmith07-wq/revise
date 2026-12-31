@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { completeOnboarding } from "./helpers";
+import { completeOnboarding, waitForOnboarding } from "./helpers";
 
 const routes = [
   ["today", "/", null],
@@ -32,7 +32,7 @@ test("standalone phone controls are at least 44px without sideways page scroll",
   test.setTimeout(300_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByText("Revision that knows what to do next").waitFor({ state: "visible", timeout: 60_000 });
+  await waitForOnboarding(page);
   await completeOnboarding(page, { board: "WJEC", subjectNames: ["Physics", "Biology"], skipExamDates: true });
 
   for (const [name, path, heading] of routes) {

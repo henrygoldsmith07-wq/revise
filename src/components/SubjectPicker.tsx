@@ -62,14 +62,14 @@ export function SubjectPicker({
             aria-pressed={selected}
             className={cx(
               "card group flex w-full items-center gap-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2",
-              density === "compact" ? "min-h-[3.5rem] px-3 py-2.5" : "min-h-[4.5rem] px-3.5 py-3",
+              density === "compact" ? "min-h-[3.5rem] px-3 py-2.5" : "min-h-[4.75rem] px-4 py-3.5",
               selected ? "border-ink3 bg-surface2" : "hover:border-ink3 hover:bg-surface2/60",
             )}
           >
             <span
               className={cx(
                 "flex shrink-0 items-center justify-center rounded-xl border text-[11px] font-bold tracking-wide transition-colors",
-                density === "compact" ? "h-8 w-8" : "h-9 w-9",
+                density === "compact" ? "h-8 w-8" : "h-10 w-10 text-xs",
                 selected ? "border-accent bg-accent text-onaccent" : "border-line bg-surface2 text-ink2",
               )}
               aria-hidden="true"
@@ -77,8 +77,8 @@ export function SubjectPicker({
               {initials}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-ink">{option.name}</span>
-              {option.detail ? <span className="mt-0.5 block truncate text-[11px] text-ink3">{option.detail}</span> : null}
+              <span className="block truncate text-[15px] font-semibold text-ink">{option.name}</span>
+              {option.detail ? <span className="mt-0.5 block truncate text-xs text-ink3">{option.detail}</span> : null}
             </span>
             <span
               className={cx(

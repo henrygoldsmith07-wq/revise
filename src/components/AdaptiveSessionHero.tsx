@@ -12,7 +12,6 @@ import { useStoreFields } from "@/state/store";
 import type { AdaptiveSessionPlan } from "@/domain/adaptive-session";
 import type { ProofLedger } from "@/domain/proof-of-improvement";
 import { explainSession } from "@/domain/session-explanation";
-import { aboutMinutesLabel } from "@/domain/minutes";
 import { describePathway } from "@/domain/study-pathway";
 import { ButtonLink, Pill } from "./ui";
 import { ForwardIcon } from "./icons";
@@ -56,16 +55,22 @@ export function AdaptiveSessionHero({
       <div className="min-w-0">
         {greeting ? <p className="mb-0.5 text-sm text-ink3">{greeting}, {displayName}</p> : null}
 
-        {/* One eyebrow line: what this is, and how long. The duration used to be
-            a pill floated right, which wrapped onto its own row on phones. */}
-        <p className="today-focus-eyebrow text-sm font-semibold text-speak">
-          Your highest-value session
-          <span className="font-medium text-ink3 tabular-nums">· {aboutMinutesLabel(session.totalMinutes)}</span>
-        </p>
-        <h2 className="mt-2 text-xl font-semibold tracking-tight text-ink sm:mt-3 sm:text-3xl">
+        {/* One eyebrow line, with the session length as the card's big numeral. */}
+        <div className="flex items-end justify-between gap-3">
+          <p className="today-focus-eyebrow text-[13px] font-semibold text-speak">
+            Your highest-value session
+          </p>
+          {session.totalMinutes > 0 ? (
+            <p className="shrink-0 text-right leading-none" aria-label={`About ${session.totalMinutes} minutes`}>
+              <span className="text-[2.5rem] font-extrabold tracking-[-0.04em] tabular-nums text-ink">{session.totalMinutes}</span>
+              <span className="ml-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink3">min</span>
+            </p>
+          ) : null}
+        </div>
+        <h2 className="mt-2 text-[1.9rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink sm:text-4xl">
           Your next session is ready
         </h2>
-        <p className="mt-1 text-base font-medium text-ink sm:mt-2 sm:text-lg">{subject?.name ?? session.subjectId} · {session.topicTitle}</p>
+        <p className="mt-1.5 text-[17px] font-semibold leading-snug text-ink sm:text-lg">{subject?.name ?? session.subjectId} · {session.topicTitle}</p>
 
         <p className="mt-1 text-sm text-ink2">
           {[brief.paperName, brief.examLabel].filter(Boolean).join(" · ") || "No exam date set"}
@@ -76,37 +81,39 @@ export function AdaptiveSessionHero({
         {/* Start sits straight under what and where, as on BestNextStep, so it is
             in the first viewport on a 360 x 760 phone (it was at y=876, under the
             bottom nav). The reasons follow it, unchanged and always visible. */}
-        <ButtonLink href={session.startHref} variant="primary" size="md" className="mt-4 min-h-[3rem] w-full text-base sm:mt-5 sm:w-auto">
-          Start session <ForwardIcon size={17} aria-hidden />
+        <ButtonLink href={session.startHref} variant="primary" size="md" className="btn-pill mt-5 min-h-[3.5rem] w-full text-base font-semibold sm:w-auto sm:px-8">
+          Start session <ForwardIcon size={18} aria-hidden />
         </ButtonLink>
 
         {/* The reasons stay visible, but set as supporting text under a hairline
             so the title and Start lead the card. */}
-        {brief.provisional ? <p className="mt-4 border-t border-line pt-3 text-[13px] leading-5 text-ink2" role="note">{brief.provisional}</p> : <p className="mt-4 border-t border-line pt-3 text-[13px] leading-5 text-ink2">{explanation.stakes}</p>}
-        {brief.lifecycle ? (
-          <p className="mt-1.5 text-[13px] leading-5 text-ink2">
-            <span className="font-medium text-ink">{brief.lifecycle.label}.</span> {brief.lifecycle.line}
-          </p>
-        ) : null}
-        {brief.produces.length ? (
-          <p className="mt-1.5 text-[13px] leading-5 text-ink2">
-            In this session: {brief.produces.join(", ")}.{brief.doesNotProve ? ` ${brief.doesNotProve}` : ""}
-          </p>
-        ) : null}
+        <div className="mt-5 space-y-1.5 border-t border-line pt-4">
+          {brief.provisional ? <p className="text-[13px] leading-5 text-ink2" role="note">{brief.provisional}</p> : <p className="text-[13px] leading-5 text-ink2">{explanation.stakes}</p>}
+          {brief.lifecycle ? (
+            <p className="text-[13px] leading-5 text-ink2">
+              <span className="font-medium text-ink">{brief.lifecycle.label}.</span> {brief.lifecycle.line}
+            </p>
+          ) : null}
+          {brief.produces.length ? (
+            <p className="text-[13px] leading-5 text-ink2">
+              In this session: {brief.produces.join(", ")}.{brief.doesNotProve ? ` ${brief.doesNotProve}` : ""}
+            </p>
+          ) : null}
 
-        {session.stoppedEarly ? (
-          <p className="mt-2 text-sm text-ink2" role="note">{session.stoppedEarly.reason}</p>
-        ) : null}
+          {session.stoppedEarly ? (
+            <p className="text-sm text-ink2" role="note">{session.stoppedEarly.reason}</p>
+          ) : null}
 
-        <p className="mt-1.5 text-[13px] leading-5 text-ink2">
-          <span className="font-medium text-ink">How:</span> {pathway.steps.join(" → ")}
-        </p>
-
-        {pathway.endsWithDelayedCheck ? (
-          <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-ink2">
-            <span className="font-medium text-ink">After this:</span> a check in a few days, on a question you have not seen, shows whether it stuck.
+          <p className="text-[13px] leading-5 text-ink2">
+            <span className="font-medium text-ink">How:</span> {pathway.steps.join(" → ")}
           </p>
-        ) : null}
+
+          {pathway.endsWithDelayedCheck ? (
+            <p className="max-w-2xl text-[13px] leading-5 text-ink2">
+              <span className="font-medium text-ink">After this:</span> a check in a few days, on a question you have not seen, shows whether it stuck.
+            </p>
+          ) : null}
+        </div>
 
         <details className="today-sequence mt-4 lg:hidden">
           <summary className="cursor-pointer select-none text-sm font-medium text-ink2">What you&apos;ll do</summary>

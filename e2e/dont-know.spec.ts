@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { completeOnboarding } from "./helpers";
+import { completeOnboarding, waitForOnboarding } from "./helpers";
 
 /**
  * Real-browser check for the honest "don't know" in Learn and Test.
@@ -49,7 +49,7 @@ async function seedSyntheticCards(page: import("@playwright/test").Page): Promis
 
 async function openStudyMode(page: import("@playwright/test").Page, mode: "learn" | "test"): Promise<void> {
   await page.goto("/");
-  await page.getByText("Revision that knows what to do next").waitFor({ state: "visible", timeout: 60_000 });
+  await waitForOnboarding(page);
   await completeOnboarding(page, { subjectNames: ["Biology"], skipExamDates: true });
   await seedSyntheticCards(page);
   await page.goto(`/study?q=tag:dontknow-fixture&mode=${mode}`);

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { completeOnboarding } from "./helpers";
+import { completeOnboarding, waitForOnboarding } from "./helpers";
 
 /**
  * The deck panels existed as components and pure domain logic but no page
@@ -46,7 +46,7 @@ async function seedLargeDeck(page: import("@playwright/test").Page): Promise<voi
 
 async function openDeckTools(page: import("@playwright/test").Page, seed?: (page: import("@playwright/test").Page) => Promise<void>): Promise<import("@playwright/test").Locator> {
   await page.goto("/");
-  await page.getByText("Revision that knows what to do next").waitFor({ state: "visible", timeout: 60_000 });
+  await waitForOnboarding(page);
   await completeOnboarding(page, { subjectNames: ["Biology"], skipExamDates: true });
   if (seed) await seed(page);
   await page.goto("/settings");
@@ -108,7 +108,7 @@ function sharedLink(deck: unknown): string {
 
 async function openSharedDeck(page: import("@playwright/test").Page, deck: unknown): Promise<void> {
   await page.goto("/");
-  await page.getByText("Revision that knows what to do next").waitFor({ state: "visible", timeout: 60_000 });
+  await waitForOnboarding(page);
   await completeOnboarding(page, { subjectNames: ["Biology"], skipExamDates: true });
   await page.goto(sharedLink(deck));
 }

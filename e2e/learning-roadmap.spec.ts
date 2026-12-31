@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { completeOnboarding } from "./helpers";
+import { completeOnboarding, waitForOnboarding } from "./helpers";
 
 test("Lessons presents a unit-by-unit learning roadmap with detailed outlines", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 760 });
   await page.goto("/");
   // This spec intentionally starts with a fresh profile, so wait for the
   // hydrated onboarding screen instead of racing the static SSR shell.
-  await page.getByText("Revision that knows what to do next").waitFor({ state: "visible", timeout: 60_000 });
+  await waitForOnboarding(page);
   await completeOnboarding(page, { skipExamDates: true });
   await expect(page.locator("main#main")).toBeVisible({ timeout: 60_000 });
 

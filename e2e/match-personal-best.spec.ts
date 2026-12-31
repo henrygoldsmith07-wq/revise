@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { completeOnboarding } from "./helpers";
+import { completeOnboarding, waitForOnboarding } from "./helpers";
 
 interface SeededCard {
   id: string;
@@ -56,7 +56,7 @@ async function playRound(page: Page): Promise<void> {
 
 test("a Match best survives a reload and can only improve", async ({ page }) => {
   await page.goto("/");
-  await page.getByText("Revision that knows what to do next").waitFor({ state: "visible", timeout: 60_000 });
+  await waitForOnboarding(page);
   await completeOnboarding(page, { subjectNames: ["Biology"], skipExamDates: true });
   await seedMatchCards(page);
 

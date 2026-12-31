@@ -84,28 +84,28 @@ function Diagnostic() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-[11px] uppercase tracking-wide text-ink3 font-semibold">{finished && records.length ? "Result" : quick ? "Optional · 5–10 minutes" : "Optional · 15–25 minutes"}</p>
-        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight mt-1">{finished && records.length ? "Your diagnostic result" : quick ? "Quick check" : "Full diagnostic"}</h1>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink3">{finished && records.length ? "Result" : quick ? "Optional · 5–10 minutes" : "Optional · 15–25 minutes"}</p>
+        <h1 className="mt-1 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-ink sm:text-4xl">{finished && records.length ? "Your diagnostic result" : quick ? "Quick check" : "Full diagnostic"}</h1>
         {quickRunning ? (
-          <p className="text-xs text-ink3 mt-1">An initial signal about where to start, not a predicted grade. No hints. <Link href="/" className="underline underline-offset-4 hover:text-ink">Stop and go back to Today</Link></p>
+          <p className="mt-2 text-[13px] text-ink3">An initial signal about where to start, not a predicted grade. No hints. <Link href="/" className="underline underline-offset-4 hover:text-ink">Stop and go back to Today</Link></p>
         ) : (
-          <p className="text-sm text-ink3 mt-1 max-w-3xl">
-            A short check so Revise can choose your first step. It is not a grade and does not test everything. No hints are offered. Answers on teacher-reviewed questions count as unaided evidence; anything else is labelled practice, not proof.
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink3">
+            A short check so Revise can choose your first step. Not a grade, no hints, and it does not test everything. Answers on teacher-reviewed questions count as unaided evidence; anything else is labelled practice, not proof.
           </p>
         )}
       </header>
 
       {!records.length && !quickAnswering ? (
         <div className="flex flex-wrap gap-2" role="group" aria-label="Diagnostic length">
-          <Button size="sm" variant={quick ? "primary" : "secondary"} aria-pressed={quick} onClick={() => setQuick(true)}>Quick · 5–10 min</Button>
-          <Button size="sm" variant={quick ? "secondary" : "primary"} aria-pressed={!quick} onClick={() => setQuick(false)}>Full · 15–25 min</Button>
+          <Button size="sm" variant={quick ? "primary" : "secondary"} className="btn-pill min-h-11 px-4" aria-pressed={quick} onClick={() => setQuick(true)}>Quick · 5–10 min</Button>
+          <Button size="sm" variant={quick ? "secondary" : "primary"} className="btn-pill min-h-11 px-4" aria-pressed={!quick} onClick={() => setQuick(false)}>Full · 15–25 min</Button>
         </div>
       ) : null}
 
       {subjectIds.length > 1 && !records.length && !quickAnswering ? (
         <div className="flex flex-wrap gap-2" role="group" aria-label="Subject">
           {subjectIds.map((id) => (
-            <Button key={id} size="sm" variant={id === active ? "primary" : "secondary"} onClick={() => setSubjectId(id)}>{getSubject(id)?.name ?? id}</Button>
+            <Button key={id} size="sm" variant={id === active ? "primary" : "secondary"} className="btn-pill min-h-11 px-4" onClick={() => setSubjectId(id)}>{getSubject(id)?.name ?? id}</Button>
           ))}
         </div>
       ) : null}
@@ -124,8 +124,8 @@ function Diagnostic() {
           <p className="text-sm text-ink3">There are no reviewed questions for this subject yet, so Revise will not run the full diagnostic on unverified content.</p>
           <p className="text-sm text-ink2">You can still find a starting point: the quick check uses authored questions, clearly labelled practice, not proof.</p>
           <div className="flex flex-wrap gap-2">
-            <Button variant="primary" onClick={() => setQuick(true)}>Take the quick check instead</Button>
-            <ButtonLink href={`/practice?subject=${encodeURIComponent(active)}`} variant="secondary">Practise this subject</ButtonLink>
+            <Button variant="primary" className="btn-pill min-h-[3rem] px-6" onClick={() => setQuick(true)}>Take the quick check instead</Button>
+            <ButtonLink href={`/practice?subject=${encodeURIComponent(active)}`} variant="secondary" className="btn-pill min-h-[3rem] px-6">Practise this subject</ButtonLink>
           </div>
         </Panel>
       ) : blocker ? (
@@ -139,7 +139,7 @@ function Diagnostic() {
           <p className="text-sm text-ink2">Today already uses those answers to choose your next step. Practice questions there are labelled practice, not proof.</p>
           <div className="flex flex-wrap gap-2">
             <ButtonLink href="/" variant="primary">See your next step on Today</ButtonLink>
-            <ButtonLink href={`/practice?subject=${encodeURIComponent(active)}`} variant="secondary">Practise this subject</ButtonLink>
+            <ButtonLink href={`/practice?subject=${encodeURIComponent(active)}`} variant="secondary" className="btn-pill min-h-[3rem] px-6">Practise this subject</ButtonLink>
           </div>
         </Panel>
       ) : finished ? (

@@ -7,28 +7,31 @@ import { forecastUntouched } from "@/domain/pace-forecast";
 import { AdaptiveSessionHero } from "@/components/AdaptiveSessionHero";
 import { PaceForecastLine } from "@/components/PaceForecast";
 import { LazyBoundary } from "@/components/LazyBoundary";
-import { ExamOutlook } from "@/components/ExamOutlook";
 import { CountdownPhaseBanner } from "@/components/CountdownPhaseBanner";
 import { PhaseEntryNotice } from "@/components/PhaseEntryNotice";
 import { useStoreFields } from "@/state/store";
 import { ButtonLink, Skeleton } from "@/components/ui";
 import { ResumeRevisionCard } from "@/components/ResumeRevisionCard";
 import { BestNextStep } from "@/components/BestNextStep";
-import { CommandCentreCard } from "@/components/CommandCentreCard";
 import { useRevisionPlan } from "@/components/recovery-evidence";
 import { todayPick } from "@/domain/today-pick";
 import { checkpointHasProgress, checkpointLeadsToday } from "@/domain/revision-checkpoint";
 import { WeekLine } from "@/components/RecoverySummary";
 import { StudyWeek } from "@/components/StudyWeek";
 import { ExamDateNudge } from "@/components/ExamDateNudge";
-import { TodayOverview } from "@/components/TodayOverview";
-import { SundayPlan } from "@/components/SundayPlan";
 import { todayLocal } from "@/domain/local-date";
 
 // The roadmap derives lessons from the authored curriculum, which is a much
 // larger client chunk than Today needs for its bounded review action. Load it
 // after the shell hydrates so the home route stays quick while the path still
 // appears in the same screen.
+// Secondary panels sit in the collapsed "Plan, pace and outlook" section: load
+// them as chunks so the Today entry stays under its perf:budget.
+const ExamOutlook = dynamic(() => import("@/components/ExamOutlook").then((m) => m.ExamOutlook), { ssr: false });
+const CommandCentreCard = dynamic(() => import("@/components/CommandCentreCard").then((m) => m.CommandCentreCard), { ssr: false });
+const TodayOverview = dynamic(() => import("@/components/TodayOverview").then((m) => m.TodayOverview), { ssr: false });
+const SundayPlan = dynamic(() => import("@/components/SundayPlan").then((m) => m.SundayPlan), { ssr: false });
+
 const TodayRoadmap = dynamic(() => import("@/components/TodayRoadmap"), {
   ssr: false,
   loading: () => <TodayRoadmapLoading />,
@@ -64,10 +67,7 @@ export default function TodayPage() {
   const greetingLabel = useGreeting();
   // The Next Best Action engine ranks missions, paper recovery, proof checks, reviews and the
   // adaptive session together; Today shows only its winner.
-  const { plan, supplyNote, evidence } = useRevisionPlan();
-  // "Chosen from your answers" is only true once there are answers to choose from.
-  const hasAnswers = store.attempts.length > 0 || reviewLogs.length > 0;
-  const context = todayContext(evidence.daysToExam, hasAnswers);
+  const { plan, supplyNote } = useRevisionPlan();
   // A checkpoint is saved as soon as a step's first question shows; Today only
   // offers to resume (and steps its recommendation aside) once there is
   // progress in it to resume.
@@ -132,13 +132,13 @@ export default function TodayPage() {
   // inside a collapsed section so secondary data never competes with starting.
   return (
     <div className="mx-auto w-full space-y-5">
-      <TodayWelcome name={settings.displayName} greeting={greetingLabel} context={context} />
+      <TodayWelcome name={settings.displayName} greeting={greetingLabel} />
       <PhaseEntryNotice />
       <CountdownPhaseBanner />
       {resumeLeads ? (
         <ResumeRevisionCard />
       ) : (
-        <div className="today-focus card p-5 sm:p-7">
+        <div className="today-focus card card-lg p-5 sm:p-8">
           {todayPick(plan.top, adaptiveSession)?.source === "plan" && plan.top ? (
             <BestNextStep action={plan.top} plan={plan} />
           ) : (
@@ -180,30 +180,22 @@ export default function TodayPage() {
 // Empty state — nothing due, no next task (fresh profile pre-plan).
 // ---------------------------------------------------------------------------
 
-/** One line of context under the greeting: the nearest exam when there is one, never a made-up number. */
-function todayContext(daysToExam: number | null, hasAnswers: boolean): string {
-  if (daysToExam === null) {
-    return hasAnswers
-      ? "One session, chosen from your answers so far. Start it, and Revise adjusts as you go."
-      : "One session to start with. Answer it, and Revise adjusts what comes next to how you did.";
-  }
-  if (daysToExam === 0) return "Exam day. Keep it short and calm: one focused session.";
-  return `Your next exam is in ${daysToExam} day${daysToExam === 1 ? "" : "s"}. This is the best use of your time right now.`;
-}
-
-function TodayWelcome({ name, greeting, hasSession = true, context }: { name: string; greeting: string; hasSession?: boolean; context?: string }) {
+function TodayWelcome({ name, greeting, hasSession = true }: { name: string; greeting: string; hasSession?: boolean }) {
   const salutation = greeting ? "Good " + greeting.toLowerCase() : "Welcome back";
   return (
     <header className="today-welcome">
-      {/* Narrow phones get a compact header (no eyebrow: the bottom nav already
-          says Today) so the session's Start button stays in the first viewport. */}
-      <span className="hidden text-xs font-semibold uppercase tracking-[0.12em] text-ink3 sm:inline">Today</span>
-      <h1 className="text-2xl font-semibold tracking-tight text-ink sm:mt-1 sm:text-3xl">
-        {salutation}{name ? ", " + name : ""}
-      </h1>
-      <p className="mt-1 max-w-xl text-sm leading-6 text-ink2 sm:mt-2 sm:text-base">
-        {hasSession ? context ?? "Your next session is ready. Start, get feedback and keep going." : "Choose a lesson that interests you, or make a plan for your exams."}
-      </p>
+      {/* Open on the work, not a greeting banner: a quiet Today label and the
+          greeting on one line, so the session card below is the screen's
+          headline and its Start button stays in the first viewport. */}
+      <div className="flex items-baseline justify-between gap-3">
+        <h1 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-ink3">Today</h1>
+        <p className="text-[13px] font-medium text-ink3">
+          {salutation}{name ? ", " + name : ""}
+        </p>
+      </div>
+      {hasSession ? null : (
+        <p className="mt-2 max-w-xl text-sm leading-6 text-ink2">Choose a lesson that interests you, or make a plan for your exams.</p>
+      )}
     </header>
   );
 }
@@ -214,8 +206,8 @@ function EmptyToday({ name, greeting, pace, supplyNote }: { name: string; greeti
       <TodayWelcome name={name} greeting={greeting} hasSession={false} />
       <PhaseEntryNotice />
       <CountdownPhaseBanner />
-      <div className="today-focus card p-5 sm:p-7">
-        <p className="today-focus-eyebrow text-sm font-semibold text-speak">
+      <div className="today-focus card card-lg p-5 sm:p-8">
+        <p className="today-focus-eyebrow text-[13px] font-semibold text-speak">
           Do this now <span className="font-medium text-ink3 tabular-nums">· 5–10 min</span>
         </p>
         <h2 className="mt-2 text-xl font-semibold text-ink">Find where to start</h2>

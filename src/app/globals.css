@@ -91,6 +91,13 @@
   box-shadow: none;
 }
 
+/* Pill variant of Le Studio's .btn and a 16px panel radius: the reference
+   pack's big pill buttons and large cards (onboarding, Today's hero, the
+   diagnostic). Unlayered, like .field-inline above, so it wins over the
+   unlayered .btn / .card rules in le-studio.css. */
+.btn-pill { border-radius: 9999px; }
+.card-lg { border-radius: var(--radius-lg); }
+
 /* Today offers one clear next step on a calm, monochrome base. The greeting
    is plain type on the canvas (no hero card, no gradient, no decorative
    shapes): the session card below is the only thing that should look like
@@ -209,3 +216,23 @@
   .run-pop { animation: none; }
 }
 :root.reduce-motion .run-pop { animation: none; }
+
+/* Onboarding intro (OnboardingIntro.tsx): each slide enters from a small
+   offset, and the hero pieces drift a few pixels on their own clocks. The
+   keyframes animate `transform`, so Tailwind's `translate`/`rotate` properties
+   on the same card still hold their angle. Reduced motion (OS setting or the
+   in-app switch) stops both through the rules above. */
+@keyframes intro-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.intro-enter { animation: intro-enter 0.34s var(--ease-out) both; }
+@keyframes intro-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.intro-float { animation: intro-float 7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .intro-enter, .intro-float { animation: none; }
+}
+:root.reduce-motion .intro-enter, :root.reduce-motion .intro-float { animation: none; }

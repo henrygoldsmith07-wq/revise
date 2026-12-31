@@ -24,7 +24,9 @@ test.describe("offline walk", () => {
     // First run seeds ~4.6k records into IndexedDB before either appears; on
     // CI's two cores, with two workers seeding in parallel, that is tens of
     // seconds — well over the old 15s.
-    const onboarding = page.getByText(/Revision that knows what to do next/i);
+    const onboarding = page
+      .getByText(/Revision that knows what to do next/i)
+      .or(page.getByRole("tablist", { name: /Intro screens/i }));
     const today = page.locator("main#main");
     await expect(onboarding.or(today).first()).toBeVisible({ timeout: 60_000 });
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { waitForOnboarding } from "./helpers";
 
 // A GCSE physics student (AQA) at 360px. GCSE physics used to be the WJEC
 // A-level course; it now builds from the DfE GCSE subject content. The
@@ -8,7 +9,7 @@ const A_LEVEL_ONLY = /photoelectric|simple harmonic|gravitational potential(?! e
 async function onboardAqaGcse(page: Page, subject: RegExp = /Physics/) {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
-  await page.getByText("Revision that knows what to do next").waitFor({ state: "visible", timeout: 60_000 });
+  await waitForOnboarding(page);
 
   const board = page.getByRole("button", { name: /AQA/i }).first();
   await expect(async () => {
