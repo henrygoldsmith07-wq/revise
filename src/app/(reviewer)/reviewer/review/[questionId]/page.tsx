@@ -6,6 +6,7 @@ import { ReviewDecisionForm } from "@/components/reviewer/ReviewDecisionForm";
 import { ReviewerGate } from "@/components/reviewer/ReviewerGate";
 import { buildTransferBatch, linkedPartFor, needsLabel, nextInBatch } from "@/lib/reviewer/batches";
 import { buildReviewQueue } from "@/lib/reviewer/runtime-ledger";
+import { localDayOfInstant } from "@/domain/local-date";
 import { unlockLabel } from "@/lib/reviewer/priority";
 import { getReviewerContext, getReviewPriority, loadCombinedLog, reviewBank } from "@/lib/reviewer/server";
 import { buildReviewScreen, shortId, subjectFromSlug } from "@/lib/reviewer/view";
@@ -211,7 +212,7 @@ export default async function ReviewQuestionPage({ params, searchParams }: { par
             <h2 className="font-semibold text-ink mb-1">History on this content</h2>
             {screen.history.length ? (
               <ol className="space-y-1">{screen.history.map((event) => (
-                <li key={event.seq} className="text-ink2"><span className="font-medium text-ink">{event.decision === "approve" ? "Approved" : "Changes requested"}</span> by {event.reviewerId} · {event.reviewedAt.slice(0, 10)}{event.comments ? <> — {event.comments}</> : null}</li>
+                <li key={event.seq} className="text-ink2"><span className="font-medium text-ink">{event.decision === "approve" ? "Approved" : "Changes requested"}</span> by {event.reviewerId} · {localDayOfInstant(event.reviewedAt)}{event.comments ? <> — {event.comments}</> : null}</li>
               ))}</ol>
             ) : <p className="text-ink3">No decisions yet.</p>}
             <p className="mt-2 text-[10px] text-ink3 break-all">Fingerprint {screen.fingerprint}</p>
