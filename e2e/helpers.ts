@@ -14,7 +14,9 @@ import { expect, type Page } from "@playwright/test";
 export type ShellState = "onboarding" | "today";
 
 export async function todayOrOnboarding(page: Page, timeoutMs = 60_000): Promise<ShellState> {
-  const onboarding = page.getByText(/Revision that knows what to do next/i);
+  const onboarding = page
+    .getByText(/Revision that knows what to do next/i)
+    .or(page.getByRole("tablist", { name: /Intro screens/i }));
   const today = page.locator("main#main");
   let outcome: ShellState | null = null;
   await expect(async () => {
@@ -48,10 +50,28 @@ export async function todayOrOnboarding(page: Page, timeoutMs = 60_000): Promise
  * left on its default; the helper then returns to Today unless
  * stayOnQuickCheck is set.
  */
+/**
+ * The three intro screens (past-paper collage → topic cards → quick-check
+ * sheet) play once before the first setup question on a fresh profile, so a
+ * spec that goes straight for the board buttons hangs on the intro. Click
+ * Skip when it is offered, otherwise step forward, and wait for step 1.
+ */
+export async function dismissIntro(page: Page, timeoutMs = 30_000): Promise<void> {
+  const skip = page.getByRole("button", { name: /^Skip$/ });
+  const step = page.getByRole("button", { name: /^(Next|Get started)$/ });
+  const stepOne = page.getByText("Step 1 of 5");
+  await expect(async () => {
+    if (await skip.isVisible().catch(() => false)) await skip.click();
+    else if (await step.isVisible().catch(() => false)) await step.click();
+    await expect(stepOne).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: timeoutMs });
+}
+
 export async function completeOnboarding(
   page: Page,
   opts: { board?: string; subjectNames?: string[]; examDate?: string; skipExamDates?: boolean; stayOnQuickCheck?: boolean } = {},
 ): Promise<void> {
+  await dismissIntro(page);
   const board = opts.board ?? "AQA";
   // Phase 1 — exam board. The onboarding dialog can paint before React has
   // attached its handlers, so a single click may land on inert markup and
