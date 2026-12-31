@@ -7,6 +7,7 @@
 
 import { PHYSICS_GUIDE_PATHS } from "@/lib/physics-guides";
 import { SITE } from "@/lib/site";
+import { AI_OFFER_HEADING, aiOfferBody } from "@/lib/ai-offer";
 import { mdLink, mdList } from "./format";
 import { isFlagship } from "@/domain/flagship";
 import { subjectIdOf } from "@/domain/recommender-tournament";
@@ -47,6 +48,9 @@ export function buildLlmsTxt(): string {
     `> ${SITE.aiSummary}`,
     "",
     `${SITE.trustPosition} Revise has a free tier and needs no account to start; Plus is the paid tier for cloud AI. A learner's revision history stays in their own browser and is never published. Every page below has a markdown version; the revision screens themselves have none, because their content is the learner's own.`,
+    "",
+    "## " + AI_OFFER_HEADING,
+    aiOfferBody(),
     "",
     "## Core pages",
     mdList(of("core").map(line)),
@@ -102,7 +106,7 @@ export function buildLlmsFullTxt(generated: string): { text: string; size: numbe
   const routes = listMarkdownRoutes();
   const included = routes.filter(inFullText);
   const parts = included.flatMap((route) => {
-    const rendered = renderMarkdown(route.path, new URLSearchParams(route.query));
+    const rendered = renderMarkdown(route.path, new URLSearchParams(route.query), { offer: false });
     if (!rendered) return [];
     return [`---\n<!-- source: ${rendered.doc.canonical === "/" ? SITE.url : `${SITE.url}${rendered.doc.canonical}`} -->\n${rendered.text.trim()}`];
   });
@@ -113,6 +117,9 @@ export function buildLlmsFullTxt(generated: string): { text: string; size: numbe
     `Generated: ${generated}`,
     "",
     `Order: core pages, guides, lessons, then the curriculum library. ${left} pages (lesson topic lists, subject pages, reference-subject topics and the Physics guides, which repeat library and lesson content) are left out to keep this one fetch; each is listed in ${SITE.url}/api/md/_catalog.`,
+    "",
+    "## " + AI_OFFER_HEADING,
+    aiOfferBody(),
     "",
     ...parts,
   ].join("\n")}\n`;

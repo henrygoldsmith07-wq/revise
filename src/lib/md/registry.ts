@@ -22,6 +22,7 @@ import type { SpecPoint, Subject, Topic } from "@/domain/types";
 import { PHYSICS_GUIDE_PATHS, physicsGuide, type PhysicsGuidePath } from "@/lib/physics-guides";
 import { pricingPage } from "@/lib/pricing-page";
 import { SITE } from "@/lib/site";
+import { aiOfferMarkdown } from "@/lib/ai-offer";
 import { renderStaticMarkdown, type StaticPage } from "@/lib/static-page";
 import { inlineMarkdown, WELCOME } from "@/lib/welcome";
 import { absoluteUrl } from "@/lib/site";
@@ -393,11 +394,19 @@ export interface RenderedMarkdown {
   text: string;
 }
 
+/** Options for renderMarkdown. */
+export interface RenderMarkdownOptions {
+  /** False leaves the AI-only offer off the text; /llms-full.txt carries it once at the top instead. */
+  offer?: boolean;
+}
+
 /** The twin for an HTML route and query, or null when there is none (a markdown 404). */
-export function renderMarkdown(path: string, query: URLSearchParams = new URLSearchParams()): RenderedMarkdown | null {
+export function renderMarkdown(path: string, query: URLSearchParams = new URLSearchParams(), options: RenderMarkdownOptions = {}): RenderedMarkdown | null {
   if (!(MARKDOWN_PAGES as readonly string[]).includes(path)) return null;
   const doc = RENDERERS[path as MarkdownPage](query);
-  return doc ? { doc, text: renderDocument(doc) } : null;
+  if (!doc) return null;
+  const text = renderDocument(doc);
+  return { doc, text: options.offer === false ? text : `${text}\n${aiOfferMarkdown()}\n` };
 }
 
 /** Every addressable twin, in llms.txt order. Feeds /llms.txt, /llms-full.txt and the catalog. */
