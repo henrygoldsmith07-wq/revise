@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildMistakePatterns, patternRepaired, rootCauseOf } from "@/domain/mistake-patterns";
 import type { Attempt, Mistake, Question } from "@/domain/types";
 
@@ -73,6 +73,35 @@ describe("mistake patterns", () => {
   });
   it("ignores zero-mark rows and other subjects", () => {
     expect(buildMistakePatterns({ mistakes: [mk("1", { marksLost: 0 }), mk("2", { subjectId: "x" })], attempts: [], questions: [], subjectId: "s" })).toEqual([]);
+  });
+});
+
+describe("mistake pattern days in Europe/London just after midnight (BST)", () => {
+  let previous: string | undefined;
+  beforeAll(() => {
+    previous = process.env.TZ;
+    process.env.TZ = "Europe/London";
+  });
+  afterAll(() => {
+    if (previous === undefined) delete process.env.TZ;
+    else process.env.TZ = previous;
+  });
+
+  it("counts two mistakes on the same local day as one day", () => {
+    const sameEvening = [
+      mk("1", { questionId: "qa", createdAt: "2026-10-01T23:30:00.000Z" }),
+      mk("2", { questionId: "qb", createdAt: "2026-10-02T22:30:00.000Z" }),
+    ];
+    const [row] = buildMistakePatterns({ mistakes: sameEvening, attempts: [], questions: [] });
+    expect(row).toMatchObject({ days: 1, recurring: false });
+  });
+  it("counts two mistakes either side of local midnight as two days", () => {
+    const acrossMidnight = [
+      mk("1", { questionId: "qa", createdAt: "2026-10-01T22:30:00.000Z" }),
+      mk("2", { questionId: "qb", createdAt: "2026-10-01T23:30:00.000Z" }),
+    ];
+    const [row] = buildMistakePatterns({ mistakes: acrossMidnight, attempts: [], questions: [] });
+    expect(row).toMatchObject({ days: 2, recurring: true });
   });
 });
 

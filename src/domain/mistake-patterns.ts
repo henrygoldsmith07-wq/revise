@@ -10,6 +10,7 @@
 
 import type { ErrorCategory } from "./error-taxonomy";
 import { independentAttempt, questionFamilies } from "./learning-evidence";
+import { localDayOfInstant } from "./local-date";
 import type { Attempt, Id, Mistake, Question } from "./types";
 
 export type RootCause =
@@ -154,7 +155,6 @@ export interface PatternInput {
   prerequisiteWeakTopics?: ReadonlySet<Id>;
 }
 
-const day = (iso: string) => iso.slice(0, 10);
 const SUCCESS = 0.75;
 
 export function patternRepaired(
@@ -198,7 +198,7 @@ export function buildMistakePatterns(input: PatternInput): MistakePattern[] {
       const paper = mistake.attemptId ? attemptsById.get(mistake.attemptId)?.paperSpecId : undefined;
       return paper ? [paper] : [];
     }))].sort();
-    const days = new Set(members.map((mistake) => day(mistake.createdAt))).size;
+    const days = new Set(members.map((mistake) => localDayOfInstant(mistake.createdAt))).size;
     const marksLost = members.reduce((sum, mistake) => sum + mistake.marksLost, 0);
     const openMarks = members.filter((mistake) => !mistake.resolved).reduce((sum, mistake) => sum + mistake.marksLost, 0);
     const recurring = questionIds.size >= 2 && (days >= 2 || topics.length >= 2);
