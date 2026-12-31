@@ -39,7 +39,7 @@ import { BLOCKED_PROOF_COPY } from "./proof-copy";
 import { MIN_PROOF_DELAY_DAYS, type ProofLedger, type TopicProof } from "./proof-of-improvement";
 import { needsBaselineBeforeProof, proofFacts, proofOutcomeFor } from "./proof-action";
 import { PROOF_BARRIER_TEXT } from "./mark-recovery";
-import { localDaysBetween, todayLocal } from "./local-date";
+import { localDayOfInstant, localDaysBetween, todayLocal } from "./local-date";
 
 export type ActionType =
   | "proof-check" | "regression-recovery" | "mission" | "paper-repair" | "recurring-error" | "exam-urgent"
@@ -248,14 +248,14 @@ function missionDraft(mission: ExamMission, input: EngineInput, estimate: Estima
   const revisit = (mission.current.blockedBy || mission.status === "blocked") ? practiceRevisitOf(mission, input) : null;
   if (revisit) {
     if (!ignoreWait && Date.parse(revisit.dueAt) > input.now.getTime()) {
-      return { skip: `Waiting for the delay to pass: recovered in practice, so Revise brings it back for a spaced check from ${revisit.dueAt.slice(0, 10)}.` };
+      return { skip: `Waiting for the delay to pass: recovered in practice, so Revise brings it back for a spaced check from ${localDayOfInstant(revisit.dueAt)}.` };
     }
     return practiceRevisitDraft(mission, input, revisit);
   }
   const blockedStage = mission.current.blockedBy;
   const stage = (blockedStage ? mission.stages.find((s) => s.kind === "practise") : undefined) ?? mission.current;
   if (!ignoreWait && stage.kind === "delayed-proof" && mission.proofDueAt && Date.parse(mission.proofDueAt) > input.now.getTime()) {
-    return { skip: `Waiting for the delay to pass: Revise can check this from ${mission.proofDueAt.slice(0, 10)}.` };
+    return { skip: `Waiting for the delay to pass: Revise can check this from ${localDayOfInstant(mission.proofDueAt)}.` };
   }
   if (stage.kind === "complete") return { skip: "Nothing left to do on this mission." };
   const r = mission.recovery;
