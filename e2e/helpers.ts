@@ -56,6 +56,18 @@ export async function todayOrOnboarding(page: Page, timeoutMs = 60_000): Promise
  * spec that goes straight for the board buttons hangs on the intro. Click
  * Skip when it is offered, otherwise step forward, and wait for step 1.
  */
+/**
+ * Waits for the onboarding surface a fresh profile lands on, stepping past
+ * the three intro screens when they are the first thing it shows, and leaves
+ * the board step ready for the next click.
+ */
+export async function waitForOnboarding(page: Page, timeoutMs = 60_000): Promise<void> {
+  const intro = page.getByRole("tablist", { name: /Intro screens/i });
+  const setup = page.getByText(/Revision that knows what to do next/i);
+  await expect(intro.or(setup).first()).toBeVisible({ timeout: timeoutMs });
+  await dismissIntro(page, timeoutMs);
+}
+
 export async function dismissIntro(page: Page, timeoutMs = 30_000): Promise<void> {
   const skip = page.getByRole("button", { name: /^Skip$/ });
   const step = page.getByRole("button", { name: /^(Next|Get started)$/ });

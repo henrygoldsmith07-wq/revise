@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { completeOnboarding, todayOrOnboarding } from "./helpers";
+import { completeOnboarding, dismissIntro, todayOrOnboarding } from "./helpers";
 
 const MCQ_ID = "cnt:question:aqa-gcse-chemistry-isotopes";
 const MCQ_STEM = "Which statement about two isotopes of the same element is correct?";
@@ -148,6 +148,8 @@ test("onboarding diagnostic choices use native keyboard radios and keep the draf
   if (await todayOrOnboarding(page) !== "onboarding") {
     test.skip(true, "This browser context already has onboarding complete");
   }
+
+  await dismissIntro(page);
 
   const board = page.getByRole("button", { name: /WJEC/i }).first();
   await expect(async () => {

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { waitForOnboarding } from "./helpers";
 
 /**
  * A teacher opens the link from their invite in a browser that has never run
@@ -40,5 +41,5 @@ test("the student app still opens in its own shell after visiting the portal", a
   await page.goto("/reviewer");
   await expect(page.getByRole("heading", { name: "Reviewer portal" })).toBeVisible();
   await page.goto("/");
-  await expect(page.getByText(/Which exam board are you studying with/i)).toBeVisible({ timeout: 60_000 });
+  await waitForOnboarding(page);
 });

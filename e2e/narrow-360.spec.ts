@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { completeOnboarding, todayOrOnboarding } from "./helpers";
+import { completeOnboarding, dismissIntro, todayOrOnboarding } from "./helpers";
 
 // ---------------------------------------------------------------------------
 // Narrow-phone reachability (360 x 800).
@@ -79,6 +79,7 @@ test.describe("narrow phone — 360x800", () => {
     await page.goto("/");
     if ((await todayOrOnboarding(page)) !== "onboarding") {
       test.skip(true, "this profile has already been onboarded");
+    await dismissIntro(page);
     }
     expect(await hasNoHorizontalOverflow(page), "onboarding scrolled sideways at 360px").toBe(true);
     const step = page.locator('[role="group"] button').first();
@@ -96,6 +97,7 @@ test.describe("narrow phone — 360x800", () => {
     await page.goto("/");
     if ((await todayOrOnboarding(page)) !== "onboarding") {
       test.skip(true, "this profile has already been onboarded");
+    await dismissIntro(page);
     }
     const wjec = page.getByRole("button", { name: /WJEC/i }).first();
     await expect(async () => {
@@ -124,6 +126,7 @@ test.describe("narrow phone — 360x800", () => {
     await page.goto("/");
     if ((await todayOrOnboarding(page)) !== "onboarding") {
       test.skip(true, "this profile has already been onboarded");
+    await dismissIntro(page);
     }
     const wjec = page.getByRole("button", { name: /WJEC/i }).first();
     await expect(async () => {
