@@ -11,6 +11,13 @@ const form = read("src/components/reviewer/ReviewDecisionForm.tsx");
 const page = read("src/app/(reviewer)/reviewer/review/[questionId]/page.tsx");
 const queue = read("src/app/(reviewer)/reviewer/page.tsx");
 
+describe("reviewer portal history dates", () => {
+  it("shows the local day a decision was made, not the UTC day", () => {
+    expect(page).toContain("localDayOfInstant(event.reviewedAt)");
+    expect(page).not.toContain("reviewedAt.slice(0, 10)");
+  });
+});
+
 describe("reviewer portal accessibility", () => {
   it("binds A / R / J / 1–6 through the shared shortcut registry so ? lists them", () => {
     expect(form).toContain("useShortcuts(");
